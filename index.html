@@ -1,1411 +1,1537 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Dr Ghulam Murtaza Clinic</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#065f46">
+<title>Dr. Ghulam Murtaza Clinic &amp; Medical Store</title>
 <style>
-:root{--primary:#0f766e;--primary-dark:#115e59;--primary-light:#ccfbf1;--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--danger:#dc2626;--success:#16a34a;--warning:#d97706;--radius:14px;--shadow:0 4px 20px rgba(15,23,42,.06);--input:#ffffff;--hover:#f1f5f9;--table-head:#f8fafc}
-[data-theme="dark"]{--bg:#0b1220;--card:#111a2b;--text:#e6edf7;--muted:#93a4bd;--border:#22304a;--primary-light:#123c38;--input:#0f1a2c;--hover:#16233a;--table-head:#0f1a2c;--shadow:0 4px 20px rgba(0,0,0,.35)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
-.hidden{display:none!important}
-
-/* SPLASH */
-#bootSplash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(135deg,#0f766e 0%,#134e4a 100%);z-index:300}
-#bootSplash .sp-logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:34px}
-#bootSplash .sp-text{color:#fff;font-weight:700;font-size:16px}
-#bootSplash .sp-ring{width:30px;height:30px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* LOGIN */
-#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0f766e 0%,#134e4a 100%)}
-.login-card{background:#fff;width:100%;max-width:420px;padding:36px 30px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);color:#0f172a}
-.logo{width:64px;height:64px;border-radius:18px;background:#ccfbf1;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px}
-.login-card h1{font-size:22px;text-align:center;margin-bottom:6px}
-.login-card p.sub{text-align:center;color:#64748b;font-size:14px;margin-bottom:26px}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#334155}
-.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#0f172a;outline:none;transition:.2s}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;transition:.2s}
-.btn-primary{background:var(--primary);color:#fff;width:100%}
-.btn-primary:hover{background:var(--primary-dark)}
-.btn-sm{padding:8px 12px;font-size:13px;width:auto}
-.btn-outline{background:var(--card);border:1px solid var(--border);color:var(--text)}
-.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
-.error{background:#fee2e2;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px}
-.login-note{text-align:center;color:#64748b;font-size:12px;margin-top:18px}
-
-/* APP */
-#appView{display:flex;min-height:100vh}
-.sidebar{width:252px;background:var(--card);border-right:1px solid var(--border);padding:20px 12px;position:fixed;height:100vh;display:flex;flex-direction:column;z-index:40;transition:.25s;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
-.brand-icon{width:42px;height:42px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:22px}
-.brand-text strong{display:block;font-size:14px;line-height:1.2}
-.brand-text span{font-size:11px;color:var(--muted)}
-.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--muted);font-weight:500;font-size:14px;cursor:pointer;margin-bottom:3px;border:none;background:none;width:100%;text-align:left}
-.nav-item:hover{background:var(--hover)}
-.nav-item.active{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
-[data-theme="dark"] .nav-item.active{color:#7fe3d6}
-.nav-item .ico{font-size:17px;width:22px;text-align:center}
-.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
-.user-box{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:6px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
-.user-box small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.main{margin-left:252px;flex:1;padding:24px 28px 60px;max-width:1500px}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px;flex-wrap:wrap}
-.topbar h2{font-size:23px}
-.topbar p{color:var(--muted);font-size:13px;margin-top:3px}
-.menu-btn{display:none;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:18px;cursor:pointer}
-.theme-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 13px;cursor:pointer;font-size:16px}
-.page{display:none}
-.page.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-.stat .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.stat .value{font-size:25px;font-weight:800;margin-top:7px}
-.stat .value.green{color:var(--primary)}
-[data-theme="dark"] .stat .value.green{color:#5eead4}
-.stat .hint{font-size:11px;color:var(--muted);margin-top:4px}
-.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
-.panel-head h3{font-size:15px}
-.panel-body{padding:18px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.search{padding:8px 11px;border:1px solid var(--border);border-radius:9px;min-width:170px;outline:none;background:var(--input)}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;padding:11px 15px;background:var(--table-head);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:700}
-td{padding:12px 15px;border-bottom:1px solid var(--border);vertical-align:middle}
-tr:last-child td{border-bottom:none}
-.empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:14px}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize;white-space:nowrap}
-.badge.pending,.badge.scheduled{background:#fef3c7;color:#92400e}
-.badge.completed,.badge.paid{background:#dcfce7;color:#166534}
-.badge.cancelled{background:#fee2e2;color:#991b1b}
-.badge.low{background:#fee2e2;color:#991b1b}
-.badge.ok{background:#dcfce7;color:#166534}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.icon-btn{border:none;background:var(--hover);border-radius:7px;padding:6px 9px;cursor:pointer;font-size:13px;color:var(--text)}
-.icon-btn:hover{filter:brightness(.95)}
-.icon-btn.del:hover{background:#fee2e2;color:#991b1b}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-.quick-card{background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:15px;cursor:pointer;text-align:left;color:var(--text)}
-.quick-card:hover{border-color:var(--primary);background:var(--primary-light)}
-.quick-card .q-ico{font-size:20px;margin-bottom:6px}
-.quick-card strong{display:block;font-size:13px}
-.quick-card span{font-size:11px;color:var(--muted)}
-.alert-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
-.alert-row:last-child{border-bottom:none}
-.chart-wrap{padding:10px 4px 0}
-.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
-.bar-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
-.bar{width:100%;max-width:42px;background:linear-gradient(180deg,#14b8a6,#0f766e);border-radius:6px 6px 0 0;min-height:3px;transition:.3s}
-.bar-lbl{font-size:10px;color:var(--muted);white-space:nowrap}
-.bar-val{font-size:10px;color:var(--muted)}
-
-/* MODAL */
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal-box{background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.modal-box.wide{max-width:760px}
-.modal-box h3{font-size:18px;margin-bottom:16px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.modal-actions{display:flex;gap:9px;margin-top:18px}
-.modal-actions .btn{flex:1}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:400;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
-.overlay{display:none}
-.sub{font-size:12px;color:var(--muted)}
-.section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:16px 0 8px}
-.mini{font-size:12px;color:var(--muted)}
-.rx-row{display:grid;grid-template-columns:1.6fr .8fr .6fr auto;gap:6px;margin-bottom:6px;align-items:center}
-.rx-row input{padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--input);width:100%}
-
-@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-@media(max-width:800px){
-.sidebar{transform:translateX(-100%)}
-.sidebar.open{transform:translateX(0)}
-.main{margin-left:0;padding:16px 14px 70px}
-.menu-btn{display:block}
-.overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
-.topbar h2{font-size:19px}
-}
-@media(max-width:560px){.cards{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:13px}.stat .value{font-size:19px}.quick{grid-template-columns:1fr 1fr}.row2,.row3{grid-template-columns:1fr}.rx-row{grid-template-columns:1fr 1fr}}
-
-@media print{
-body *{visibility:hidden}
-.print-area,.print-area *{visibility:visible}
-.print-area{position:absolute;left:0;top:0;width:100%;padding:26px;background:#fff;color:#000}
-.no-print{display:none!important}
-}
-
-/* ===== V1-inspired ambiance: emerald + gold ===== */
-:root{--gold:#d4a537;--gold-light:#fdf3d7;--deep:#064e3b}
-body{background:
-  radial-gradient(900px 500px at 100% 0%,rgba(16,185,129,.07),transparent 60%),
-  radial-gradient(700px 400px at 0% 100%,rgba(212,165,55,.07),transparent 60%),
-  var(--bg);}
-.brand{background:linear-gradient(160deg,#065f46,#0f766e 60%,#115e59);border-bottom:1px solid rgba(212,165,55,.35);position:relative;overflow:hidden}
-.brand:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:16px 16px;pointer-events:none}
-.brand-icon{background:linear-gradient(145deg,#10b981,#047857);box-shadow:0 0 0 2px rgba(212,165,55,.55),0 6px 16px rgba(0,0,0,.3)}
-.brand-text strong{letter-spacing:.2px}
-.urdu-brand{display:block;font-size:11px;color:#fde68a;font-style:normal;margin-top:2px;font-family:"Noto Nastaliq Urdu",serif;line-height:1.9}
-.sidebar{background:linear-gradient(180deg,#053e33,#064e3b)}
-.nav-item.active{background:linear-gradient(90deg,rgba(212,165,55,.22),rgba(16,185,129,.16));border-left:3px solid var(--gold)}
-.topbar{background:linear-gradient(120deg,rgba(6,95,70,.06),rgba(212,165,55,.06))}
-h1.page-title,.page-title{letter-spacing:-.2px}
-.stat{border:1px solid var(--border);position:relative;overflow:hidden}
-.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#10b981,var(--gold))}
-.stat .value{font-variant-numeric:tabular-nums}
-.panel{border:1px solid var(--border)}
-.panel-head h3{letter-spacing:-.1px}
-.btn-primary{background:linear-gradient(145deg,#0f766e,#115e59);box-shadow:0 4px 14px rgba(15,118,110,.25)}
-.btn-primary:hover{filter:brightness(1.07)}
-.btn-gold{background:linear-gradient(145deg,#d4a537,#b8860b);color:#1a1205;font-weight:700;border:none}
-table thead th{background:linear-gradient(180deg,var(--table-head),transparent);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
-tr:hover td{background:var(--hover)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.page.active{animation:fadeUp .28s ease}
-@media print{.sidebar,.topbar,.modal-actions,.btn{display:none!important}}
+:root{--primary:#065f46;--primary-light:#10b981;--primary-soft:#ecfdf5;--accent:#d97706;--danger:#dc2626;--danger-soft:#fef2f2;--warn-soft:#fffbeb;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--shadow:0 4px 16px rgba(15,23,42,.08);--radius:14px;--font-scale:1}
+body.theme-navy{--primary:#1e3a8a;--primary-light:#3b82f6;--primary-soft:#eff6ff}
+body.theme-dark{--primary:#059669;--primary-light:#34d399;--primary-soft:#064e3b;--bg:#0b1120;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--danger-soft:#450a0a;--warn-soft:#451a03}
+*{box-sizing:border-box}
+html{font-size:calc(16px*var(--font-scale))}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Nastaliq Urdu",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.urdu{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",Tahoma,sans-serif;direction:rtl;line-height:1.9}
+.topbar{background:linear-gradient(135deg,var(--primary),#064e3b 60%,#0f172a);color:#fff;padding:12px 18px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+body.theme-navy .topbar{background:linear-gradient(135deg,#1e3a8a,#172554 65%,#0f172a)}
+.topbar-inner{max-width:1560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{margin:0;font-size:1.2rem;font-weight:800}
+.brand .sub{font-size:1rem;color:#fde68a;font-weight:700}
+.brand .geo{font-size:.78rem;color:#d1fae5}
+.widgets{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 12px;font-size:.8rem}
+.pill strong{display:block;font-size:.9rem}
+.pill span{color:#cbd5e1;font-size:.72rem}
+.nav{background:var(--card);border-bottom:2px solid var(--border);padding:8px 14px;overflow-x:auto;white-space:nowrap}
+.nav-inner{max-width:1560px;margin:0 auto;display:flex;gap:8px}
+.navbtn{border:1px solid var(--border);background:var(--bg);padding:9px 14px;border-radius:11px;font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.navbtn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.wrap{max-width:1560px;margin:16px auto;padding:0 14px 50px}
+.tab{display:none}.tab.active{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:330px 1fr 410px;gap:16px}
+@media(max-width:1220px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.ch h2,.ch h3{margin:0;font-size:1.05rem;color:var(--primary)}
+label{display:block;font-size:.8rem;font-weight:700;margin-bottom:4px;color:var(--muted)}
+input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:.92rem;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit}
+.btn:hover{filter:brightness(1.07)}
+.btn-p{background:var(--primary);color:#fff}.btn-s{background:#059669;color:#fff}.btn-w{background:#d97706;color:#fff}.btn-d{background:#dc2626;color:#fff}.btn-i{background:#0284c7;color:#fff}
+.btn-o{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-g{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+.btn-sm{padding:5px 10px;font-size:.78rem;border-radius:8px}
+.btn-lg{padding:12px 18px;font-size:1rem;width:100%}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:700}
+.bg-green{background:#dcfce7;color:#166534}.bg-red{background:#fee2e2;color:#991b1b}.bg-amber{background:#fef3c7;color:#92400e}.bg-blue{background:#dbeafe;color:#1e40af}
+.alert{padding:10px 13px;border-radius:10px;margin-bottom:10px;font-size:.87rem;border-left:5px solid}
+.a-danger{background:var(--danger-soft);border-color:#dc2626;color:#991b1b}
+.a-warn{background:var(--warn-soft);border-color:#d97706;color:#92400e}
+.a-ok{background:var(--primary-soft);border-color:#059669;color:#065f46}
+body.theme-dark .a-danger{color:#fecaca}body.theme-dark .a-warn{color:#fde68a}body.theme-dark .a-ok{color:#a7f3d0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--muted);font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.kpi .l{font-size:.78rem;color:var(--muted);font-weight:700}
+.kpi .v{font-size:1.4rem;font-weight:900;color:var(--primary);margin:4px 0}
+.tstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tchip{min-width:112px;border:1.5px solid var(--border);border-radius:11px;padding:8px 10px;background:var(--bg);cursor:pointer;flex-shrink:0}
+.tchip.serving{border-color:#059669;background:#ecfdf5;color:#064e3b}
+.rxitem{border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:.86rem}
+#tvOverlay{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top right,#064e3b,#020617 65%,#000);color:#fff;flex-direction:column;padding:20px 28px;overflow-y:auto}
+#tvOverlay.active{display:flex}
+.tvh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgba(52,211,153,.35);padding-bottom:14px;flex-wrap:wrap;gap:14px}
+.tvm{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;flex:1;padding:16px 0}
+@media(max-width:960px){.tvm{grid-template-columns:1fr}}
+.tvpanel{background:rgba(15,23,42,.78);border:2px solid rgba(52,211,153,.35);border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.tvbignum{font-size:clamp(3.5rem,8vw,6.5rem);font-weight:900;color:#34d399;line-height:1;text-align:center}
+#lockOverlay{display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.96);color:#fff;align-items:center;justify-content:center;padding:20px}
+#lockOverlay.active{display:flex}
+.lockbox{background:#1e293b;border:2px solid #10b981;border-radius:20px;padding:28px;max-width:400px;width:100%;text-align:center}
+#printArea{display:none}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:10px}}
 </style>
 </head>
 <body>
 
-<div id="bootSplash">
-  <div class="sp-logo">🩺</div>
-  <div class="sp-text">Dr Ghulam Murtaza Clinic</div>
-  <div class="sp-ring"></div>
-</div>
-
-<div id="loginView" class="hidden">
-  <div class="login-card">
-    <div class="logo">🩺</div>
-    <h1>Dr Ghulam Murtaza Clinic</h1>
-    <p class="sub">Clinic &amp; Medical Store Portal</p>
-    <div id="loginError" class="error hidden"></div>
-    <form id="loginForm">
-      <div class="field"><label for="email">Email</label><input type="email" id="email" required placeholder="you@example.com" autocomplete="username"></div>
-      <div class="field"><label for="password">Password</label><input type="password" id="password" required placeholder="••••••••" autocomplete="current-password"></div>
-      <button type="submit" class="btn btn-primary" id="loginBtn">Sign in</button>
-    </form>
-    <p class="login-note">Forgot password? Contact the clinic owner.</p>
+<div id="lockOverlay">
+  <div class="lockbox">
+    <h2 style="margin:0 0 6px;">🔒 System Locked</h2>
+    <p style="color:#94a3b8;font-size:.86rem;margin:0 0 14px;">Dr. Ghulam Murtaza Clinic &amp; Medical Store</p>
+    <input type="password" id="unlockPin" placeholder="Enter PIN" style="text-align:center;font-size:1.2rem;letter-spacing:4px;margin-bottom:12px;" onkeyup="if(event.key==='Enter')attemptUnlock()">
+    <button class="btn btn-s btn-lg" onclick="attemptUnlock()">🔓 Unlock</button>
+    <p id="lockErr" style="color:#f87171;font-size:.84rem;margin-top:10px;"></p>
   </div>
 </div>
 
-<div id="appView" class="hidden">
-  <div class="overlay" id="overlay"></div>
-  <aside class="sidebar" id="sidebar">
+<div id="tvOverlay">
+  <div class="tvh">
+    <div>
+      <div style="font-size:1.6rem;font-weight:900;" id="tvName">Clinic</div>
+      <div class="urdu" style="font-size:1.3rem;color:#fde68a;" id="tvUrdu"></div>
+      <div style="font-size:.9rem;color:#a7f3d0;" id="tvGeo"></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <div style="background:rgba(255,255,255,.1);padding:10px 16px;border-radius:14px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:900;color:#34d399;" id="tvClock">--:--</div>
+        <div style="font-size:.8rem;" id="tvDate"></div>
+      </div>
+      <button class="btn btn-d" onclick="toggleTV(false)">✖ Exit TV</button>
+    </div>
+  </div>
+  <div class="tvm">
+    <div class="tvpanel">
+      <div>
+        <div style="font-size:1rem;font-weight:800;color:#94a3b8;margin-bottom:12px;">🩺 NOW CONSULTING / ابھی معائنہ</div>
+        <div style="background:rgba(6,95,70,.35);border:2px solid #10b981;border-radius:18px;padding:22px;text-align:center;">
+          <div style="color:#a7f3d0;font-weight:700;">TOKEN / ٹوکن</div>
+          <div class="tvbignum" id="tvToken">--</div>
+          <div style="color:#fff;font-weight:700;font-size:1.2rem;" id="tvStatus">OPD OPEN</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:800;color:#cbd5e1;margin-bottom:8px;">⏳ NEXT / اگلے نمبر</div>
+        <div id="tvQueue" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+      </div>
+    </div>
+    <div class="tvpanel">
+      <div style="font-weight:800;color:#fde68a;margin-bottom:10px;">💡 HEALTH TIP / صحت آگاہی</div>
+      <div id="tvSlide" style="background:rgba(255,255,255,.06);border-left:5px solid #f59e0b;border-radius:14px;padding:20px;min-height:170px;"></div>
+      <div style="margin-top:14px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.3);border-radius:14px;padding:14px;font-size:.9rem;">
+        <b style="color:#34d399;">🏥 Facilities:</b> General OPD • BP/Sugar/SpO2 Check • Genuine DRAP Medicines • Nebulizer &amp; First Aid • Veterans Special Care
+      </div>
+    </div>
+  </div>
+  <div style="background:linear-gradient(90deg,#065f46,#047857,#065f46);border:1px solid #34d399;border-radius:14px;padding:12px 18px;font-weight:700;overflow:hidden;white-space:nowrap;">
+    <span id="tvTicker" style="display:inline-block;padding-left:100%;animation:mq 26s linear infinite;"></span>
+  </div>
+  <style>@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}</style>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-icon">🩺</div>
-      <div class="brand-text"><strong>Dr G. Murtaza</strong><span>Clinic Management</span></div>
-    </div>
-    <button class="nav-item active" data-page="dashboard"><span class="ico">📊</span> Dashboard</button>
-    <button class="nav-item" data-page="patients"><span class="ico">👥</span> Patients</button>
-    <button class="nav-item" data-page="appointments"><span class="ico">📅</span> Appointments</button>
-    <button class="nav-item" data-page="payments"><span class="ico">💵</span> Payments</button>
-    <button class="nav-item" data-page="pharmacy"><span class="ico">💊</span> Pharmacy</button>
-    <button class="nav-item" data-page="prescriptions"><span class="ico">📝</span> Prescriptions</button>
-    <button class="nav-item" data-page="pos"><span class="ico">🧾</span> Store POS</button>
-    <button class="nav-item" data-page="khata"><span class="ico">📒</span> Khata &amp; Expenses</button>
-    <button class="nav-item" data-page="settings"><span class="ico">⚙️</span> Settings</button>
-    <button class="nav-item" data-page="reports"><span class="ico">📈</span> Reports</button>
-    <div class="sidebar-footer">
-      <div class="user-box">
-        <div class="avatar" id="userAvatar">O</div>
-        <div><strong style="font-size:13px" id="userName">Owner</strong><small id="userEmail"></small></div>
-      </div>
-      <button class="nav-item" id="themeToggleSide"><span class="ico">🌙</span> Dark mode</button>
-      <button class="nav-item" id="clearDataBtn" style="color:#fecaca"><span class="ico">🗑</span> Clear all data</button>
-      <button class="nav-item" id="logoutBtn"><span class="ico">↩</span> Sign out</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:11px">
-        <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-        <div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Clinic overview</p></div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn btn-gold btn-sm" id="tvBtn">📺 TV Display</button>
-        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle dark mode">🌙</button>
-      </div>
-    </div>
-
-    <section class="page active" id="page-dashboard">
-      <div class="cards">
-        <div class="stat"><div class="label">Patients</div><div class="value" id="statPatients">0</div><div class="hint">Total registered</div></div>
-        <div class="stat"><div class="label">Appointments</div><div class="value" id="statAppointments">0</div><div class="hint" id="statApptHint">0 today</div></div>
-        <div class="stat"><div class="label">Pending</div><div class="value" id="statPending">0</div><div class="hint">Awaiting visit</div></div>
-        <div class="stat"><div class="label">Total Received</div><div class="value green" id="statPayments">Rs 0</div><div class="hint" id="statMonthHint">Rs 0 this month</div></div>
-      </div>
-      <div class="grid2">
-        <div class="panel">
-          <div class="panel-head"><h3>Income — Last 7 Days</h3><span class="mini" id="chartTotal"></span></div>
-          <div class="panel-body chart-wrap"><div class="bars" id="incomeChart"></div></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Low Stock Alerts</h3><button class="btn btn-ghost btn-sm" data-nav="pharmacy">View</button></div>
-          <div class="panel-body" id="lowStockBox"></div>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3>Today's Appointments</h3><span class="mini" id="todayDate"></span></div>
-        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Time</th><th>Doctor</th><th>Status</th></tr></thead><tbody id="todayTable"></tbody></table></div>
-      </div>
-      <div class="quick">
-        <button class="quick-card" data-open="patient"><div class="q-ico">👤</div><strong>Add Patient</strong><span>New record</span></button>
-        <button class="quick-card" data-open="appointment"><div class="q-ico">📅</div><strong>Book Appointment</strong><span>Schedule visit</span></button>
-        <button class="quick-card" data-open="payment"><div class="q-ico">💰</div><strong>Record Payment</strong><span>Fee received</span></button>
-        <button class="quick-card" data-open="medicine"><div class="q-ico">💊</div><strong>Add Medicine</strong><span>Stock entry</span></button>
-      </div>
-    </section>
-
-    <section class="page" id="page-patients">
-      <div class="panel">
-        <div class="panel-head">
-          <h3>All Patients</h3>
-          <div class="toolbar"><input class="search" id="patientSearch" placeholder="Search name or phone..." aria-label="Search patients"><button class="btn btn-primary btn-sm" data-open="patient">+ Add Patient</button></div>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Age</th><th>Gender</th><th>Visits</th><th></th></tr></thead><tbody id="patientsTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-appointments">
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Appointments</h3>
-          <div class="toolbar">
-            <input class="search" id="apptSearch" placeholder="Search patient..." aria-label="Search appointments">
-            <select class="search" id="apptFilter"><option value="all">All status</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
-            <button class="btn btn-primary btn-sm" data-open="appointment">+ Book</button>
-          </div>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th><th></th></tr></thead><tbody id="appointmentsTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-payments">
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Payments</h3>
-          <div class="toolbar">
-            <input class="search" id="paymentSearch" placeholder="Search patient..." aria-label="Search payments">
-            <input class="search" type="month" id="paymentMonth" aria-label="Filter month">
-            <button class="btn btn-ghost btn-sm" id="exportPayments">Export CSV</button>
-            <button class="btn btn-primary btn-sm" data-open="payment">+ Record</button>
-          </div>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Amount</th><th>Method</th><th>Date</th><th>Note</th><th></th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-pharmacy">
-      <div class="cards">
-        <div class="stat"><div class="label">Medicines</div><div class="value" id="statMeds">0</div><div class="hint">In catalogue</div></div>
-        <div class="stat"><div class="label">Low Stock</div><div class="value" id="statLow">0</div><div class="hint">Below 10 units</div></div>
-        <div class="stat"><div class="label">Stock Value</div><div class="value green" id="statStockValue">Rs 0</div><div class="hint">At sale price</div></div>
-        <div class="stat"><div class="label">Expiring</div><div class="value" id="statExpiring">0</div><div class="hint">Within 60 days</div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Medical Store Inventory</h3>
-          <div class="toolbar"><input class="search" id="medSearch" placeholder="Search medicine..." aria-label="Search medicines"><button class="btn btn-primary btn-sm" data-open="medicine">+ Add Medicine</button></div>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Stock</th><th>Unit</th><th>Sale Price</th><th>Expiry</th><th></th></tr></thead><tbody id="medTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-prescriptions">
-      <div class="panel">
-        <div class="panel-head">
-          <h3>Prescriptions</h3>
-          <div class="toolbar"><input class="search" id="rxSearch" placeholder="Search patient..." aria-label="Search prescriptions"><button class="btn btn-primary btn-sm" data-open="prescription">+ New Prescription</button></div>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Diagnosis</th><th>Medicines</th><th></th></tr></thead><tbody id="rxTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-reports">
-      <div class="panel" style="margin-bottom:16px">
-        <div class="panel-head"><h3>Monthly Report</h3><input class="search" type="month" id="reportMonth" aria-label="Report month"></div>
-        <div class="panel-body">
-          <div class="cards" style="margin-bottom:0">
-            <div class="stat"><div class="label">Income</div><div class="value green" id="repIncome">Rs 0</div></div>
-            <div class="stat"><div class="label">New Patients</div><div class="value" id="repPatients">0</div></div>
-            <div class="stat"><div class="label">Appointments</div><div class="value" id="repAppointments">0</div></div>
-            <div class="stat"><div class="label">Payments</div><div class="value" id="repPayments">0</div></div>
-          </div>
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="panel">
-          <div class="panel-head"><h3>Top Patients by Payment</h3></div>
-          <div class="panel-body" id="topPatients"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Payment Methods</h3></div>
-          <div class="panel-body" id="methodBreakdown"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="page-pos">
-      <div class="grid2" style="grid-template-columns:1.5fr 1fr">
-        <div class="panel">
-          <div class="panel-head"><h3>Add Medicine to Bill</h3></div>
-          <div class="panel-body">
-            <div class="toolbar" style="margin-bottom:12px">
-              <input class="search" id="posMed" list="posMedList" placeholder="Type medicine name..." style="flex:1;min-width:200px">
-              <datalist id="posMedList"></datalist>
-              <input class="search" id="posQty" type="number" min="1" value="1" style="width:90px" aria-label="Quantity">
-              <button class="btn btn-primary btn-sm" id="posAdd">Add</button>
-            </div>
-            <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Rate</th><th>Total</th><th></th></tr></thead><tbody id="posCart"></tbody></table></div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Bill Summary</h3></div>
-          <div class="panel-body">
-            <div class="field"><label>Customer name</label><input id="posName" placeholder="Walk-in customer"></div>
-            <div class="field"><label>Phone</label><input id="posPhone" placeholder="03xx-xxxxxxx"></div>
-            <div class="row2">
-              <div class="field"><label>Payment</label><select id="posMode"><option>Cash</option><option>JazzCash</option><option>EasyPaisa</option><option>Bank Transfer</option><option>Udhaar</option></select></div>
-              <div class="field"><label>Discount (Rs)</label><input id="posDisc" type="number" min="0" value="0"></div>
-            </div>
-            <div class="alert-row"><span>Subtotal</span><strong id="posSub">Rs 0</strong></div>
-            <div class="alert-row"><span>Discount</span><strong id="posDiscAmt">Rs 0</strong></div>
-            <div class="alert-row" style="font-size:17px"><span>Net Payable</span><strong id="posNet">Rs 0</strong></div>
-            <div class="modal-actions">
-              <button class="btn btn-outline" id="posClear">Clear</button>
-              <button class="btn btn-primary" id="posPay">Complete Sale</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:16px">
-        <div class="panel-head"><h3>Recent Sales</h3><span class="mini" id="posToday"></span></div>
-        <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Date</th><th>Mode</th><th>Amount</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="page" id="page-khata">
-      <div class="cards">
-        <div class="stat"><div class="label">Total Udhaar</div><div class="value" id="khTotal">Rs 0</div><div class="hint">Outstanding credit</div></div>
-        <div class="stat"><div class="label">Accounts</div><div class="value" id="khCount">0</div><div class="hint">With balance</div></div>
-        <div class="stat"><div class="label">Expenses</div><div class="value" id="exTotal">Rs 0</div><div class="hint">This month</div></div>
-        <div class="stat"><div class="label">Net This Month</div><div class="value green" id="netMonth">Rs 0</div><div class="hint">Sales minus expenses</div></div>
-      </div>
-      <div class="grid2">
-        <div class="panel">
-          <div class="panel-head"><h3>Patient Khata</h3></div>
-          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Balance</th><th></th></tr></thead><tbody id="khataTable"></tbody></table></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Daily Expenses</h3></div>
-          <div class="panel-body">
-            <form id="expForm" class="toolbar" style="margin-bottom:10px">
-              <input class="search" name="title" required placeholder="Expense title" style="flex:1">
-              <input class="search" name="amount" type="number" min="1" required placeholder="Rs" style="width:110px">
-              <button class="btn btn-primary btn-sm" type="submit">Add</button>
-            </form>
-            <div id="expList" style="max-height:300px;overflow-y:auto"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="page-settings">
-      <div class="panel" style="max-width:760px">
-        <div class="panel-head"><h3>Clinic Profile</h3><span class="mini">Saved to cloud</span></div>
-        <div class="panel-body">
-          <form id="settingsForm">
-            <div class="row2">
-              <div class="field"><label>Clinic name</label><input name="clinicName" placeholder="Dr Ghulam Murtaza Clinic"></div>
-              <div class="field"><label>Clinic name (Urdu)</label><input name="clinicUrdu" placeholder="ڈاکٹر غلام مرتضیٰ کلینک"></div>
-            </div>
-            <div class="row2">
-              <div class="field"><label>Doctor name</label><input name="doctorName" placeholder="Dr Ghulam Murtaza"></div>
-              <div class="field"><label>Phone</label><input name="phone" placeholder="0300-0000000"></div>
-            </div>
-            <div class="field"><label>Address</label><input name="address" placeholder="Jallah Arain, Tehsil Dunyapur, District Lodhran"></div>
-            <div class="row2">
-              <div class="field"><label>Default OPD fee (Rs)</label><input name="defaultFee" type="number" min="0" placeholder="300"></div>
-              <div class="field"><label>Currency symbol</label><input name="currency" placeholder="Rs"></div>
-            </div>
-            <div class="field"><label>Receipt footer line</label><input name="receiptFooter" placeholder="Shukriya. Allah sehat ata farmaye."></div>
-            <div class="modal-actions"><button class="btn btn-primary" type="submit">Save settings</button></div>
-          </form>
-          <p class="mini" style="margin-top:14px">Yeh tabdeeliyan har device par fauran lag jayengi — koi file upload nahi.</p>
-        </div>
-      </div>
-    </section>
-
-  <div id="tvScreen">
-    <div class="tv-top">
+      <div id="crest"></div>
       <div>
-        <h2 id="tvName">Dr Ghulam Murtaza Clinic</h2>
-        <div class="tv-urdu" id="tvUrdu">ڈاکٹر غلام مرتضیٰ کلینک اینڈ میڈیکل سٹور</div>
-      </div>
-      <div style="text-align:right">
-        <div class="tv-label">Now</div>
-        <div id="tvClock" style="font-size:34px;font-weight:800">--:--</div>
-        <div id="tvDate" style="color:#9fd8cb;font-size:16px"></div>
+        <h1 id="hdrName">Clinic</h1>
+        <div class="sub urdu" id="hdrUrdu"></div>
+        <div class="geo" id="hdrGeo"></div>
       </div>
     </div>
-    <div class="tv-mid">
-      <div>
-        <div class="tv-label">Today's Appointments</div>
-        <div class="tv-big" id="tvCount">0</div>
-        <div class="tv-label" id="tvPending">0 waiting</div>
-      </div>
-      <div class="tv-card">
-        <h3>🩺 Health Tip</h3>
-        <p id="tvTip">Clean water and ORS protect against heat and dehydration.</p>
-      </div>
+    <div class="widgets">
+      <div class="pill"><strong id="hdrClock">--:--</strong><span id="hdrDate">--</span></div>
+      <div class="pill"><strong id="hdrSync">🟢 Local</strong><span>Storage</span></div>
+      <div class="pill"><strong id="hdrRole">Doctor / Admin</strong><span>Role</span></div>
     </div>
-    <div class="tv-foot">
-      <span id="tvAddr">Jallah Arain, District Lodhran</span>
-      <button class="tv-close" id="tvClose">Close</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-w btn-sm" onclick="toggleTV(true)">📺 LED TV</button>
+      <button class="btn btn-g btn-sm" onclick="cycleTheme()">🎨 Theme</button>
+      <button class="btn btn-g btn-sm" onclick="cycleFont()">🔠 Font</button>
+      <button class="btn btn-g btn-sm" onclick="lockSystem()">🔒 Lock</button>
     </div>
   </div>
-  </main>
-</div>
+</header>
 
-<div id="modalRoot"></div>
-<div id="toastRoot"></div>
+<nav class="nav"><div class="nav-inner" id="navBar"></div></nav>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, getDocs, setDoc, collection, addDoc, onSnapshot, deleteDoc, doc, serverTimestamp, updateDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<main class="wrap">
+  <section id="tab-opd" class="tab active">
+    <div class="card" style="padding:12px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <strong style="color:var(--primary);">🎫 OPD Token Queue</strong>
+          <button class="btn btn-p btn-sm" onclick="issueToken()">➕ New Token</button>
+          <button class="btn btn-s btn-sm" onclick="callNext()">📢 Call Next</button>
+        </div>
+        <span style="font-size:.78rem;color:var(--muted);">F1 New • F5 Voice • F9 Print</span>
+      </div>
+      <div class="tstrip" id="tokenStrip"></div>
+    </div>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",
-  authDomain: "dr-ghulam-murtaza-clinic-a9a19.firebaseapp.com",
-  projectId: "dr-ghulam-murtaza-clinic-a9a19",
-  storageBucket: "dr-ghulam-murtaza-clinic-a9a19.firebasestorage.app",
-  messagingSenderId: "916570589265",
-  appId: "1:916570589265:web:d3892dbf245ca888c2d070"
-};
+    <div class="g3">
+      <div>
+        <div class="card">
+          <div class="ch"><h3>🔍 Patient Search</h3><button class="btn btn-o btn-sm" onclick="clearPatient()">+ New</button></div>
+          <input id="ptSearch" placeholder="Name, mobile, CNIC, MR#…" oninput="renderPatientList()" style="margin-bottom:10px;">
+          <div id="ptResults" style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:6px;margin-bottom:12px;"></div>
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-/* safety net: never leave the splash stuck */
-setTimeout(()=>{
-  const sp = document.getElementById('bootSplash');
-  if(sp && sp.style.display !== 'none'){ sp.style.display='none'; }
-  if(!auth.currentUser){
-    const lv = document.getElementById('loginView');
-    if(lv) lv.classList.remove('hidden');
-    const app = document.getElementById('appView');
-    if(app) app.classList.add('hidden');
-  }
-}, 3000);
-window.addEventListener('error', (ev)=>{
-  console.error(ev.error || ev.message);
-  const sp = document.getElementById('bootSplash');
-  if(sp){ sp.innerHTML = '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:20px;max-width:520px"><h3>Starting trouble</h3><p style="font-size:13px;opacity:.85">' + (ev.message||'') + '</p><button onclick="location.reload()" style="margin-top:10px;padding:10px 16px;border-radius:8px;border:none;background:#fff;color:#0f766e;font-weight:700">Reload</button></div>'; }
-});
+          <div class="ch"><h3>👤 Patient Profile</h3><span class="badge bg-blue" id="mrBadge">NEW</span></div>
+          <input type="hidden" id="ptId">
+          <div class="row">
+            <div><label>Full Name *</label><input id="ptName" placeholder="Muhammad Aslam"></div>
+            <div><label>Age / Sex *</label>
+              <div style="display:flex;gap:6px;"><input type="number" id="ptAge" placeholder="Age"><select id="ptGender"><option>Male</option><option>Female</option><option>Child</option></select></div>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>Mobile</label><input id="ptPhone" placeholder="0300-1234567"></div>
+            <div><label>Family / Village</label><input id="ptFamily" placeholder="S/O, Basti, Chak"></div>
+          </div>
+          <div class="row">
+            <div><label>CNIC (optional)</label><input id="ptCnic" placeholder="36201-xxxxxxx-x"></div>
+            <div><label>Category</label><select id="ptCategory"><option>General</option><option>Veteran</option><option>Mustahiq</option></select></div>
+          </div>
+          <label style="color:#dc2626;">⚠️ Drug Allergies</label>
+          <input id="ptAllergies" placeholder="Penicillin, Sulfa…" oninput="safetyCheck()" style="margin-bottom:10px;">
+          <label>Chronic Conditions (multiple allowed)</label>
+          <div id="ptConditions" style="display:flex;flex-wrap:wrap;gap:10px;padding:8px;border:1.5px solid var(--border);border-radius:10px;margin-bottom:10px;">
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Diabetes" style="width:auto;"> Sugar</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Hypertension" style="width:auto;"> BP</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Renal" style="width:auto;"> Kidney</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Hepatic" style="width:auto;"> Liver</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Asthma" style="width:auto;"> Asthma</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Pregnant" style="width:auto;"> Pregnant</label>
+          </div>
+          <button class="btn btn-p btn-lg" onclick="savePatient()">💾 Save Patient</button>
+          <div id="pastVisits" style="margin-top:12px;"></div>
+        </div>
+      </div>
 
-const $ = (id) => document.getElementById(id);
-const state = { patients: [], appointments: [], payments: [], medicines: [], prescriptions: [], sales: [], khata: [], expenses: [] };
-let unsubs = [];
-let authSettled = false;
+      <div>
+        <div id="redBanner"></div>
+        <div class="card">
+          <div class="ch"><h3>❤️ Vitals</h3><button class="btn btn-o btn-sm" onclick="toggleGraph()">📈 Trend</button></div>
+          <div class="row" style="grid-template-columns:repeat(3,1fr);">
+            <div><label>BP</label><input id="vBp" placeholder="120/80"></div>
+            <div><label>Sugar</label><input type="number" id="vSugar" placeholder="110"></div>
+            <div><label>Temp °F</label><input type="number" step="0.1" id="vTemp" placeholder="98.6"></div>
+            <div><label>Pulse</label><input type="number" id="vPulse" placeholder="78"></div>
+            <div><label>Weight kg</label><input type="number" step="0.1" id="vWeight" placeholder="65" oninput="calcPed()"></div>
+            <div><label>SpO2</label><input type="number" id="vSpo2" placeholder="98"></div>
+          </div>
+          <div id="graphBox" style="display:none;padding:10px;background:var(--bg);border-radius:10px;"></div>
+        </div>
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = (n) => 'Rs ' + Number(n || 0).toLocaleString('en-PK');
-const todayStr = () => new Date().toISOString().slice(0,10);
-const fmtDate = (s) => { if(!s) return '—'; try { return new Date(s + 'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(e){ return s; } };
-const monthOf = (s) => (s || '').slice(0,7);
-const thisMonth = () => new Date().toISOString().slice(0,7);
+        <div class="card">
+          <div class="ch"><h3>🎙️ Diagnosis &amp; Notes</h3><button class="btn btn-d btn-sm" id="voiceBtn" onclick="toggleVoice()">🎤 Voice (F5)</button></div>
+          <div class="row">
+            <div><label>Diagnosis Template (text only — no medicine added)</label>
+              <select id="tplSelect" onchange="applyTpl()">
+                <option value="">-- Select condition --</option>
+                <option value="urti">URTI / Seasonal Flu</option>
+                <option value="typhoid">Enteric Fever (Typhoid)</option>
+                <option value="malaria">Malaria</option>
+                <option value="dengue">Dengue (Supportive)</option>
+                <option value="gastro">Acute Gastroenteritis</option>
+                <option value="apd">Acid Peptic Disease / GERD</option>
+                <option value="htn">Hypertension</option>
+                <option value="dm2">Type-2 Diabetes</option>
+                <option value="peds">Pediatric Fever &amp; Cough</option>
+              </select>
+            </div>
+            <div><label>Provisional Diagnosis</label><input id="rxDiag" placeholder="e.g. Acute Pharyngitis"></div>
+          </div>
+          <label>Clinical Notes (speak or type)</label>
+          <textarea id="rxNotes" rows="2" placeholder="Fever since 2 days, sore throat…"></textarea>
+          <div id="voiceStatus" style="font-size:.76rem;color:var(--primary);margin-top:4px;"></div>
 
-function toast(msg){
-  const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
-  $('toastRoot').appendChild(el); setTimeout(()=>el.remove(), 2800);
-}
-function hideSplash(){ const sp = $('bootSplash'); if(sp) sp.classList.add('hidden'); }
-function showError(msg){ const e=$('loginError'); e.textContent=msg; e.classList.remove('hidden'); }
+          <div style="margin-top:12px;padding:10px;background:var(--primary-soft);border-radius:10px;">
+            <div style="font-weight:800;font-size:.84rem;color:var(--primary);margin-bottom:6px;">👶 Pediatric Syrup Dose (uses weight above)</div>
+            <div class="row" style="margin-bottom:0;">
+              <select id="pedDrug" onchange="calcPed()">
+                <option value="para">Paracetamol 120mg/5ml — 15mg/kg</option>
+                <option value="ibu">Ibuprofen 100mg/5ml — 10mg/kg</option>
+                <option value="amox">Amoxicillin 250mg/5ml — 40mg/kg/day</option>
+                <option value="coam">Co-Amoxiclav 156mg/5ml — 30mg/kg/day</option>
+                <option value="azi">Azithromycin 200mg/5ml — 10mg/kg/day</option>
+              </select>
+              <div id="pedOut" style="font-weight:800;font-size:.84rem;display:flex;align-items:center;">Enter weight above</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-function applyTheme(t){
-  document.documentElement.setAttribute('data-theme', t);
-  const icon = t === 'dark' ? '☀️' : '🌙';
-  const b1 = $('themeToggle'), b2 = $('themeToggleSide');
-  if(b1) b1.textContent = icon;
-  if(b2) b2.innerHTML = `<span class="ico">${icon}</span> ${t === 'dark' ? 'Light mode' : 'Dark mode'}`;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.content = t === 'dark' ? '#0b1220' : '#0f766e';
-  localStorage.setItem('clinicTheme', t);
-}
-function initTheme(){ applyTheme(localStorage.getItem('clinicTheme') || 'light'); }
-initTheme();
+      <div>
+        <div class="card">
+          <div class="ch"><h3>📝 Prescription</h3><span class="badge bg-green" id="rxCount">0</span></div>
+          <div id="safetyAlerts"></div>
+          <label>Medicine (doctor selects manually)</label>
+          <input id="rxMed" list="medList" placeholder="Type brand or salt…" onchange="prefillMed()">
+          <datalist id="medList"></datalist>
+          <div class="row">
+            <div><label>Dose</label>
+              <select id="rxDose">
+                <option>1 + 0 + 1</option><option>1 + 1 + 1</option><option>1 + 0 + 0</option>
+                <option>0 + 0 + 1</option><option>1+1+1+1</option><option>SOS</option>
+              </select>
+            </div>
+            <div><label>Timing</label>
+              <select id="rxMeal"><option>After meal</option><option>Before meal</option><option>At bedtime</option><option>With water/milk</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <div><label>Days</label><input type="number" id="rxDays" value="5" min="1"></div>
+            <div><label>Qty</label><input type="number" id="rxQty" value="10" min="1"></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn btn-p" style="width:100%;" onclick="addRx()">➕ Add</button></div>
+          </div>
+          <div id="rxList" style="max-height:230px;overflow-y:auto;margin:10px 0;"></div>
+          <div class="row">
+            <div><label>OPD Fee</label><input type="number" id="rxFee" value="300"></div>
+            <div><label>Follow-up days</label><input type="number" id="rxFollow" value="5"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn btn-p" onclick="printRx()">🖨️ Print (F9)</button>
+            <button class="btn btn-s" onclick="sendToStore()">📤 To Store</button>
+            <button class="btn btn-i" onclick="rxWhatsApp()">💬 WhatsApp</button>
+            <button class="btn btn-o" onclick="printReferral()">🏥 Referral</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-$('loginForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  $('loginError').classList.add('hidden');
-  const btn = $('loginBtn'); btn.disabled=true; btn.textContent='Signing in...';
-  try{
-    await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value);
-  }catch(err){
-    const map = {
-      'auth/invalid-credential':'Email or password is incorrect.',
-      'auth/user-not-found':'No account found with this email.',
-      'auth/wrong-password':'Password is incorrect.',
-      'auth/too-many-requests':'Too many attempts. Please wait a few minutes.',
-      'auth/invalid-email':'Please enter a valid email address.',
-      'auth/network-request-failed':'Network problem. Check your internet connection.'
-    };
-    showError(map[err.code] || 'Could not sign in. Please try again.');
-  }finally{ btn.disabled=false; btn.textContent='Sign in'; }
-});
+  <section id="tab-pos" class="tab">
+    <div class="card" style="padding:12px 16px;background:var(--primary-soft);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong style="color:var(--primary);">📥 Doctor's Incoming Prescriptions</strong>
+        <span class="badge bg-green" id="incCount">0 Pending</span>
+      </div>
+      <div id="incList" style="display:flex;gap:10px;overflow-x:auto;margin-top:8px;"></div>
+    </div>
 
-onAuthStateChanged(auth, (user)=>{
-  authSettled = true;
-  unsubs.forEach(u=>u()); unsubs=[];
-  if(user){
-    $('loginView').classList.add('hidden');
-    $('appView').classList.remove('hidden');
-    hideSplash();
-    $('userEmail').textContent = user.email;
-    $('userName').textContent = user.email === 'realestateconsultantnewdoor@gmail.com' ? 'Head Owner' : 'Staff';
-    $('userAvatar').textContent = (user.email || 'U')[0].toUpperCase();
-    $('todayDate').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
-    $('paymentMonth').value = thisMonth();
-    $('reportMonth').value = thisMonth();
-    subscribeAll();
-  }else{
-    $('appView').classList.add('hidden');
-    $('loginView').classList.remove('hidden');
-    hideSplash();
-    $('password').value='';
-  }
-});
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><h3>🔍 Search or Scan Medicine</h3><span class="badge bg-blue">FEFO — nearest expiry first</span></div>
+        <input id="posSearch" placeholder="Barcode or medicine name / salt…" oninput="renderPosCatalog()" onkeyup="posBarcode(event)" style="margin-bottom:10px;">
+        <div class="tw" style="max-height:440px;overflow-y:auto;">
+          <table><thead><tr><th>Medicine</th><th>Batch / Exp</th><th>Stock</th><th>Price</th><th>Action</th></tr></thead>
+          <tbody id="posCat"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>🧾 Customer Bill</h3><button class="btn btn-o btn-sm" onclick="clearCart()">🗑️ Clear</button></div>
+        <div class="tw" style="max-height:250px;overflow-y:auto;">
+          <table><thead><tr><th>Medicine</th><th>Unit</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+          <tbody id="cartBody"></tbody></table>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div><label>Customer</label><input id="posCust" placeholder="Walk-in Customer"></div>
+          <div><label>Mobile</label><input id="posPhone" placeholder="03xx-xxxxxxx"></div>
+        </div>
+        <div class="row">
+          <div><label>Payment</label><select id="posPay"><option>Cash</option><option>Udhaar</option><option>Digital</option><option>Mustahiq</option></select></div>
+          <div><label>Discount %</label><input type="number" id="posDisc" value="0" min="0" max="100" oninput="renderCart()"></div>
+        </div>
+        <div style="background:var(--bg);padding:12px;border-radius:12px;margin:10px 0;">
+          <div style="display:flex;justify-content:space-between;font-size:.88rem;"><span>Subtotal</span><strong id="cSub">Rs. 0</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:.88rem;color:#d97706;"><span>Discount</span><strong id="cDisc">Rs. 0</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:1.25rem;font-weight:900;color:var(--primary);border-top:1px solid var(--border);padding-top:6px;margin-top:6px;"><span>NET</span><span id="cNet">Rs. 0</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn btn-s btn-lg" onclick="completeSale(true)">🧾 Complete &amp; Print</button>
+          <button class="btn btn-i btn-lg" onclick="completeSale(false,true)">💬 Complete &amp; WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-setTimeout(()=>{ if(!authSettled){ hideSplash(); $('loginView').classList.remove('hidden'); } }, 5000);
-
-function sub(name, cb){
-  unsubs.push(onSnapshot(query(collection(db,name), orderBy('createdAt','desc')), snap=>{
-    state[name] = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    cb();
-  }, err=>console.error(name, err)));
-}
-
-function subscribeAll(){
-  sub('patients', ()=>{ renderPatients(); updateStats(); renderReports(); });
-  sub('appointments', ()=>{ renderAppointments(); updateStats(); renderToday(); renderReports(); });
-  sub('payments', ()=>{ renderPayments(); updateStats(); renderChart(); renderReports(); });
-  sub('medicines', ()=>{ renderMeds(); renderLowStock(); updateStats(); });
-  sub('prescriptions', ()=>{ renderRx(); });
-  sub('sales', ()=>{ renderSales(); renderKhata(); });
-  sub('khata', ()=>{ renderKhata(); });
-  sub('expenses', ()=>{ renderKhata(); });
-}
-
-function updateStats(){
-  const today = todayStr(), month = thisMonth();
-  $('statPatients').textContent = state.patients.length;
-  $('statAppointments').textContent = state.appointments.length;
-  $('statApptHint').textContent = state.appointments.filter(a=>a.date===today).length + ' today';
-  $('statPending').textContent = state.appointments.filter(a=>a.status==='pending'||a.status==='scheduled').length;
-  const total = state.payments.reduce((s,p)=>s+Number(p.amount||0),0);
-  const mTotal = state.payments.filter(p=>monthOf(p.date)===month).reduce((s,p)=>s+Number(p.amount||0),0);
-  $('statPayments').textContent = money(total);
-  $('statMonthHint').textContent = money(mTotal) + ' this month';
-  const meds = state.medicines;
-  $('statMeds').textContent = meds.length;
-  $('statLow').textContent = meds.filter(m=>Number(m.stock||0) < 10).length;
-  $('statStockValue').textContent = money(meds.reduce((s,m)=>s + Number(m.stock||0) * Number(m.price||0), 0));
-  const soon = new Date(); soon.setDate(soon.getDate()+60);
-  $('statExpiring').textContent = meds.filter(m=>m.expiry && new Date(m.expiry) <= soon).length;
-}
-
-const emptyRow = (cols, text) => `<tr><td colspan="${cols}"><div class="empty">${text}</div></td></tr>`;
-
-/* PATIENTS */
-function patientVisits(name){
-  const a = state.appointments.filter(x=>x.patientName===name).length;
-  const p = state.payments.filter(x=>x.patientName===name).length;
-  return a + p;
-}
-function renderPatients(){
-  const term = ($('patientSearch').value || '').toLowerCase();
-  const rows = state.patients.filter(p => !term || (p.name||'').toLowerCase().includes(term) || (p.phone||'').includes(term));
-  $('patientsTable').innerHTML = rows.length ? rows.map(p=>`
-    <tr>
-      <td><strong>${esc(p.name)}</strong></td>
-      <td>${esc(p.phone)}</td>
-      <td>${esc(p.age||'—')}</td>
-      <td style="text-transform:capitalize">${esc(p.gender||'—')}</td>
-      <td>${patientVisits(p.name)}</td>
-      <td><div class="actions">
-        <button class="icon-btn" data-view-patient="${p.id}">History</button>
-        <button class="icon-btn del" data-del="patients" data-id="${p.id}">✕</button>
-      </div></td>
-    </tr>`).join('') : emptyRow(6,'No patients yet. Add your first patient.');
-}
-
-/* APPOINTMENTS */
-function renderAppointments(){
-  const term = ($('apptSearch').value || '').toLowerCase();
-  const f = $('apptFilter').value;
-  const rows = state.appointments.filter(a =>
-    (!term || (a.patientName||'').toLowerCase().includes(term)) &&
-    (f==='all' || (a.status||'pending')===f)
-  );
-  $('appointmentsTable').innerHTML = rows.length ? rows.map(a=>`
-    <tr>
-      <td><strong>${esc(a.patientName)}</strong></td>
-      <td>${fmtDate(a.date)}</td>
-      <td>${esc(a.time||'—')}</td>
-      <td>${esc(a.doctor||'—')}</td>
-      <td><span class="badge ${esc(a.status||'pending')}">${esc(a.status||'pending')}</span></td>
-      <td><div class="actions">
-        <select class="search" style="min-width:auto;padding:5px 7px;font-size:12px" data-status="${a.id}" aria-label="Status">
-          <option value="pending" ${a.status==='pending'?'selected':''}>Pending</option>
-          <option value="completed" ${a.status==='completed'?'selected':''}>Completed</option>
-          <option value="cancelled" ${a.status==='cancelled'?'selected':''}>Cancelled</option>
+  <section id="tab-inv" class="tab">
+    <div class="kpis" id="invKpis"></div>
+    <div class="card">
+      <div class="ch"><h3>📦 Inventory &amp; Batches</h3><button class="btn btn-p btn-sm" onclick="toggleBox('addBox')">➕ Add / Restock</button></div>
+      <div id="addBox" style="display:none;background:var(--bg);padding:14px;border-radius:12px;margin-bottom:14px;">
+        <div class="row">
+          <div><label>Brand *</label><input id="mName" placeholder="Augmentin 625mg Tab"></div>
+          <div><label>Generic Salt *</label><input id="mSalt" placeholder="Co-Amoxiclav 625mg"></div>
+          <div><label>Company</label><input id="mCompany" placeholder="GSK"></div>
+          <div><label>Barcode</label><input id="mBarcode" placeholder="Scan or type"></div>
+        </div>
+        <div class="row">
+          <div><label>Batch *</label><input id="mBatch" placeholder="B-2026-88"></div>
+          <div><label>Expiry *</label><input type="date" id="mExpiry"></div>
+          <div><label>Invoice</label><input id="mInvoice" placeholder="Distributor #INV-402"></div>
+          <div><label>Schedule</label><select id="mSchedule"><option>OTC</option><option>Schedule B/D</option><option>Controlled</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>Strips / Box</label><input type="number" id="mStrips" value="10" min="1"></div>
+          <div><label>Tabs / Strip</label><input type="number" id="mTabs" value="10" min="1"></div>
+          <div><label>Boxes received</label><input type="number" id="mBoxes" value="5" min="1"></div>
+          <div><label>Cost / Box</label><input type="number" id="mCostBox" value="500"></div>
+          <div><label>MRP / Box</label><input type="number" id="mMrpBox" value="600"></div>
+        </div>
+        <button class="btn btn-s" onclick="saveStock()">💾 Save Stock</button>
+      </div>
+      <div class="row">
+        <input id="invFilter" placeholder="Filter by name, salt, batch, invoice…" oninput="renderInv()">
+        <select id="invMode" onchange="renderInv()">
+          <option value="all">All stock</option><option value="low">Low stock (&lt;30)</option>
+          <option value="expiring">Expiring in 90 days</option><option value="controlled">Schedule / Controlled</option>
         </select>
-        <button class="icon-btn del" data-del="appointments" data-id="${a.id}">✕</button>
-      </div></td>
-    </tr>`).join('') : emptyRow(6,'No appointments found.');
+      </div>
+      <div class="tw" style="max-height:420px;overflow-y:auto;">
+        <table><thead><tr><th>Brand &amp; Salt</th><th>Batches</th><th>Total Units</th><th>Cost / MRP</th><th>Schedule</th><th>Actions</th></tr></thead>
+        <tbody id="invBody"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>📋 DRAP Controlled Sales Register</h3><span class="badge bg-amber">Auto-logged</span></div>
+      <div class="tw" style="max-height:220px;overflow-y:auto;">
+        <table><thead><tr><th>Date</th><th>Medicine &amp; Batch</th><th>Qty</th><th>Buyer</th><th>Prescriber</th></tr></thead><tbody id="drapBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-fin" class="tab">
+    <div class="kpis" id="finKpis"></div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><h3>📒 Udhaar Khata</h3><span class="badge bg-red" id="udhaarBadge">Rs. 0</span></div>
+        <div class="tw" style="max-height:320px;overflow-y:auto;">
+          <table><thead><tr><th>Customer</th><th>Phone</th><th>Balance</th><th>Actions</th></tr></thead><tbody id="khataBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>💸 Expenses</h3></div>
+        <div class="row">
+          <div><label>Title</label><input id="expTitle" placeholder="Generator petrol, tea…"></div>
+          <div><label>Amount</label><input type="number" id="expAmt" placeholder="500"></div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn btn-w" style="width:100%;" onclick="addExpense()">➕ Add</button></div>
+        </div>
+        <div class="tw" style="max-height:250px;overflow-y:auto;">
+          <table><thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead><tbody id="expBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>🧾 Recent Sales</h3><button class="btn btn-o btn-sm" onclick="exportCsv()">⬇️ Export CSV</button></div>
+      <div class="tw" style="max-height:300px;overflow-y:auto;">
+        <table><thead><tr><th>Bill #</th><th>Customer</th><th>Mode</th><th>Net</th></tr></thead><tbody id="salesBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-tv" class="tab">
+    <div class="card">
+      <div class="ch"><h3>📺 LED TV Controller</h3><button class="btn btn-w" onclick="toggleTV(true)">🖥️ Launch TV Screen</button></div>
+      <div class="alert a-ok"><b>🛡️ Privacy:</b> Public screen par sirf token number, doctor status aur health tips aate hain. Bimari, phone number aur munafa kabhi nazar nahi aata.</div>
+      <div class="g2">
+        <div>
+          <label>Doctor Status</label>
+          <select id="tvStatusSel" onchange="saveTv()">
+            <option>🟢 OPD OPEN — Doctor Available</option>
+            <option>🟡 Namaz / Short Break — 15 Mins</option>
+            <option>🔵 Medical Store Open — Evening Shift</option>
+            <option>🔴 Emergency / Outside Visit</option>
+          </select>
+          <label style="margin-top:10px;">Ticker Message</label>
+          <textarea id="tvTickerIn" rows="2" onchange="saveTv()"></textarea>
+          <label style="margin-top:10px;"><input type="checkbox" id="tvVoice" style="width:auto;" onchange="saveTv()"> Announce token by voice</label>
+        </div>
+        <div>
+          <label>Health Slides (English | Urdu, one per line)</label>
+          <textarea id="tvSlidesIn" rows="6" onchange="saveTv()"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-set" class="tab">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><h3>🏥 Clinic Profile</h3><button class="btn btn-s btn-sm" onclick="saveProfile()">💾 Save</button></div>
+        <div class="row">
+          <div><label>Clinic Name</label><input id="cName"></div>
+          <div><label>Clinic Name (Urdu)</label><input id="cUrdu" class="urdu"></div>
+        </div>
+        <div class="row">
+          <div><label>Doctor Name</label><input id="cDoctor"></div>
+          <div><label>PMDC / Reg #</label><input id="cReg"></div>
+        </div>
+        <div class="row">
+          <div><label>Phone</label><input id="cPhone"></div>
+          <div><label>Default OPD Fee</label><input type="number" id="cFee"></div>
+        </div>
+        <div class="row">
+          <div><label>Town</label><input id="cTown"></div>
+          <div><label>Tehsil</label><input id="cTehsil"></div>
+        </div>
+        <div class="row">
+          <div><label>District</label><input id="cDistrict"></div>
+          <div><label>Province</label><input id="cProvince"></div>
+          <div><label>Country</label><input id="cCountry"></div>
+        </div>
+        <div class="row">
+          <div><label>GPS (lat,lng)</label><input id="cCoords"></div>
+          <div><label>Font scale</label><select id="cFont" onchange="applyFont(this.value)"><option value="1">Standard</option><option value="1.12">Large</option><option value="1.25">Extra Large</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>🎨 Appearance</h3></div>
+        <label>Theme</label>
+        <select id="cTheme" onchange="applyTheme(this.value)">
+          <option value="emerald">🌿 Emerald</option><option value="navy">⚓ Navy</option><option value="dark">🌙 Dark</option>
+        </select>
+        <label style="margin-top:10px;">Clinic Crest</label>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+          <button class="btn btn-o" onclick="setCrest(1)">🛡️ Shield</button>
+          <button class="btn btn-o" onclick="setCrest(2)">⚕️ Medical</button>
+          <button class="btn btn-o" onclick="setCrest(3)">☪️ Crescent</button>
+          <button class="btn btn-o" onclick="setCrest(4)">💊 Rx</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-sync" class="tab">
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><h3>☁️ Multi-Device Sync</h3></div>
+        <p style="font-size:.85rem;color:var(--muted);">Firebase Realtime Database URL aur secret daalein. Bina authentication ke sync band rakhein — warna patient data public ho sakta hai.</p>
+        <label>Firebase URL</label>
+        <input id="cFbUrl" placeholder="https://your-clinic-default-rtdb.firebaseio.com" style="margin-bottom:10px;">
+        <label>Database Secret (ya auth token)</label>
+        <input id="cFbSecret" placeholder="optional but recommended" style="margin-bottom:10px;">
+        <button class="btn btn-s" onclick="saveSync()">🔗 Save &amp; Push</button>
+        <button class="btn btn-o" onclick="pullCloud(true)">⬇️ Pull Now</button>
+        <div id="syncMsg" style="margin-top:10px;font-size:.84rem;color:var(--primary);font-weight:700;"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>🔐 Security &amp; Backup</h3></div>
+        <div class="row">
+          <div><label>Doctor / Admin PIN</label><input type="password" id="cAdminPin" placeholder="new PIN (blank = no change)"></div>
+          <div><label>Staff PIN</label><input type="password" id="cStaffPin" placeholder="new PIN"></div>
+        </div>
+        <label>Idle auto-lock</label>
+        <select id="cIdle" onchange="savePins()">
+          <option value="0">Off</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option>
+        </select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
+          <button class="btn btn-s" onclick="downloadBackup()">💾 Download Backup</button>
+          <label class="btn btn-i" style="margin:0;cursor:pointer;text-align:center;">📂 Restore<input type="file" accept=".json" onchange="restoreBackup(event)" style="display:none;"></label>
+        </div>
+        <div class="alert a-warn"><b>🧹 Fresh start:</b> Test patients aur bills saaf karne ke liye reset karein. Catalog aur settings mehfooz rahenge.</div>
+        <button class="btn btn-d btn-sm" onclick="resetData()">🧹 Reset Patients &amp; Sales</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>🛡️ Audit Trail</h3></div>
+      <div class="tw" style="max-height:220px;overflow-y:auto;">
+        <table><thead><tr><th>Time</th><th>Role</th><th>Action</th></tr></thead><tbody id="auditBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-manual" class="tab">
+    <div class="card">
+      <div class="ch"><h3>📖 User Manual</h3>
+        <div style="display:flex;gap:8px;"><button class="btn btn-p btn-sm" onclick="manual('en')">English</button><button class="btn btn-s btn-sm" onclick="manual('roman')">Roman</button><button class="btn btn-w btn-sm" onclick="manual('urdu')">اردو</button></div>
+      </div>
+      <div id="manualBox"></div>
+    </div>
+  </section>
+</main>
+
+<div id="printArea"></div>
+
+<script>
+"use strict";
+const KEY="gmclinic_v4";
+const DEF={
+  clinicName:"Dr. Ghulam Murtaza Clinic & Medical Store",
+  clinicUrdu:"ڈاکٹر غلام مرتضیٰ کلینک اینڈ میڈیکل سٹور — جلہ آرائیں",
+  doctorName:"Dr. Ghulam Murtaza (Retd. Pakistan Army)",
+  regNo:"PMC/PMDC Reg • DRAP Form-10 Licensed",
+  phone:"0300-0000000",email:"",
+  fee:300,town:"Jallah Arain",tehsil:"Tehsil Dunyapur",district:"District Lodhran",
+  province:"Multan Division, Punjab",country:"Pakistan",
+  coords:"29.7431623,71.6014117",
+  theme:"emerald",fontScale:"1",crest:2,
+  fbUrl:"",fbSecret:"",
+  adminPinHash:"",staffPinHash:"",idleMins:"0",
+  tvStatus:"🟢 OPD OPEN — Doctor Available",
+  tvTicker:"★ Welcome to Dr. Ghulam Murtaza Clinic & Medical Store, Jallah Arain — مستند ادویات اور بہترین طبی مشورہ ★",
+  tvVoice:true,
+  tvSlides:["Clean water prevents heat stroke | گرمی میں صاف پانی اور ORS کا استعمال کریں",
+    "Prevent dengue and malaria | شام کو مچھر بھگانے والا لوشن لگائیں، پانی کھڑا نہ ہونے دیں",
+    "Complete your antibiotic course | اینٹی بائیوٹک کا کورس ادھورا نہ چھوڑیں",
+    "Check BP and sugar regularly | بلڈ پریشر اور شوگر کا باقاعدہ معائنہ کروائیں"]
+};
+function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[]}}
+let S=blank(),rxItems=[],cart=[],role="Doctor / Admin",slide=0,recog=null,listening=false,lastAct=Date.now();
+
+const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs=n=>"Rs. "+Math.round(Number(n)||0).toLocaleString("en-PK");
+const iso=d=>new Date(d||Date.now()).toISOString().slice(0,10);
+const nowStr=()=>new Date().toLocaleString("en-PK",{dateStyle:"medium",timeStyle:"short"});
+
+/* ---------- storage ---------- */
+function load(){
+  try{const raw=localStorage.getItem(KEY);
+    if(raw){const p=JSON.parse(raw);S=Object.assign(blank(),p);S.settings=Object.assign({...DEF},p.settings||{});}
+  }catch(e){console.warn(e);}
 }
-function renderToday(){
-  const list = state.appointments.filter(a=>a.date===todayStr());
-  $('todayTable').innerHTML = list.length ? list.map(a=>`
-    <tr><td><strong>${esc(a.patientName)}</strong></td><td>${esc(a.time||'—')}</td><td>${esc(a.doctor||'—')}</td><td><span class="badge ${esc(a.status||'pending')}">${esc(a.status||'pending')}</span></td></tr>
-  `).join('') : emptyRow(4,'No appointments scheduled for today.');
+function save(skipCloud){
+  localStorage.setItem(KEY,JSON.stringify(S));
+  document.getElementById("hdrSync").textContent=S.settings.fbUrl?"🟢 Cloud":"🟢 Local";
+  if(!skipCloud&&S.settings.fbUrl)pushCloud(false);
+}
+function audit(action){
+  S.audit.unshift({time:nowStr(),role:role,action:action});
+  if(S.audit.length>200)S.audit.length=200;
+}
+async function sha(t){
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 
-/* PAYMENTS */
-function filteredPayments(){
-  const term = ($('paymentSearch').value || '').toLowerCase();
-  const m = $('paymentMonth').value;
-  return state.payments.filter(p =>
-    (!term || (p.patientName||'').toLowerCase().includes(term)) &&
-    (!m || monthOf(p.date)===m)
-  );
+/* ---------- cloud ---------- */
+function fbEndpoint(){
+  const u=S.settings.fbUrl.replace(/\/+$/,"")+"/clinic_data.json";
+  return S.settings.fbSecret?u+"?auth="+encodeURIComponent(S.settings.fbSecret):u;
 }
-function renderPayments(){
-  const rows = filteredPayments();
-  $('paymentsTable').innerHTML = rows.length ? rows.map(p=>`
-    <tr>
-      <td><strong>${esc(p.patientName)}</strong></td>
-      <td><strong style="color:var(--primary)">${money(p.amount)}</strong></td>
-      <td style="text-transform:capitalize">${esc(p.method||'Cash')}</td>
-      <td>${fmtDate(p.date)}</td>
-      <td>${esc(p.note||'—')}</td>
-      <td><div class="actions">
-        <button class="icon-btn" data-receipt="${p.id}">Receipt</button>
-        <button class="icon-btn del" data-del="payments" data-id="${p.id}">✕</button>
-      </div></td>
-    </tr>`).join('') : emptyRow(6,'No payments recorded.');
+async function pushCloud(notify){
+  if(!S.settings.fbUrl)return;
+  try{
+    const r=await fetch(fbEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
+    if(notify)document.getElementById("syncMsg").textContent=r.ok?"✅ Pushed at "+new Date().toLocaleTimeString():"❌ Push failed ("+r.status+")";
+  }catch(e){if(notify)document.getElementById("syncMsg").textContent="❌ Offline — will retry next save";}
 }
-
-/* PHARMACY */
-function renderMeds(){
-  const term = ($('medSearch').value || '').toLowerCase();
-  const rows = state.medicines.filter(m => !term || (m.name||'').toLowerCase().includes(term) || (m.brand||'').toLowerCase().includes(term));
-  $('medTable').innerHTML = rows.length ? rows.map(m=>{
-    const stock = Number(m.stock||0);
-    const low = stock < 10;
-    return `
-    <tr>
-      <td><strong>${esc(m.name)}</strong><div class="mini">${esc(m.brand||m.category||'')}</div></td>
-      <td><span class="badge ${low?'low':'ok'}">${stock}</span></td>
-      <td>${esc(m.unit||'pcs')}</td>
-      <td>${money(m.price)}</td>
-      <td>${m.expiry ? fmtDate(m.expiry) : '—'}</td>
-      <td><div class="actions">
-        <button class="icon-btn" data-stock="${m.id}" data-dir="1">+</button>
-        <button class="icon-btn" data-stock="${m.id}" data-dir="-1">−</button>
-        <button class="icon-btn del" data-del="medicines" data-id="${m.id}">✕</button>
-      </div></td>
-    </tr>`;
-  }).join('') : emptyRow(6,'No medicines yet. Add your first item.');
-}
-function renderLowStock(){
-  const low = state.medicines.filter(m=>Number(m.stock||0) < 10).slice(0,6);
-  $('lowStockBox').innerHTML = low.length ? low.map(m=>`
-    <div class="alert-row"><span>${esc(m.name)}</span><span class="badge low">${Number(m.stock||0)} left</span></div>
-  `).join('') : `<div class="empty" style="padding:22px">All stock levels are healthy.</div>`;
-}
-
-/* PRESCRIPTIONS */
-function renderRx(){
-  const term = ($('rxSearch').value || '').toLowerCase();
-  const rows = state.prescriptions.filter(r => !term || (r.patientName||'').toLowerCase().includes(term));
-  $('rxTable').innerHTML = rows.length ? rows.map(r=>`
-    <tr>
-      <td><strong>${esc(r.patientName)}</strong></td>
-      <td>${fmtDate(r.date)}</td>
-      <td>${esc(r.diagnosis||'—')}</td>
-      <td>${(r.items||[]).length}</td>
-      <td><div class="actions">
-        <button class="icon-btn" data-print-rx="${r.id}">Print</button>
-        <button class="icon-btn" data-urdu-rx="${r.id}">اردو</button>
-        <button class="icon-btn del" data-del="prescriptions" data-id="${r.id}">✕</button>
-      </div></td>
-    </tr>`).join('') : emptyRow(5,'No prescriptions written yet.');
-}
-
-/* CHART */
-function renderChart(){
-  const days = [];
-  for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
-  const sums = days.map(d => state.payments.filter(p=>p.date===d).reduce((s,p)=>s+Number(p.amount||0),0));
-  const max = Math.max(...sums, 1);
-  $('incomeChart').innerHTML = days.map((d,i)=>{
-    const h = Math.round((sums[i]/max)*100);
-    const lbl = new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'});
-    return `<div class="bar-col"><span class="bar-val">${sums[i]?Math.round(sums[i]):''}</span><div class="bar" style="height:${Math.max(h,3)}%"></div><span class="bar-lbl">${lbl}</span></div>`;
-  }).join('');
-  $('chartTotal').textContent = money(sums.reduce((a,b)=>a+b,0)) + ' total';
-}
-
-/* REPORTS */
-function renderReports(){
-  const m = $('reportMonth').value || thisMonth();
-  const pays = state.payments.filter(p=>monthOf(p.date)===m);
-  const income = pays.reduce((s,p)=>s+Number(p.amount||0),0);
-  $('repIncome').textContent = money(income);
-  $('repPayments').textContent = pays.length;
-  $('repPatients').textContent = state.patients.filter(p=>monthOf(p.createdAt ? new Date(p.createdAt.seconds*1000).toISOString() : '')===m).length;
-  $('repAppointments').textContent = state.appointments.filter(a=>monthOf(a.date)===m).length;
-
-  const byPatient = {};
-  pays.forEach(p=>{ byPatient[p.patientName] = (byPatient[p.patientName]||0) + Number(p.amount||0); });
-  const top = Object.entries(byPatient).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  $('topPatients').innerHTML = top.length ? top.map(([n,v])=>`
-    <div class="alert-row"><span>${esc(n)}</span><strong>${money(v)}</strong></div>`).join('') : `<div class="empty" style="padding:20px">No data for this month.</div>`;
-
-  const byMethod = {};
-  pays.forEach(p=>{ const k = p.method||'Cash'; byMethod[k] = (byMethod[k]||0) + Number(p.amount||0); });
-  const ms = Object.entries(byMethod).sort((a,b)=>b[1]-a[1]);
-  $('methodBreakdown').innerHTML = ms.length ? ms.map(([k,v])=>`
-    <div class="alert-row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('') : `<div class="empty" style="padding:20px">No payments this month.</div>`;
-}
-
-/* EVENTS */
-document.addEventListener('input', (e)=>{
-  if(e.target.id==='patientSearch') renderPatients();
-  if(e.target.id==='apptSearch') renderAppointments();
-  if(e.target.id==='paymentSearch') renderPayments();
-  if(e.target.id==='medSearch') renderMeds();
-  if(e.target.id==='rxSearch') renderRx();
-});
-document.addEventListener('change', async (e)=>{
-  if(e.target.id==='apptFilter') renderAppointments();
-  if(e.target.id==='paymentMonth') renderPayments();
-  if(e.target.id==='reportMonth') renderReports();
-  const id = e.target.getAttribute('data-status');
-  if(id){
-    try{ await updateDoc(doc(db,'appointments',id), {status:e.target.value}); toast('Status updated'); }
-    catch(err){ console.error(err); toast('Could not update status'); }
-  }
-});
-
-document.addEventListener('click', async (e)=>{
-  const del = e.target.closest('[data-del]');
-  if(del){
-    const col = del.getAttribute('data-del'), id = del.getAttribute('data-id');
-    if(confirm('Delete this record permanently?')){
-      try{ await deleteDoc(doc(db,col,id)); toast('Deleted'); }
-      catch(err){ console.error(err); toast('Could not delete. Check permissions.'); }
+async function pullCloud(notify){
+  if(!S.settings.fbUrl)return;
+  try{
+    const r=await fetch(fbEndpoint());
+    if(r.ok){const d=await r.json();
+      if(d&&d.settings){S=Object.assign(blank(),d);S.settings=Object.assign({...DEF},d.settings);save(true);refreshAll();
+        if(notify)document.getElementById("syncMsg").textContent="✅ Pulled at "+new Date().toLocaleTimeString();}
     }
-    return;
-  }
-  const stockBtn = e.target.closest('[data-stock]');
-  if(stockBtn){
-    const id = stockBtn.getAttribute('data-stock');
-    const dir = Number(stockBtn.getAttribute('data-dir'));
-    const item = state.medicines.find(m=>m.id===id);
-    if(item && Number(item.stock||0) + dir >= 0){
-      try{ await updateDoc(doc(db,'medicines',id), { stock: increment(dir) }); }
-      catch(err){ toast('Could not update stock'); }
-    } else { toast('Stock cannot go below zero'); }
-    return;
-  }
-  const viewP = e.target.closest('[data-view-patient]');
-  if(viewP){ showPatient(viewP.getAttribute('data-view-patient')); return; }
-  const rc = e.target.closest('[data-receipt]');
-  if(rc){ showReceipt(rc.getAttribute('data-receipt')); return; }
-  const prx = e.target.closest('[data-print-rx]');
-  if(prx){ showRx(prx.getAttribute('data-print-rx')); return; }
-  const nav = e.target.closest('[data-nav]');
-  if(nav){ switchPage(nav.getAttribute('data-nav')); return; }
-  const opener = e.target.closest('[data-open]');
-  if(opener){ openModal(opener.getAttribute('data-open')); return; }
-  if(e.target.classList.contains('modal')){ e.target.remove(); return; }
-  if(e.target.id==='overlay' || e.target.id==='menuBtn'){ $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); return; }
-});
+  }catch(e){if(notify)document.getElementById("syncMsg").textContent="❌ Pull failed";}
+}
 
-$('themeToggle').addEventListener('click', ()=>{
-  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-});
-$('themeToggleSide').addEventListener('click', ()=>{
-  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-});
-$('logoutBtn').addEventListener('click', ()=> signOut(auth));
+/* ---------- nav / theme ---------- */
+const TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-manual","📖 Manual"]];
+function switchTab(id,btn){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(btn)btn.classList.add("active");
+  refreshAll();
+}
+function applyTheme(t){
+  S.settings.theme=t;
+  document.body.classList.remove("theme-navy","theme-dark");
+  if(t==="navy")document.body.classList.add("theme-navy");
+  if(t==="dark")document.body.classList.add("theme-dark");
+  save();
+}
+function cycleTheme(){const o=["emerald","navy","dark"];applyTheme(o[(o.indexOf(S.settings.theme)+1)%o.length]);}
+function applyFont(v){S.settings.fontScale=String(v);document.documentElement.style.setProperty("--font-scale",v);save();}
+function cycleFont(){const o=["1","1.12","1.25"];applyFont(o[(o.indexOf(String(S.settings.fontScale))+1)%o.length]);}
+function setCrest(n){S.settings.crest=n;save();refreshAll();}
 
-document.addEventListener('keydown', (e)=>{
-  if(e.key === 'Escape'){ const m = document.querySelector('.modal'); if(m) m.remove(); }
-});
+function crest(size){
+  if(S.settings.crest===1)return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 4L54 12V30C54 45 44 55 32 60C20 55 10 45 10 30V12L32 4Z" fill="#10b981" stroke="#fde68a" stroke-width="3"/><rect x="28" y="18" width="8" height="24" rx="2" fill="#fff"/><rect x="20" y="26" width="24" height="8" rx="2" fill="#fff"/></svg>`;
+  if(S.settings.crest===3)return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="16" fill="#047857" stroke="#fde68a" stroke-width="3"/><path d="M38 16A16 16 0 1 0 46 44A13 13 0 1 1 38 16Z" fill="#fde68a"/></svg>`;
+  if(S.settings.crest===4)return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1e3a8a" stroke="#93c5fd" stroke-width="3"/><text x="32" y="40" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">Rx</text></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#064e3b" stroke="#fde68a" stroke-width="3"/><path d="M32 10V54" stroke="#fde68a" stroke-width="3.5"/><path d="M22 22C26 18 38 18 42 22C38 28 26 28 22 34C26 40 38 40 42 44" stroke="#34d399" stroke-width="3" fill="none"/><text x="32" y="52" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="bold">GM</text></svg>`;
+}
 
-function switchPage(page){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  $('page-'+page).classList.add('active');
-  document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-page')===page));
-  const titles = {
-    dashboard:['Dashboard','Clinic overview'],
-    patients:['Patients','Patient records'],
-    appointments:['Appointments','Scheduled visits'],
-    payments:['Payments','Fees and receipts'],
-    pharmacy:['Pharmacy','Medical store inventory'],
-    prescriptions:['Prescriptions','Written medicines'],
-    pos:['Store POS','Medicine billing'],
-    khata:['Khata & Expenses','Credit ledger and daily costs'],
-    settings:['Settings','Clinic profile and preferences'],
-    reports:['Reports','Monthly performance']
+/* ---------- lock ---------- */
+function lockSystem(){
+  if(!S.settings.adminPinHash&&!S.settings.staffPinHash){alert("Pehle Sync & Security tab mein PIN set karein.");return;}
+  document.getElementById("lockCrest")?.remove();
+  document.getElementById("unlockPin").value="";
+  document.getElementById("lockErr").textContent="";
+  document.getElementById("lockOverlay").classList.add("active");
+}
+async function attemptUnlock(){
+  const pin=document.getElementById("unlockPin").value.trim();
+  const h=await sha(pin);
+  if(S.settings.adminPinHash&&h===S.settings.adminPinHash){
+    role="Doctor / Admin";closeLock();
+  }else if(S.settings.staffPinHash&&h===S.settings.staffPinHash){
+    role="Counter Staff";closeLock();
+  }else document.getElementById("lockErr").textContent="❌ Ghalat PIN. Dobara koshish karein.";
+}
+function closeLock(){
+  document.getElementById("lockOverlay").classList.remove("active");
+  document.getElementById("hdrRole").textContent=role;
+  audit("Unlocked as "+role);save();
+}
+
+/* ---------- tokens ---------- */
+function issueToken(){
+  const name=document.getElementById("ptName").value.trim()||"Walk-In Patient";
+  const mr=document.getElementById("mrBadge").textContent;
+  const next=S.tokens.length?Math.max(...S.tokens.map(t=>t.num))+1:1;
+  S.tokens.push({num:next,name:name,mr:mr,status:S.tokens.some(t=>t.status==="serving")?"waiting":"serving",
+    time:new Date().toLocaleTimeString("en-PK",{hour:"2-digit",minute:"2-digit"})});
+  save();refreshAll();
+}
+function setServing(i){
+  S.tokens.forEach((t,idx)=>{if(idx===i)t.status="serving";else if(t.status==="serving")t.status="done";});
+  save();refreshAll();announce(S.tokens[i]);
+}
+function callNext(){
+  const cur=S.tokens.findIndex(t=>t.status==="serving");
+  if(cur>=0)S.tokens[cur].status="done";
+  const nx=S.tokens.findIndex(t=>t.status==="waiting");
+  if(nx>=0){S.tokens[nx].status="serving";save();refreshAll();announce(S.tokens[nx]);}
+  else alert("Queue khali hai — naya token issue karein.");
+}
+function announce(t){
+  if(!t||!S.settings.tvVoice||!("speechSynthesis" in window))return;
+  try{const u=new SpeechSynthesisUtterance("Token number "+t.num+", please proceed to the doctor's room.");u.rate=.9;speechSynthesis.speak(u);}catch(e){}
+}
+
+/* ---------- patients ---------- */
+function clearPatient(){
+  ["ptId","ptName","ptAge","ptPhone","ptFamily","ptCnic","ptAllergies"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("ptGender").value="Male";
+  document.getElementById("ptCategory").value="General";
+  document.querySelectorAll("#ptConditions input").forEach(c=>c.checked=false);
+  document.getElementById("mrBadge").textContent="MR-"+(1001+S.patients.length);
+  document.getElementById("redBanner").innerHTML="";
+  document.getElementById("pastVisits").innerHTML="";
+}
+function savePatient(){
+  const name=document.getElementById("ptName").value.trim();
+  if(!name){alert("Patient ka naam zaroori hai.");return;}
+  let id=document.getElementById("ptId").value;
+  const conditions=[...document.querySelectorAll("#ptConditions input:checked")].map(c=>c.value);
+  if(!id)id="MR-"+(1001+S.patients.length);
+  const obj={
+    id:id,name:name,
+    age:document.getElementById("ptAge").value||"30",
+    gender:document.getElementById("ptGender").value,
+    phone:document.getElementById("ptPhone").value.trim(),
+    family:document.getElementById("ptFamily").value.trim(),
+    cnic:document.getElementById("ptCnic").value.trim(),
+    category:document.getElementById("ptCategory").value,
+    allergies:document.getElementById("ptAllergies").value.trim(),
+    conditions:conditions,
+    vitalsHistory:(S.patients.find(p=>p.id===id)||{}).vitalsHistory||[],
+    created:iso()
   };
-  $('pageTitle').textContent = titles[page][0]; $('pageSub').textContent = titles[page][1];
-  $('sidebar').classList.remove('open'); $('overlay').classList.remove('show');
+  const i=S.patients.findIndex(p=>p.id===id);
+  if(i>=0)S.patients[i]=obj;else S.patients.unshift(obj);
+  document.getElementById("ptId").value=id;
+  document.getElementById("mrBadge").textContent=id;
+  audit("Saved patient "+id+" ("+name+")");
+  save();renderPatientList();safetyCheck();renderPastVisits(id);
 }
-document.querySelectorAll('.nav-item[data-page]').forEach(btn=>{
-  btn.addEventListener('click', ()=> switchPage(btn.getAttribute('data-page')));
-});
-
-$('exportPayments').addEventListener('click', ()=>{
-  const rows = filteredPayments();
-  if(!rows.length){ toast('Nothing to export'); return; }
-  const csv = ['Patient,Amount,Method,Date,Note'].concat(
-    rows.map(p=>[p.patientName,p.amount,p.method||'Cash',p.date,(p.note||'').replace(/,/g,' ')].join(','))
-  ).join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'payments-' + (($('paymentMonth').value)||'all') + '.csv';
-  a.click(); URL.revokeObjectURL(a.href);
-  toast('CSV downloaded');
-});
-
-/* PATIENT HISTORY */
-function showPatient(id){
-  const p = state.patients.find(x=>x.id===id);
-  if(!p) return;
-  const appts = state.appointments.filter(a=>a.patientName===p.name);
-  const pays = state.payments.filter(x=>x.patientName===p.name);
-  const rxs = state.prescriptions.filter(r=>r.patientName===p.name);
-  const total = pays.reduce((s,x)=>s+Number(x.amount||0),0);
-  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box wide">
-    <h3>${esc(p.name)}</h3>
-    <div class="mini">${esc(p.phone)} &nbsp;·&nbsp; ${esc(p.age||'—')} yrs &nbsp;·&nbsp; ${esc(p.gender||'—')}</div>
-    <div class="mini" style="margin-top:4px">${esc(p.address||'No address')}</div>
-    <div class="cards" style="grid-template-columns:repeat(3,1fr);margin:16px 0 4px">
-      <div class="stat"><div class="label">Visits</div><div class="value">${appts.length}</div></div>
-      <div class="stat"><div class="label">Paid</div><div class="value green" style="font-size:19px">${money(total)}</div></div>
-      <div class="stat"><div class="label">Prescriptions</div><div class="value">${rxs.length}</div></div>
-    </div>
-    <div class="section-title">Appointments</div>
-    ${appts.length ? appts.map(a=>`<div class="alert-row"><span>${fmtDate(a.date)} · ${esc(a.time||'')}</span><span class="badge ${esc(a.status||'pending')}">${esc(a.status||'pending')}</span></div>`).join('') : '<div class="mini">None</div>'}
-    <div class="section-title">Payments</div>
-    ${pays.length ? pays.map(x=>`<div class="alert-row"><span>${fmtDate(x.date)} · ${esc(x.method||'Cash')}</span><strong>${money(x.amount)}</strong></div>`).join('') : '<div class="mini">None</div>'}
-    <div class="section-title">Prescriptions</div>
-    ${rxs.length ? rxs.map(r=>`<div class="alert-row"><span>${fmtDate(r.date)} · ${esc(r.diagnosis||'—')}</span><span>${(r.items||[]).length} meds</span></div>`).join('') : '<div class="mini">None</div>'}
-    <div class="modal-actions"><button class="btn btn-outline" data-close>Close</button></div>
-  </div></div>`;
-  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+function renderPatientList(){
+  const q=(document.getElementById("ptSearch").value||"").toLowerCase().trim();
+  const list=S.patients.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.phone||"").includes(q)||p.id.toLowerCase().includes(q)||(p.family||"").toLowerCase().includes(q)||(p.cnic||"").includes(q)).slice(0,25);
+  document.getElementById("ptResults").innerHTML=list.length?list.map(p=>`
+    <div onclick="selectPatient('${p.id}')" style="padding:7px 9px;border-bottom:1px solid var(--border);cursor:pointer;">
+      <strong>${esc(p.name)}</strong> <span class="badge bg-blue">${p.id}</span>
+      <div style="font-size:.75rem;color:var(--muted);">${esc(p.age)}y ${esc(p.gender)} • ${esc(p.phone||"No phone")}${p.conditions&&p.conditions.length?" • "+p.conditions.map(esc).join(", "):""}</div>
+    </div>`).join(""):`<div class="empty">Koi patient nahi mila.</div>`;
 }
-
-/* RECEIPT */
-function showReceipt(id){
-  const p = state.payments.find(x=>x.id===id);
-  if(!p) return;
-  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box">
-    <div class="print-area">
-      <div style="text-align:center;margin-bottom:14px">
-        <div style="font-size:22px">🩺</div>
-        <h3 style="margin:4px 0">${esc(cfg.clinicName)}</h3>
-        <div class="mini">Payment Receipt</div>
+function selectPatient(id){
+  const p=S.patients.find(x=>x.id===id);if(!p)return;
+  document.getElementById("ptId").value=p.id;
+  document.getElementById("mrBadge").textContent=p.id;
+  document.getElementById("ptName").value=p.name;
+  document.getElementById("ptAge").value=p.age;
+  document.getElementById("ptGender").value=p.gender;
+  document.getElementById("ptPhone").value=p.phone||"";
+  document.getElementById("ptFamily").value=p.family||"";
+  document.getElementById("ptCnic").value=p.cnic||"";
+  document.getElementById("ptCategory").value=p.category||"General";
+  document.getElementById("ptAllergies").value=p.allergies||"";
+  document.querySelectorAll("#ptConditions input").forEach(c=>{c.checked=(p.conditions||[]).includes(c.value);});
+  document.getElementById("rxFee").value=(p.category==="Veteran"||p.category==="Mustahiq")?0:S.settings.fee;
+  safetyCheck();renderPastVisits(p.id);drawGraph(p);
+}
+function renderPastVisits(id){
+  const box=document.getElementById("pastVisits");
+  const past=S.prescriptions.filter(r=>r.ptId===id).slice(0,5);
+  if(!past.length){box.innerHTML="";return;}
+  box.innerHTML=`<div style="border-top:1px solid var(--border);padding-top:10px;">
+    <div style="font-weight:800;font-size:.84rem;color:var(--primary);margin-bottom:6px;">📜 Previous visits (${past.length})</div>
+    ${past.map(r=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:.8rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <b>${esc(r.date.split(",")[0])} — ${esc(r.diagnosis)}</b>
+        <button class="btn btn-o btn-sm" onclick="repeatRx('${r.rxId}')">🔁 Repeat</button>
       </div>
-      <div class="alert-row"><span>Patient</span><strong>${esc(p.patientName)}</strong></div>
-      <div class="alert-row"><span>Date</span><strong>${fmtDate(p.date)}</strong></div>
-      <div class="alert-row"><span>Method</span><strong>${esc(p.method||'Cash')}</strong></div>
-      <div class="alert-row"><span>Note</span><strong>${esc(p.note||'—')}</strong></div>
-      <div class="alert-row" style="font-size:16px"><span>Amount Paid</span><strong>${money(p.amount)}</strong></div>
-      <p class="mini" style="text-align:center;margin-top:16px">Thank you. Get well soon.</p>
-    </div>
-    <div class="modal-actions no-print">
-      <button class="btn btn-outline" data-close>Close</button>
-      <button class="btn btn-primary" onclick="window.print()">Print</button>
-    </div>
-  </div></div>`;
-  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+      <div style="color:var(--muted);margin-top:2px;">${r.items.map(i=>esc(i.name)).join(", ")||"No medicines"}</div>
+    </div>`).join("")}</div>`;
+}
+function repeatRx(id){
+  const old=S.prescriptions.find(r=>r.rxId===id);if(!old)return;
+  document.getElementById("rxDiag").value=old.diagnosis;
+  rxItems=JSON.parse(JSON.stringify(old.items));
+  renderRx();
 }
 
-function showRx(id){
-  const r = state.prescriptions.find(x=>x.id===id);
-  if(!r) return;
-  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box">
-    <div class="print-area">
-      <div style="text-align:center;margin-bottom:14px">
-        <div style="font-size:22px">🩺</div>
-        <h3 style="margin:4px 0">${esc(cfg.clinicName)}</h3>
-        <div class="mini">Prescription</div>
-      </div>
-      <div class="alert-row"><span>Patient</span><strong>${esc(r.patientName)}</strong></div>
-      <div class="alert-row"><span>Date</span><strong>${fmtDate(r.date)}</strong></div>
-      <div class="alert-row"><span>Diagnosis</span><strong>${esc(r.diagnosis||'—')}</strong></div>
-      <div class="section-title">Medicines</div>
-      ${(r.items||[]).map((it,i)=>`<div class="alert-row"><span>${i+1}. ${esc(it.name)}</span><span>${esc(it.dose||'')} ${it.qty?('· '+esc(it.qty)):''}</span></div>`).join('')}
-      ${r.notes ? `<div class="section-title">Advice</div><div class="mini">${esc(r.notes)}</div>` : ''}
-    </div>
-    <div class="modal-actions no-print">
-      <button class="btn btn-outline" data-close>Close</button>
-      <button class="btn btn-primary" onclick="window.print()">Print</button>
-    </div>
-  </div></div>`;
-  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+/* ---------- vitals ---------- */
+function toggleGraph(){
+  const b=document.getElementById("graphBox");
+  b.style.display=b.style.display==="none"?"block":"none";
+  const p=S.patients.find(x=>x.id===document.getElementById("ptId").value);
+  drawGraph(p);
 }
-
-/* MODALS */
-function patientOptions(){
-  return state.patients.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
-}
-function medOptions(){
-  return state.medicines.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');
-}
-
-function openModal(type){
-  const root = $('modalRoot');
-  let html = '';
-  if(type==='patient'){
-    html = `<div class="modal"><div class="modal-box"><h3>Add Patient</h3>
-      <form id="mForm">
-        <div class="field"><label>Full name *</label><input name="name" required placeholder="Patient name"></div>
-        <div class="row2">
-          <div class="field"><label>Phone *</label><input name="phone" required placeholder="03xx-xxxxxxx"></div>
-          <div class="field"><label>Age</label><input name="age" type="number" min="0" max="120" placeholder="Years"></div>
-        </div>
-        <div class="field"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
-        <div class="field"><label>Address</label><input name="address" placeholder="Village / city"></div>
-        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Patient</button></div>
-      </form></div></div>`;
-  }
-  if(type==='appointment'){
-    html = `<div class="modal"><div class="modal-box"><h3>Book Appointment</h3>
-      <form id="mForm">
-        <div class="field"><label>Patient *</label><input name="patientName" required list="pList" placeholder="Type or select patient"><datalist id="pList">${patientOptions()}</datalist></div>
-        <div class="row2">
-          <div class="field"><label>Date *</label><input name="date" type="date" required value="${todayStr()}"></div>
-          <div class="field"><label>Time *</label><input name="time" type="time" required value="10:00"></div>
-        </div>
-        <div class="field"><label>Doctor</label><input name="doctor" value="Dr Ghulam Murtaza"></div>
-        <div class="field"><label>Status</label><select name="status"><option value="pending">Pending</option><option value="completed">Completed</option></select></div>
-        <div class="field"><label>Notes</label><textarea name="notes" rows="2" placeholder="Reason for visit"></textarea></div>
-        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Book</button></div>
-      </form></div></div>`;
-  }
-  if(type==='payment'){
-    html = `<div class="modal"><div class="modal-box"><h3>Record Payment</h3>
-      <form id="mForm">
-        <div class="field"><label>Patient *</label><input name="patientName" required list="pList" placeholder="Type or select patient"><datalist id="pList">${patientOptions()}</datalist></div>
-        <div class="row2">
-          <div class="field"><label>Amount (Rs) *</label><input name="amount" type="number" min="1" required placeholder="500"></div>
-          <div class="field"><label>Date *</label><input name="date" type="date" required value="${todayStr()}"></div>
-        </div>
-        <div class="field"><label>Method</label><select name="method"><option>Cash</option><option>JazzCash</option><option>EasyPaisa</option><option>Bank Transfer</option></select></div>
-        <div class="field"><label>Note</label><input name="note" placeholder="Checkup fee, medicine, etc."></div>
-        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Payment</button></div>
-      </form></div></div>`;
-  }
-  if(type==='medicine'){
-    html = `<div class="modal"><div class="modal-box"><h3>Add Medicine</h3>
-      <form id="mForm">
-        <div class="field"><label>Medicine name *</label><input name="name" required placeholder="Panadol 500mg"></div>
-        <div class="row2">
-          <div class="field"><label>Brand / company</label><input name="brand" placeholder="GSK"></div>
-          <div class="field"><label>Category</label><input name="category" placeholder="Tablet, Syrup"></div>
-        </div>
-        <div class="row3">
-          <div class="field"><label>Stock *</label><input name="stock" type="number" min="0" required placeholder="100"></div>
-          <div class="field"><label>Unit</label><input name="unit" placeholder="pcs / strip"></div>
-          <div class="field"><label>Sale price</label><input name="price" type="number" min="0" placeholder="25"></div>
-        </div>
-        <div class="field"><label>Expiry date</label><input name="expiry" type="date"></div>
-        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Medicine</button></div>
-      </form></div></div>`;
-  }
-  if(type==='prescription'){
-    html = `<div class="modal"><div class="modal-box wide"><h3>New Prescription</h3>
-      <form id="mForm">
-        <div class="field"><label>Patient *</label><input name="patientName" required list="pList" placeholder="Type or select patient"><datalist id="pList">${patientOptions()}</datalist></div>
-        <div class="row2">
-          <div class="field"><label>Date *</label><input name="date" type="date" required value="${todayStr()}"></div>
-          <div class="field"><label>Diagnosis</label><input name="diagnosis" placeholder="e.g. Viral fever"></div>
-        </div>
-        <div class="section-title">Medicines</div>
-        <div id="rxRows"></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="addRxRow" style="margin-top:6px">+ Add medicine row</button>
-        <div class="field" style="margin-top:14px"><label>Advice / notes</label><textarea name="notes" rows="2" placeholder="Rest, plenty of fluids..."></textarea></div>
-        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Prescription</button></div>
-      </form></div></div>`;
-  }
-
-  root.innerHTML = html;
-  root.querySelector('[data-close]').addEventListener('click', ()=> root.innerHTML='');
-
-  if(type==='prescription'){
-    const rows = root.querySelector('#rxRows');
-    const addRow = () => {
-      const div = document.createElement('div');
-      div.className = 'rx-row';
-      div.innerHTML = `<input placeholder="Medicine" list="medList" class="rx-name"><input placeholder="Dose e.g. 1+0+1" class="rx-dose"><input placeholder="Qty" class="rx-qty"><button type="button" class="icon-btn del">✕</button>`;
-      div.querySelector('button').addEventListener('click', ()=> div.remove());
-      rows.appendChild(div);
-    };
-    addRow();
-    root.querySelector('#addRxRow').addEventListener('click', addRow);
-  }
-
-  const form = root.querySelector('form');
-  form.addEventListener('submit', async (ev)=>{
-    ev.preventDefault();
-    const btn = form.querySelector('button[type=submit]'); btn.disabled=true; const old = btn.textContent; btn.textContent='Saving...';
-    const data = Object.fromEntries(new FormData(form).entries());
-    let col = 'patients', payload = {...data, createdAt: serverTimestamp()};
-    if(type==='appointment') col='appointments';
-    if(type==='payment') col='payments';
-    if(type==='medicine') col='medicines';
-    if(type==='prescription'){
-      col='prescriptions';
-      const names = [...root.querySelectorAll('.rx-name')];
-      const doses = [...root.querySelectorAll('.rx-dose')];
-      const qtys = [...root.querySelectorAll('.rx-qty')];
-      payload.items = names.map((n,i)=>({name:n.value.trim(), dose:doses[i].value.trim(), qty:qtys[i].value.trim()})).filter(x=>x.name);
-    }
-    try{
-      await addDoc(collection(db,col), payload);
-      root.innerHTML='';
-      toast('Saved successfully');
-    }catch(err){
-      console.error(err);
-      toast(err.code==='permission-denied' ? 'Permission denied. Check Firestore rules.' : 'Could not save. Try again.');
-      btn.disabled=false; btn.textContent=old;
-    }
+function drawGraph(p){
+  const b=document.getElementById("graphBox");
+  if(!p||!p.vitalsHistory||!p.vitalsHistory.length){b.innerHTML='<div style="font-size:.8rem;color:var(--muted);">Vitals save karne ke baad trend yahan nazar aayega.</div>';return;}
+  const h=p.vitalsHistory.slice(-6);
+  const W=320,H=100;
+  const pts=h.map((v,i)=>{
+    const sys=parseInt((v.bp||"120/80").split("/")[0])||120;
+    const x=20+i*((W-40)/Math.max(1,h.length-1));
+    const y=H-20-Math.min(65,Math.max(10,(sys-80)*.7));
+    return{x:x,y:y,sys:sys};
   });
+  b.innerHTML=`<div style="font-size:.8rem;font-weight:700;margin-bottom:4px;">📈 Systolic BP — last ${h.length} visits</div>
+  <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}">
+    <polyline fill="none" stroke="#059669" stroke-width="3" points="${pts.map(p=>p.x+","+p.y).join(" ")}"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#d97706"/><text x="${p.x}" y="${p.y-8}" font-size="9" text-anchor="middle" fill="currentColor">${p.sys}</text>`).join("")}
+  </svg>`;
+}
+function calcPed(){
+  const w=parseFloat(document.getElementById("vWeight").value);
+  const d=document.getElementById("pedDrug").value;
+  const out=document.getElementById("pedOut");
+  if(!w||w<=0){out.textContent="Enter weight above";return;}
+  let ml=0;
+  if(d==="para")ml=(w*15)/120*5;
+  else if(d==="ibu")ml=(w*10)/100*5;
+  else if(d==="amox")ml=((w*40)/3)/250*5;
+  else if(d==="coam")ml=((w*30)/3)/156*5;
+  else if(d==="azi")ml=(w*10)/200*5;
+  out.textContent="👉 "+ml.toFixed(1)+" ml per dose";
 }
 
-/* ================= STORE POS ================= */
-let cart = [];
-
-function renderPosMeds(){
-  const dl = $('posMedList');
-  if(dl) dl.innerHTML = state.medicines.map(m=>`<option value="${esc(m.name)}">${esc(m.stock)} ${esc(m.unit||'pcs')} • Rs ${esc(m.price||0)}</option>`).join('');
+/* ---------- prescription ---------- */
+const TPL={urti:"Acute URTI / Pharyngitis",typhoid:"Enteric Fever (Typhoid)",malaria:"Malaria Fever",
+  dengue:"Dengue Fever (Supportive)",gastro:"Acute Gastroenteritis",apd:"Acid Peptic Disease / GERD",
+  htn:"Essential Hypertension",dm2:"Type-2 Diabetes Mellitus",peds:"Pediatric Febrile Illness"};
+function applyTpl(){
+  const k=document.getElementById("tplSelect").value;
+  if(k&&TPL[k])document.getElementById("rxDiag").value=TPL[k];
+  /* Diagnosis text only — koi medicine khud add nahi hoti */
+}
+function prefillMed(){
+  const v=(document.getElementById("rxMed").value||"").toLowerCase().trim();
+  const m=S.medicines.find(x=>x.name.toLowerCase()===v);
+  if(m&&m.batches.length){
+    document.getElementById("rxQty").value=m.batches[0].tabsPerStrip>1?m.batches[0].tabsPerStrip:1;
+  }
+}
+function addRx(){
+  const val=(document.getElementById("rxMed").value||"").trim();
+  if(!val){alert("Medicine ka naam likhein ya list se chunein.");return;}
+  const m=S.medicines.find(x=>x.name.toLowerCase()===val.toLowerCase());
+  if(m&&totalUnits(m)<=0){alert("Yeh medicine stock mein nahi hai. Bina stock ke bhi parcha likha ja sakta hai, lekin store bill nahi banega.");}
+  rxItems.push({
+    id:m?m.id:"CUSTOM",name:m?m.name:val,salt:m?m.salt:"Custom",
+    dose:document.getElementById("rxDose").value,
+    meal:document.getElementById("rxMeal").value,
+    days:parseInt(document.getElementById("rxDays").value)||5,
+    qty:parseInt(document.getElementById("rxQty").value)||1
+  });
+  document.getElementById("rxMed").value="";
+  renderRx();
+}
+function removeRx(i){rxItems.splice(i,1);renderRx();}
+function renderRx(){
+  document.getElementById("rxCount").textContent=rxItems.length+" medicines";
+  document.getElementById("rxList").innerHTML=rxItems.map((it,i)=>`
+    <div class="rxitem"><div>
+      <strong>${i+1}. ${esc(it.name)}</strong> <span style="font-size:.74rem;color:var(--muted);">(${esc(it.salt)})</span>
+      <div class="urdu" style="font-size:.95rem;color:var(--primary);">${esc(it.dose)} — ${esc(it.meal)} (${it.days} دن | Qty ${it.qty})</div>
+    </div><button class="btn btn-d btn-sm" onclick="removeRx(${i})">✖</button></div>`).join("");
+  safetyCheck();
+}
+function safetyCheck(){
+  const al=(document.getElementById("ptAllergies").value||"").toLowerCase();
+  const conds=[...document.querySelectorAll("#ptConditions input:checked")].map(c=>c.value);
+  const salts=rxItems.map(i=>(i.salt+" "+i.name).toLowerCase());
+  const banner=document.getElementById("redBanner");
+  banner.innerHTML=((al&&al!=="none")||conds.length)?`<div class="alert a-danger">🚨 <b>ALERT:</b> ${al&&al!=="none"?"Allergy: <u>"+esc(al.toUpperCase())+"</u>":""} ${conds.length?"| Conditions: <u>"+conds.map(esc).join(", ")+"</u>":""}</div>`:"";
+  const w=[];
+  if(al.includes("penicillin")&&salts.some(s=>s.includes("amoxicillin")||s.includes("amoxiclav")||s.includes("augmentin")||s.includes("amoxil")))
+    w.push("🚨 <b>ALLERGY:</b> Penicillin allergy — Amoxicillin / Co-Amoxiclav selected.");
+  if(salts.filter(s=>s.includes("paracetamol")).length>1)
+    w.push("⚠️ <b>DUPLICATE SALT:</b> More than one paracetamol product — overdose risk.");
+  if(salts.some(s=>s.includes("aspirin")||s.includes("clopidogrel"))&&salts.some(s=>s.includes("ibuprofen")||s.includes("diclofenac")))
+    w.push("⚠️ <b>INTERACTION:</b> NSAID + antiplatelet raises GI bleeding risk.");
+  if(conds.includes("Pregnant")&&salts.some(s=>s.includes("ciprofloxacin")||s.includes("ibuprofen")||s.includes("diclofenac")||s.includes("atorvastatin")||s.includes("valsartan")))
+    w.push("🚨 <b>PREGNANCY:</b> Ciprofloxacin / NSAID / statin / ARB avoid karein.");
+  if(conds.includes("Renal")&&salts.some(s=>s.includes("ibuprofen")||s.includes("diclofenac")||s.includes("metformin")))
+    w.push("⚠️ <b>RENAL:</b> NSAID / Metformin — dose adjust karein.");
+  if(conds.includes("Asthma")&&salts.some(s=>s.includes("bisoprolol")||s.includes("propranolol")))
+    w.push("⚠️ <b>ASTHMA:</b> Beta-blocker caution.");
+  document.getElementById("safetyAlerts").innerHTML=w.map(x=>`<div class="alert a-danger">${x}</div>`).join("");
+}
+function buildRx(saveVitals){
+  if(!document.getElementById("ptId").value&&document.getElementById("ptName").value.trim())savePatient();
+  const ptId=document.getElementById("ptId").value||"WALK-IN";
+  const ptName=document.getElementById("ptName").value.trim()||"Walk-In Patient";
+  const vitals={
+    date:new Date().toLocaleDateString("en-PK"),
+    bp:document.getElementById("vBp").value||"-",
+    sugar:document.getElementById("vSugar").value||"-",
+    temp:document.getElementById("vTemp").value||"-",
+    pulse:document.getElementById("vPulse").value||"-",
+    weight:document.getElementById("vWeight").value||"-",
+    spo2:document.getElementById("vSpo2").value||"-"
+  };
+  const pt=S.patients.find(p=>p.id===ptId);
+  if(pt&&saveVitals&&(vitals.bp!=="-"||vitals.weight!=="-"||vitals.sugar!=="-"||vitals.temp!=="-")){
+    pt.vitalsHistory=pt.vitalsHistory||[];
+    pt.vitalsHistory.push(vitals);
+  }
+  const rx={
+    rxId:"RX-"+Date.now().toString().slice(-6),date:nowStr(),ptId:ptId,ptName:ptName,
+    ptAge:document.getElementById("ptAge").value||"-",
+    ptGender:document.getElementById("ptGender").value||"-",
+    ptPhone:document.getElementById("ptPhone").value||"",
+    vitals:vitals,
+    diagnosis:document.getElementById("rxDiag").value||"General OPD",
+    notes:document.getElementById("rxNotes").value||"",
+    items:JSON.parse(JSON.stringify(rxItems)),
+    fee:parseFloat(document.getElementById("rxFee").value)||0,
+    followup:document.getElementById("rxFollow").value||5
+  };
+  S.prescriptions.unshift(rx);
+  audit("Prescription "+rx.rxId+" for "+ptName);
+  save();
+  return rx;
+}
+function printRx(){
+  if(!rxItems.length&&!confirm("Parcha khali hai. Phir bhi print karein?"))return;
+  const rx=buildRx(true);const s=S.settings;
+  document.getElementById("printArea").innerHTML=`
+  <div style="border:2px solid #065f46;padding:16px;font-family:Arial,sans-serif;">
+    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #065f46;padding-bottom:10px;">
+      <div><h2 style="margin:0;color:#065f46;">${esc(s.clinicName)}</h2>
+        <div style="font-size:16px;font-weight:bold;">${esc(s.clinicUrdu)}</div>
+        <div style="font-size:12px;">${esc(s.doctorName)} • ${esc(s.regNo)}</div>
+        <div style="font-size:11px;">${esc(s.town)}, ${esc(s.tehsil)}, ${esc(s.district)} | ${esc(s.phone)}</div></div>
+      <div style="text-align:right;font-size:12px;"><b>Rx: ${rx.rxId}</b><br>MR#: ${rx.ptId}<br>${rx.date}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;background:#f1f5f9;padding:8px 12px;margin:10px 0;border-radius:8px;font-size:13px;">
+      <div><b>Patient:</b> ${esc(rx.ptName)} (${rx.ptAge}y / ${rx.ptGender})</div>
+      <div><b>BP:</b> ${esc(rx.vitals.bp)} | <b>Temp:</b> ${esc(rx.vitals.temp)}°F | <b>Sugar:</b> ${esc(rx.vitals.sugar)} | <b>Wt:</b> ${esc(rx.vitals.weight)}kg</div>
+    </div>
+    <div style="margin-bottom:10px;font-size:14px;"><b>Diagnosis:</b> ${esc(rx.diagnosis)}${rx.notes?" — <i>"+esc(rx.notes)+"</i>":""}</div>
+    <h3 style="margin:8px 0;color:#065f46;">℞ Prescribed Medicines</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead><tr style="background:#ecfdf5;">
+        <th style="border:1px solid #cbd5e1;padding:6px;">#</th>
+        <th style="border:1px solid #cbd5e1;padding:6px;">Medicine</th>
+        <th style="border:1px solid #cbd5e1;padding:6px;">Dose</th>
+        <th style="border:1px solid #cbd5e1;padding:6px;">Timing</th>
+        <th style="border:1px solid #cbd5e1;padding:6px;">Days</th>
+      </tr></thead><tbody>
+      ${rx.items.map((it,i)=>`<tr>
+        <td style="border:1px solid #cbd5e1;padding:6px;">${i+1}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;"><b>${esc(it.name)}</b><br><small>${esc(it.salt)}</small></td>
+        <td style="border:1px solid #cbd5e1;padding:6px;">${esc(it.dose)}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;">${esc(it.meal)}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;">${it.days}</td></tr>`).join("")||`<tr><td colspan="5" style="padding:8px;">No medicines prescribed</td></tr>`}
+      </tbody></table>
+    <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:12px;border-top:1px dashed #94a3b8;font-size:12px;">
+      <div><b>Follow-up:</b> ${rx.followup} days • Fee: Rs. ${rx.fee}</div>
+      <div style="text-align:right;"><b>Signature &amp; Stamp</b><br>${esc(s.doctorName)}</div>
+    </div>
+  </div>`;
+  window.print();refreshAll();
+}
+function sendToStore(){
+  const rx=buildRx(true);
+  S.incoming.unshift(rx);save();refreshAll();
+  alert("✅ Parcha store counter par bhej diya gaya.");
+}
+function rxWhatsApp(){
+  const rx=buildRx(false);const s=S.settings;
+  let ph=(rx.ptPhone||"").replace(/[^0-9]/g,"");
+  if(ph.startsWith("03"))ph="92"+ph.slice(1);
+  if(!ph){alert("Patient ka mobile number darj nahi hai.");return;}
+  const lines=rx.items.map((it,i)=>(i+1)+". *"+it.name+"* — "+it.dose+" ("+it.meal+", "+it.days+" din)").join("%0A");
+  const msg="*"+s.clinicName+"*%0A"+s.town+", "+s.district+"%0A------------------%0APatient: *"+rx.ptName+"* ("+rx.ptId+")%0ADiagnosis: "+rx.diagnosis+"%0A%0A*Prescribed Medicines:*%0A"+(lines||"None")+"%0A%0AFollow-up: "+rx.followup+" days. Allah shifa de!";
+  window.open("https://wa.me/"+ph+"?text="+msg,"_blank");
+}
+function printReferral(){
+  const rx=buildRx(false);const s=S.settings;
+  document.getElementById("printArea").innerHTML=`
+  <div style="border:2px solid #1e3a8a;padding:20px;font-family:Arial,sans-serif;">
+    <h2 style="color:#1e3a8a;">SPECIALIST REFERRAL LETTER</h2>
+    <div><b>From:</b> ${esc(s.clinicName)} — ${esc(s.town)}, ${esc(s.tehsil)}, ${esc(s.district)}</div>
+    <div><b>Doctor:</b> ${esc(s.doctorName)} (${esc(s.regNo)}) | ${esc(s.phone)}</div><hr>
+    <p><b>To:</b> Medical Specialist / Consultant (CMH Multan / DHQ Lodhran)</p>
+    <p><b>Patient:</b> ${esc(rx.ptName)} | ${rx.ptAge}y / ${rx.ptGender} | MR# ${rx.ptId} | ${rx.date}</p>
+    <p><b>Vitals:</b> BP ${esc(rx.vitals.bp)}, Pulse ${esc(rx.vitals.pulse)}, Temp ${esc(rx.vitals.temp)}°F, Sugar ${esc(rx.vitals.sugar)}, SpO2 ${esc(rx.vitals.spo2)}%</p>
+    <p><b>Diagnosis:</b> ${esc(rx.diagnosis)} — ${esc(rx.notes)}</p>
+    <p><b>Treatment given:</b> ${rx.items.map(i=>esc(i.name)).join(", ")||"Supportive care"}</p>
+    <p>Kindly evaluate and manage further. Thank you.</p><br><br>
+    <div style="text-align:right;"><b>${esc(s.doctorName)}</b><br>Signature &amp; Stamp</div>
+  </div>`;
+  window.print();
 }
 
-function addToCart(){
-  const name = ($('posMed').value || '').trim();
-  if(!name) return;
-  const med = state.medicines.find(m=>m.name.toLowerCase()===name.toLowerCase());
-  if(!med){ toast('Medicine not found in inventory'); return; }
-  const qty = Math.max(1, parseInt($('posQty').value)||1);
-  const have = Number(med.stock||0);
-  const already = cart.filter(c=>c.id===med.id).reduce((s,c)=>s+c.qty,0);
-  if(have < already + qty){ toast('Only ' + have + ' in stock'); return; }
-  const found = cart.find(c=>c.id===med.id);
-  if(found) found.qty += qty;
-  else cart.push({ id: med.id, name: med.name, price: Number(med.price||0), qty });
-  $('posMed').value=''; $('posQty').value=1;
+/* ---------- voice ---------- */
+function toggleVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Voice support nahi hai — Chrome ya Edge use karein.");return;}
+  if(listening&&recog){recog.stop();return;}
+  recog=new SR();recog.lang="en-PK";recog.continuous=true;recog.interimResults=true;
+  recog.onstart=()=>{listening=true;document.getElementById("voiceBtn").textContent="🛑 Stop Voice";document.getElementById("voiceStatus").textContent="🎙️ Sun raha hoon — sirf notes likhe jayenge, dawai khud add nahi hogi.";};
+  recog.onresult=e=>{
+    let t="";
+    for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript+" ";
+    if(t){const n=document.getElementById("rxNotes");n.value=(n.value+" "+t).trim();}
+  };
+  recog.onend=()=>{listening=false;document.getElementById("voiceBtn").textContent="🎤 Voice (F5)";document.getElementById("voiceStatus").textContent="✅ Voice notes saved.";};
+  recog.start();
+}
+
+/* ---------- medicines ---------- */
+function totalUnits(m){return (m.batches||[]).reduce((a,b)=>a+Number(b.tabs||0),0);}
+function nearestBatch(m){
+  const b=(m.batches||[]).filter(x=>Number(x.tabs)>0).sort((a,b)=>new Date(a.expiry)-new Date(b.expiry));
+  return b[0]||null;
+}
+function unitPrice(m){const b=nearestBatch(m);return b?Number(b.mrpTab):0;}
+function addMedicineToState(o){
+  let m=S.medicines.find(x=>x.name.toLowerCase()===o.name.toLowerCase());
+  if(!m){m={id:uid("M"),name:o.name,salt:o.salt,company:o.company,barcode:o.barcode,schedule:o.schedule,batches:[]};S.medicines.push(m);}
+  m.batches.push({batch:o.batch,expiry:o.expiry,tabs:o.tabs,costTab:o.costTab,mrpTab:o.mrpTab,
+    stripsPerBox:o.stripsPerBox,tabsPerStrip:o.tabsPerStrip,invoice:o.invoice});
+  return m;
+}
+function saveStock(){
+  const name=document.getElementById("mName").value.trim();
+  const salt=document.getElementById("mSalt").value.trim();
+  const expiry=document.getElementById("mExpiry").value;
+  if(!name||!salt||!expiry){alert("Brand, salt aur expiry zaroori hain.");return;}
+  const spb=parseInt(document.getElementById("mStrips").value)||1;
+  const tps=parseInt(document.getElementById("mTabs").value)||1;
+  const boxes=parseInt(document.getElementById("mBoxes").value)||1;
+  const costBox=parseFloat(document.getElementById("mCostBox").value)||0;
+  const mrpBox=parseFloat(document.getElementById("mMrpBox").value)||0;
+  const units=spb*tps;
+  addMedicineToState({
+    name:name,salt:salt,
+    company:document.getElementById("mCompany").value.trim()||"Standard",
+    barcode:document.getElementById("mBarcode").value.trim()||String(Date.now()).slice(-9),
+    schedule:document.getElementById("mSchedule").value,
+    batch:document.getElementById("mBatch").value.trim()||"B-"+new Date().getFullYear(),
+    expiry:expiry,
+    tabs:boxes*units,
+    costTab:units?+(costBox/units).toFixed(2):0,
+    mrpTab:units?+(mrpBox/units).toFixed(2):0,
+    stripsPerBox:spb,tabsPerStrip:tps,
+    invoice:document.getElementById("mInvoice").value.trim()||"Direct purchase"
+  });
+  audit("Stock added: "+name+" ("+boxes*units+" units, batch "+document.getElementById("mBatch").value+")");
+  save();toggleBox("addBox");refreshAll();
+  ["mName","mSalt","mBarcode","mBatch","mExpiry","mInvoice"].forEach(id=>document.getElementById(id).value="");
+}
+function deductFEFO(m,units){
+  let left=units;
+  const bs=(m.batches||[]).slice().sort((a,b)=>new Date(a.expiry)-new Date(b.expiry));
+  bs.forEach(b=>{
+    if(left<=0)return;
+    const take=Math.min(b.tabs,left);
+    b.tabs-=take;left-=take;
+  });
+  return units-left;
+}
+function toggleBox(id){const b=document.getElementById(id);b.style.display=b.style.display==="none"?"block":"none";}
+
+/* ---------- POS ---------- */
+function renderPosCatalog(){
+  const q=(document.getElementById("posSearch").value||"").toLowerCase().trim();
+  const list=S.medicines.filter(m=>!q||m.name.toLowerCase().includes(q)||(m.salt||"").toLowerCase().includes(q)||(m.barcode||"").includes(q));
+  document.getElementById("posCat").innerHTML=list.length?list.map(m=>{
+    const nb=nearestBatch(m);
+    return `<tr>
+      <td><b>${esc(m.name)}</b><div style="font-size:.74rem;color:var(--muted);">${esc(m.salt)} • ${esc(m.company||"")}</div></td>
+      <td>${nb?esc(nb.batch)+"<br><small>"+esc(nb.expiry)+"</small>":"<span class='badge bg-red'>Out</span>"}</td>
+      <td><b>${totalUnits(m)}</b> units</td>
+      <td>${nb?"Rs."+nb.mrpTab+"/unit":"-"}<br><small>Box: "+(nb?rs(nb.mrpTab*nb.stripsPerBox*nb.tabsPerStrip):"-")+"</small></td>
+      <td>
+        <button class="btn btn-p btn-sm" onclick="addToCart('${m.id}','tab',1)">+ Goli</button>
+        ${nb&&nb.tabsPerStrip>1?`<button class="btn btn-s btn-sm" onclick="addToCart('${m.id}','strip',1)">+ Patta</button>`:""}
+      </td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="5" class="empty">Koi medicine nahi. Inventory mein add karein.</td></tr>`;
+  document.getElementById("medList").innerHTML=S.medicines.map(m=>`<option value="${esc(m.name)}">${esc(m.salt)} (Stock ${totalUnits(m)})</option>`).join("");
+}
+function posBarcode(e){
+  if(e.key!=="Enter")return;
+  const q=document.getElementById("posSearch").value.trim();
+  const m=S.medicines.find(x=>x.barcode===q);
+  if(m){addToCart(m.id,"tab",1);document.getElementById("posSearch").value="";renderPosCatalog();}
+}
+function addToCart(id,unitType,qty){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  const nb=nearestBatch(m);
+  if(!nb){alert(m.name+" ka stock khatam hai.");return;}
+  const mult=unitType==="box"?(nb.stripsPerBox*nb.tabsPerStrip):unitType==="strip"?nb.tabsPerStrip:1;
+  const ex=cart.find(c=>c.medId===id&&c.unitType===unitType);
+  if(ex)ex.qty+=qty;
+  else cart.push({medId:id,name:m.name,unitType:unitType,qty:qty,
+    unitPrice:+(nb.mrpTab*mult).toFixed(2),costUnit:+(nb.costTab*mult).toFixed(2)});
   renderCart();
 }
-
+function changeUnit(i,u){
+  const it=cart[i],m=S.medicines.find(x=>x.id===it.medId),nb=nearestBatch(m);
+  if(!m||!nb)return;
+  const mult=u==="box"?(nb.stripsPerBox*nb.tabsPerStrip):u==="strip"?nb.tabsPerStrip:1;
+  it.unitType=u;it.unitPrice=+(nb.mrpTab*mult).toFixed(2);it.costUnit=+(nb.costTab*mult).toFixed(2);
+  renderCart();
+}
+function setQty(i,v){cart[i].qty=Math.max(1,parseInt(v)||1);renderCart();}
+function removeCart(i){cart.splice(i,1);renderCart();}
+function clearCart(){cart=[];renderCart();}
+function cartTotal(){
+  const sub=cart.reduce((a,c)=>a+c.unitPrice*c.qty,0);
+  const mode=document.getElementById("posPay").value;
+  const pct=parseFloat(document.getElementById("posDisc").value)||0;
+  const disc=mode==="Mustahiq"?sub:sub*pct/100;
+  return{sub:sub,disc:disc,net:Math.max(0,Math.round(sub-disc))};
+}
 function renderCart(){
-  $('posCart').innerHTML = cart.length ? cart.map((c,i)=>`
-    <tr><td><strong>${esc(c.name)}</strong></td><td>${c.qty}</td><td>${money(c.price)}</td><td>${money(c.price*c.qty)}</td>
-    <td><button class="icon-btn del" data-cartdel="${i}">✕</button></td></tr>`).join('')
-    : emptyRow(5,'No items in this bill yet.');
-  const sub = cart.reduce((s,c)=>s+c.price*c.qty,0);
-  const disc = Math.min(sub, Math.max(0, Number($('posDisc').value)||0));
-  $('posSub').textContent = money(sub);
-  $('posDiscAmt').textContent = money(disc);
-  $('posNet').textContent = money(sub-disc);
+  document.getElementById("cartBody").innerHTML=cart.map((it,i)=>`
+    <tr><td><b>${esc(it.name)}</b></td>
+    <td><select style="padding:4px;font-size:.78rem;" onchange="changeUnit(${i},this.value)">
+      <option value="tab"${it.unitType==="tab"?" selected":""}>Goli</option>
+      <option value="strip"${it.unitType==="strip"?" selected":""}>Patta</option>
+      <option value="box"${it.unitType==="box"?" selected":""}>Box</option>
+    </select></td>
+    <td><input type="number" value="${it.qty}" min="1" style="width:62px;padding:4px;" onchange="setQty(${i},this.value)"></td>
+    <td><b>${rs(it.unitPrice*it.qty)}</b></td>
+    <td><button class="btn btn-d btn-sm" onclick="removeCart(${i})">✖</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">Bill khali hai.</td></tr>`;
+  const t=cartTotal();
+  document.getElementById("cSub").textContent=rs(t.sub);
+  document.getElementById("cDisc").textContent=rs(t.disc);
+  document.getElementById("cNet").textContent=rs(t.net);
 }
-
-function clearCart(){ cart=[]; $('posDisc').value=0; renderCart(); }
-
-async function completeSale(){
-  if(!cart.length){ toast('Add at least one medicine'); return; }
-  const sub = cart.reduce((s,c)=>s+c.price*c.qty,0);
-  const disc = Math.min(sub, Math.max(0, Number($('posDisc').value)||0));
-  const net = sub-disc;
-  const name = ($('posName').value||'').trim() || 'Walk-in Customer';
-  const mode = $('posMode').value;
-  const btn = $('posPay'); btn.disabled=true; btn.textContent='Saving...';
-  try{
-    for(const c of cart){
-      await updateDoc(doc(db,'medicines',c.id), { stock: increment(-c.qty) });
+function completeSale(doPrint,doWa){
+  if(!cart.length){alert("Bill mein kam az kam ek dawai shamil karein.");return;}
+  const t=cartTotal();
+  const mode=document.getElementById("posPay").value;
+  const cust=document.getElementById("posCust").value.trim()||"Walk-In Customer";
+  const phone=document.getElementById("posPhone").value.trim();
+  const cost=cart.reduce((a,c)=>a+c.costUnit*c.qty,0);
+  cart.forEach(it=>{
+    const m=S.medicines.find(x=>x.id===it.medId);if(!m)return;
+    let q=it.qty;
+    const nb=nearestBatch(m);
+    const mult=it.unitType==="box"?(nb.stripsPerBox*nb.tabsPerStrip):it.unitType==="strip"?nb.tabsPerStrip:1;
+    deductFEFO(m,q*mult);
+    if(m.schedule!=="OTC"){
+      S.drap.unshift({date:nowStr(),med:m.name+" ("+nb.batch+")",qty:q+" "+it.unitType,buyer:cust+(phone?" ("+phone+")":""),doctor:S.settings.doctorName});
     }
-    const sale = {
-      customer: name,
-      phone: ($('posPhone').value||'').trim(),
-      items: cart.map(c=>({name:c.name, qty:c.qty, price:c.price})),
-      subtotal: sub, discount: disc, total: net, mode,
-      date: todayStr(), createdAt: serverTimestamp()
-    };
-    const ref = await addDoc(collection(db,'sales'), sale);
-    if(mode === 'Udhaar'){
-      const key = name.toLowerCase();
-      const existing = state.khata.find(k=>k.name.toLowerCase()===key);
-      if(existing) await updateDoc(doc(db,'khata',existing.id), { balance: increment(net) });
-      else await addDoc(collection(db,'khata'), { name, phone: sale.phone, balance: net, createdAt: serverTimestamp() });
+  });
+  if(mode==="Udhaar"){
+    let k=S.khata.find(x=>x.name.toLowerCase()===cust.toLowerCase()&&(x.phone||"")===phone);
+    if(!k){k={id:uid("KH"),name:cust,phone:phone,balance:0};S.khata.unshift(k);}
+    k.balance+=t.net;
+  }
+  const sale={billNo:"INV-"+Date.now().toString().slice(-6),date:nowStr(),iso:iso(),cust:cust,phone:phone,
+    mode:mode,items:JSON.parse(JSON.stringify(cart)),sub:Math.round(t.sub),disc:Math.round(t.disc),net:t.net,
+    profit:Math.round(t.net-cost)};
+  S.sales.unshift(sale);
+  audit("Sale "+sale.billNo+": Rs."+sale.net+" ("+mode+")");
+  save();
+  if(doPrint)printReceipt(sale);
+  if(doWa)waReceipt(sale);
+  cart=[];document.getElementById("posCust").value="";document.getElementById("posPhone").value="";document.getElementById("posDisc").value=0;
+  refreshAll();
+}
+function printReceipt(sale){
+  const s=S.settings;
+  document.getElementById("printArea").innerHTML=`
+  <div style="width:76mm;font-family:'Courier New',monospace;font-size:12px;">
+    <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;">
+      <b style="font-size:14px;">${esc(s.clinicName)}</b><br>${esc(s.town)}, ${esc(s.district)}<br>${esc(s.phone)}
+    </div>
+    <div style="margin:6px 0;font-size:11px;">Bill: ${sale.billNo} | ${sale.date}<br>Customer: ${esc(sale.cust)} (${sale.mode})</div>
+    <table style="width:100%;font-size:11px;border-top:1px dashed #000;border-bottom:1px dashed #000;">
+      ${sale.items.map(it=>`<tr><td>${esc(it.name)} (${it.qty} ${it.unitType})</td><td style="text-align:right;">${Math.round(it.unitPrice*it.qty)}</td></tr>`).join("")}
+    </table>
+    <div style="text-align:right;margin-top:6px;">Subtotal: Rs. ${sale.sub}<br>Discount: Rs. ${sale.disc}<br><b style="font-size:14px;">TOTAL: Rs. ${sale.net}</b></div>
+    <div style="text-align:center;margin-top:10px;font-size:11px;">Shukriya! Allah sehat ata farmaye.</div>
+  </div>`;
+  window.print();
+}
+function waReceipt(sale){
+  let ph=(sale.phone||"").replace(/[^0-9]/g,"");
+  if(ph.startsWith("03"))ph="92"+ph.slice(1);
+  if(!ph){alert("Customer ka mobile number nahi hai.");return;}
+  const items=sale.items.map(i=>"• "+i.name+" ("+i.qty+" "+i.unitType+") = Rs."+Math.round(i.unitPrice*i.qty)).join("%0A");
+  const msg="*"+S.settings.clinicName+" — "+sale.billNo+"*%0A"+sale.date+"%0A"+sale.cust+"%0A%0A"+items+"%0A%0A*Net: Rs. "+sale.net+"* ("+sale.mode+")%0AShukriya!";
+  window.open("https://wa.me/"+ph+"?text="+msg,"_blank");
+}
+function loadIncoming(i){
+  const rx=S.incoming[i];if(!rx)return;
+  cart=[];
+  if(rx.fee>0)cart.push({medId:"FEE",name:"OPD Consultation Fee",unitType:"visit",qty:1,unitPrice:rx.fee,costUnit:0});
+  rx.items.forEach(it=>{
+    const m=S.medicines.find(x=>x.id===it.id);
+    if(m&&totalUnits(m)>0){
+      const nb=nearestBatch(m);
+      const mult=nb.tabsPerStrip>1?nb.tabsPerStrip:1;
+      cart.push({medId:m.id,name:m.name,unitType:mult>1?"strip":"tab",qty:Math.max(1,Math.ceil(it.qty/mult)),
+        unitPrice:+(nb.mrpTab*mult).toFixed(2),costUnit:+(nb.costTab*mult).toFixed(2)});
     }
-    cart=[]; $('posName').value=''; $('posPhone').value=''; $('posDisc').value=0;
-    renderCart();
-    toast('Sale saved');
-    showBill({ ...sale, id: ref.id });
-  }catch(err){
-    console.error(err);
-    toast(err.code==='permission-denied' ? 'Permission denied. Check Firestore rules.' : 'Could not save sale');
-  }finally{ btn.disabled=false; btn.textContent='Complete Sale'; }
+  });
+  document.getElementById("posCust").value=rx.ptName;
+  document.getElementById("posPhone").value=rx.ptPhone||"";
+  S.incoming.splice(i,1);save();refreshAll();
 }
 
-function showBill(sale){
-  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box">
-    <div class="print-area">
-      <div style="text-align:center;margin-bottom:14px">
-        <div style="font-size:22px">🩺</div>
-        <h3 style="margin:4px 0">${esc(cfg.clinicName)}</h3>
-        <div class="mini">Medical Store Receipt</div>
-      </div>
-      <div class="alert-row"><span>Customer</span><strong>${esc(sale.customer)}</strong></div>
-      <div class="alert-row"><span>Date</span><strong>${fmtDate(sale.date)}</strong></div>
-      <div class="section-title">Items</div>
-      ${(sale.items||[]).map(it=>`<div class="alert-row"><span>${esc(it.name)} × ${it.qty}</span><strong>${money(it.price*it.qty)}</strong></div>`).join('')}
-      <div class="alert-row"><span>Subtotal</span><strong>${money(sale.subtotal)}</strong></div>
-      <div class="alert-row"><span>Discount</span><strong>${money(sale.discount)}</strong></div>
-      <div class="alert-row" style="font-size:16px"><span>Total (${esc(sale.mode)})</span><strong>${money(sale.total)}</strong></div>
-      <p class="mini" style="text-align:center;margin-top:14px">${esc(cfg.receiptFooter)}</p>
-    </div>
-    <div class="modal-actions no-print">
-      <button class="btn btn-outline" data-close>Close</button>
-      <button class="btn btn-primary" onclick="window.print()">Print</button>
-    </div>
-  </div></div>`;
-  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+/* ---------- inventory ---------- */
+function renderInv(){
+  const q=(document.getElementById("invFilter").value||"").toLowerCase();
+  const mode=document.getElementById("invMode").value;
+  const soon=new Date(Date.now()+90*864e5);
+  let low=0,exp=0,val=0;
+  S.medicines.forEach(m=>{
+    const u=totalUnits(m);
+    if(u<30)low++;
+    if((m.batches||[]).some(b=>new Date(b.expiry)<=soon))exp++;
+    val+=u*unitPrice(m);
+  });
+  document.getElementById("invKpis").innerHTML=`
+    <div class="kpi"><div class="l">Brands</div><div class="v">${S.medicines.length}</div></div>
+    <div class="kpi"><div class="l">Stock value</div><div class="v">${rs(val)}</div></div>
+    <div class="kpi"><div class="l">Low stock</div><div class="v" style="color:#d97706;">${low}</div></div>
+    <div class="kpi"><div class="l">Expiring 90d</div><div class="v" style="color:#dc2626;">${exp}</div></div>`;
+  const list=S.medicines.filter(m=>{
+    const txt=(m.name+" "+(m.salt||"")+" "+(m.company||"")+" "+(m.batches||[]).map(b=>b.batch+" "+b.invoice).join(" ")).toLowerCase();
+    if(q&&!txt.includes(q))return false;
+    if(mode==="low")return totalUnits(m)<30;
+    if(mode==="expiring")return (m.batches||[]).some(b=>new Date(b.expiry)<=soon);
+    if(mode==="controlled")return m.schedule!=="OTC";
+    return true;
+  });
+  document.getElementById("invBody").innerHTML=list.map(m=>{
+    const lines=(m.batches||[]).slice().sort((a,b)=>new Date(a.expiry)-new Date(b.expiry))
+      .map(b=>`${esc(b.batch)} — ${esc(b.expiry)} <b>${b.tabs}</b>`).join("<br>");
+    const nb=nearestBatch(m);
+    return `<tr>
+      <td><b>${esc(m.name)}</b><br><small style="color:var(--muted);">${esc(m.salt)} • ${esc(m.company||"")}</small></td>
+      <td style="font-size:.78rem;">${lines||"<span class='badge bg-red'>No stock</span>"}</td>
+      <td><b>${totalUnits(m)}</b></td>
+      <td>${nb?"Cost "+rs(nb.costTab)+"<br><b>MRP "+rs(nb.mrpTab)+"</b>":"-"}</td>
+      <td><span class="badge ${m.schedule==="Controlled"?"bg-red":m.schedule==="OTC"?"bg-green":"bg-blue"}">${esc(m.schedule)}</span></td>
+      <td><button class="btn btn-o btn-sm" onclick="restock('${m.id}')">+ Stock</button></td>
+    </tr>`;
+  }).join("")||`<tr><td colspan="6" class="empty">Koi medicine nahi. "+ Add / Restock" se shuru karein.</td></tr>`;
+  document.getElementById("drapBody").innerHTML=S.drap.slice(0,60).map(r=>`
+    <tr><td>${esc(r.date)}</td><td>${esc(r.med)}</td><td>${esc(r.qty)}</td><td>${esc(r.buyer)}</td><td>${esc(r.doctor)}</td></tr>`).join("")
+    ||`<tr><td colspan="5" class="empty">Abhi koi schedule/controlled sale nahi hui.</td></tr>`;
+}
+function restock(id){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  toggleBox("addBox");
+  document.getElementById("mName").value=m.name;
+  document.getElementById("mSalt").value=m.salt;
+  document.getElementById("mCompany").value=m.company||"";
+  document.getElementById("mBarcode").value=m.barcode||"";
+  document.getElementById("mSchedule").value=m.schedule||"OTC";
+  document.getElementById("addBox").scrollIntoView({behavior:"smooth"});
 }
 
-function renderSales(){
-  const today = todayStr();
-  const t = state.sales.filter(s=>s.date===today);
-  $('posToday').textContent = t.length + ' today · ' + money(t.reduce((a,b)=>a+Number(b.total||0),0));
-  $('salesTable').innerHTML = state.sales.length ? state.sales.slice(0,25).map(s=>`
-    <tr><td><strong>${esc(s.customer)}</strong></td><td>${fmtDate(s.date)}</td>
-    <td><span class="badge ${s.mode==='Udhaar'?'due':'paid'}">${esc(s.mode)}</span></td>
-    <td><strong>${money(s.total)}</strong></td>
-    <td><button class="icon-btn" data-bill="${s.id}">Bill</button></td></tr>`).join('')
-    : emptyRow(5,'No sales recorded yet.');
-  renderPosMeds();
+/* ---------- finance ---------- */
+function renderFinance(){
+  const today=iso();
+  const ts=S.sales.filter(s=>s.iso===today);
+  const gross=ts.reduce((a,s)=>a+s.net,0);
+  const profit=ts.reduce((a,s)=>a+(s.profit||0),0);
+  const exp=S.expenses.filter(e=>e.iso===today).reduce((a,e)=>a+e.amt,0);
+  const udhaar=S.khata.reduce((a,k)=>a+k.balance,0);
+  document.getElementById("finKpis").innerHTML=`
+    <div class="kpi"><div class="l">Today's sales</div><div class="v">${rs(gross)}</div></div>
+    <div class="kpi"><div class="l">Today's profit</div><div class="v" style="color:#059669;">${rs(profit-exp)}</div></div>
+    <div class="kpi"><div class="l">Today's expenses</div><div class="v" style="color:#d97706;">${rs(exp)}</div></div>
+    <div class="kpi"><div class="l">Total udhaar</div><div class="v" style="color:#dc2626;">${rs(udhaar)}</div></div>`;
+  document.getElementById("udhaarBadge").textContent=rs(udhaar);
+  document.getElementById("khataBody").innerHTML=S.khata.map((k,i)=>`
+    <tr><td><b>${esc(k.name)}</b></td><td>${esc(k.phone||"-")}</td><td><b style="color:#dc2626;">${rs(k.balance)}</b></td>
+    <td><button class="btn btn-s btn-sm" onclick="receive(${i})">💵 Received</button>
+    <button class="btn btn-i btn-sm" onclick="remind(${i})">💬 Remind</button></td></tr>`).join("")
+    ||`<tr><td colspan="4" class="empty">Koi udhaar record nahi.</td></tr>`;
+  document.getElementById("expBody").innerHTML=S.expenses.slice(0,40).map(e=>`
+    <tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td><b>${rs(e.amt)}</b></td></tr>`).join("")
+    ||`<tr><td colspan="3" class="empty">Koi expense nahi.</td></tr>`;
+  document.getElementById("salesBody").innerHTML=S.sales.slice(0,30).map(s=>`
+    <tr><td><b>${esc(s.billNo)}</b><br><small>${esc(s.date)}</small></td><td>${esc(s.cust)}</td>
+    <td><span class="badge bg-blue">${esc(s.mode)}</span></td><td><b>${rs(s.net)}</b></td></tr>`).join("")
+    ||`<tr><td colspan="4" class="empty">Abhi koi sale nahi hui.</td></tr>`;
+}
+function addExpense(){
+  const t=document.getElementById("expTitle").value.trim();
+  const a=parseFloat(document.getElementById("expAmt").value)||0;
+  if(!t||a<=0)return;
+  S.expenses.unshift({date:new Date().toLocaleDateString("en-PK"),iso:iso(),title:t,amt:a});
+  audit("Expense: "+t+" "+rs(a));save();
+  document.getElementById("expTitle").value="";document.getElementById("expAmt").value="";
+  renderFinance();
+}
+function receive(i){
+  const k=S.khata[i];if(!k)return;
+  const p=parseFloat(prompt(k.name+" ka baqaya "+rs(k.balance)+". Kitna wasool hua?",k.balance));
+  if(!p||p<=0)return;
+  k.balance=Math.max(0,k.balance-p);
+  audit("Khata payment "+rs(p)+" from "+k.name);
+  if(k.balance<=0)S.khata.splice(i,1);
+  save();renderFinance();
+}
+function remind(i){
+  const k=S.khata[i];if(!k)return;
+  let ph=(k.phone||"").replace(/[^0-9]/g,"");
+  if(ph.startsWith("03"))ph="92"+ph.slice(1);
+  if(!ph){alert("Mobile number nahi hai.");return;}
+  const msg="Assalam-o-Alaikum *"+k.name+"*,%0A*"+S.settings.clinicName+"* ki taraf se yaad-dihani: aap ke khata mein *Rs. "+k.balance+"* baqaya hain. Shukriya!";
+  window.open("https://wa.me/"+ph+"?text="+msg,"_blank");
+}
+function exportCsv(){
+  const rows=[["BillNo","Date","Customer","Phone","Mode","Subtotal","Discount","Net","Profit"]];
+  S.sales.forEach(s=>rows.push([s.billNo,'"'+s.date+'"','"'+s.cust+'"',s.phone,s.mode,s.sub,s.disc,s.net,s.profit]));
+  const b=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="clinic_sales_"+iso()+".csv";a.click();
 }
 
-/* ================= KHATA & EXPENSES ================= */
-function renderKhata(){
-  const kh = state.khata.filter(k=>Number(k.balance||0) > 0);
-  const total = kh.reduce((s,k)=>s+Number(k.balance||0),0);
-  $('khTotal').textContent = money(total);
-  $('khCount').textContent = kh.length;
-  $('khataTable').innerHTML = kh.length ? kh.map(k=>`
-    <tr><td><strong>${esc(k.name)}</strong></td><td>${esc(k.phone||'—')}</td>
-    <td><strong style="color:var(--danger)">${money(k.balance)}</strong></td>
-    <td><button class="icon-btn" data-khpay="${k.id}">Received</button></td></tr>`).join('')
-    : emptyRow(4,'No outstanding credit.');
-
-  const month = thisMonth();
-  const exps = state.expenses.filter(e=>monthOf(e.date)===month);
-  const exTotal = exps.reduce((s,e)=>s+Number(e.amount||0),0);
-  $('exTotal').textContent = money(exTotal);
-  $('expList').innerHTML = exps.length ? exps.map(e=>`
-    <div class="alert-row"><span>${esc(e.title)}<div class="mini">${fmtDate(e.date)}</div></span><strong>${money(e.amount)}</strong></div>`).join('')
-    : `<div class="empty" style="padding:18px">No expenses this month.</div>`;
-  const salesMonth = state.sales.filter(s=>monthOf(s.date)===month).reduce((s,x)=>s+Number(x.total||0),0);
-  $('netMonth').textContent = money(salesMonth - exTotal);
+/* ---------- TV ---------- */
+function toggleTV(show){
+  const el=document.getElementById("tvOverlay");
+  el.classList.toggle("active",show);
+  if(show)updateTV();
+}
+function updateTV(){
+  const s=S.settings;
+  document.getElementById("tvName").textContent=s.clinicName;
+  document.getElementById("tvUrdu").textContent=s.clinicUrdu;
+  document.getElementById("tvGeo").textContent=s.town+", "+s.tehsil+", "+s.district+", "+s.province;
+  document.getElementById("tvStatus").textContent=s.tvStatus;
+  document.getElementById("tvTicker").textContent=s.tvTicker;
+  const serving=S.tokens.find(t=>t.status==="serving");
+  document.getElementById("tvToken").textContent=serving?String(serving.num).padStart(2,"0"):"--";
+  const waiting=S.tokens.filter(t=>t.status==="waiting").slice(0,3);
+  document.getElementById("tvQueue").innerHTML=waiting.length?waiting.map(w=>`
+    <div style="background:rgba(255,255,255,.08);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:12px;text-align:center;">
+      <div style="font-size:1.5rem;font-weight:900;color:#fde68a;">#${String(w.num).padStart(2,"0")}</div>
+    </div>`).join(""):`<div style="grid-column:1/-1;color:#94a3b8;font-size:.9rem;">Queue khali — immediate consultation.</div>`;
+  const slides=s.tvSlides&&s.tvSlides.length?s.tvSlides:DEF.tvSlides;
+  const raw=slides[slide%slides.length]||"";
+  const parts=raw.split("|");
+  document.getElementById("tvSlide").innerHTML=`
+    <div style="font-size:1.3rem;font-weight:900;margin-bottom:10px;">${esc((parts[0]||"").trim())}</div>
+    <div class="urdu" style="font-size:1.4rem;color:#fde68a;">${esc((parts[1]||"").trim())}</div>`;
+}
+function saveTv(){
+  S.settings.tvStatus=document.getElementById("tvStatusSel").value;
+  S.settings.tvTicker=document.getElementById("tvTickerIn").value;
+  S.settings.tvVoice=document.getElementById("tvVoice").checked;
+  S.settings.tvSlides=document.getElementById("tvSlidesIn").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  save();updateTV();
 }
 
-async function receiveKhata(id){
-  const k = state.khata.find(x=>x.id===id);
-  if(!k) return;
-  const input = prompt(`${k.name} ka balance ${money(k.balance)} hai. Kitni raqam wasool hui?`, k.balance);
-  if(input === null) return;
-  const amt = Number(input);
-  if(!amt || amt <= 0) return;
-  try{
-    const newBal = Math.max(0, Number(k.balance||0) - amt);
-    await updateDoc(doc(db,'khata',id), { balance: newBal });
-    await addDoc(collection(db,'payments'), { patientName: k.name, amount: amt, method: 'Cash', date: todayStr(), note: 'Khata recovery', createdAt: serverTimestamp() });
-    toast('Payment recorded');
-  }catch(err){ toast('Could not record payment'); }
+/* ---------- settings ---------- */
+function fillSettings(){
+  const s=S.settings;
+  const map={cName:s.clinicName,cUrdu:s.clinicUrdu,cDoctor:s.doctorName,cReg:s.regNo,cPhone:s.phone,
+    cFee:s.fee,cTown:s.town,cTehsil:s.tehsil,cDistrict:s.district,cProvince:s.province,
+    cCountry:s.country,cCoords:s.coords,cFbUrl:s.fbUrl,cFbSecret:s.fbSecret};
+  Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)el.value=map[id]??"";});
+  document.getElementById("cTheme").value=s.theme;
+  document.getElementById("cFont").value=String(s.fontScale);
+  document.getElementById("cIdle").value=s.idleMins||"0";
+  document.getElementById("tvStatusSel").value=s.tvStatus;
+  document.getElementById("tvTickerIn").value=s.tvTicker;
+  document.getElementById("tvVoice").checked=!!s.tvVoice;
+  document.getElementById("tvSlidesIn").value=(s.tvSlides||[]).join("\n");
 }
-
-/* events for POS / Khata */
-document.addEventListener('click', async (e)=>{
-  if(e.target.id==='posAdd'){ addToCart(); return; }
-  if(e.target.id==='posClear'){ clearCart(); return; }
-  if(e.target.id==='posPay'){ completeSale(); return; }
-  const cd = e.target.closest('[data-cartdel]');
-  if(cd){ cart.splice(Number(cd.getAttribute('data-cartdel')),1); renderCart(); return; }
-  const ur = e.target.closest('[data-urdu-rx]');
-  if(ur){ const r = state.prescriptions.find(x=>x.id===ur.getAttribute('data-urdu-rx')); if(r) printUrduRx(r); return; }
-  const bill = e.target.closest('[data-bill]');
-  if(bill){ const s = state.sales.find(x=>x.id===bill.getAttribute('data-bill')); if(s) showBill(s); return; }
-  const kp = e.target.closest('[data-khpay]');
-  if(kp){ receiveKhata(kp.getAttribute('data-khpay')); return; }
-});
-document.addEventListener('input', (e)=>{
-  if(e.target.id==='posDisc') renderCart();
-  if(e.target.id==='posQty' && e.key==='Enter') addToCart();
-});
-
-$('expForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(e.target).entries());
-  try{
-    await addDoc(collection(db,'expenses'), { title: data.title, amount: Number(data.amount), date: todayStr(), createdAt: serverTimestamp() });
-    e.target.reset();
-    toast('Expense added');
-  }catch(err){ toast('Could not save expense'); }
-});
-
-/* ===== Clear all data ===== */
-$('clearDataBtn').addEventListener('click', async ()=>{
-  if(!confirm('Sab records (patients, appointments, payments, medicines, prescriptions, sales, khata, expenses) delete ho jayenge. Yeh wapas nahi aayenge. Continue?')) return;
-  if(!confirm('Aakhri tasdeeq: kya waqai sab kuch delete karna hai?')) return;
-  const btn = $('clearDataBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
-  const cols = ['patients','appointments','payments','medicines','prescriptions','sales','khata','expenses'];
-  let deleted = 0;
-  const failed = [];
-  for(const c of cols){
+function saveProfile(){
+  const s=S.settings;
+  s.clinicName=document.getElementById("cName").value.trim()||s.clinicName;
+  s.clinicUrdu=document.getElementById("cUrdu").value.trim()||s.clinicUrdu;
+  s.doctorName=document.getElementById("cDoctor").value.trim()||s.doctorName;
+  s.regNo=document.getElementById("cReg").value.trim()||s.regNo;
+  s.phone=document.getElementById("cPhone").value.trim()||s.phone;
+  s.fee=parseFloat(document.getElementById("cFee").value)||s.fee;
+  s.town=document.getElementById("cTown").value.trim()||s.town;
+  s.tehsil=document.getElementById("cTehsil").value.trim()||s.tehsil;
+  s.district=document.getElementById("cDistrict").value.trim()||s.district;
+  s.province=document.getElementById("cProvince").value.trim()||s.province;
+  s.country=document.getElementById("cCountry").value.trim()||s.country;
+  s.coords=document.getElementById("cCoords").value.trim()||s.coords;
+  audit("Updated clinic profile");save();refreshAll();
+  alert("✅ Settings save ho gayin.");
+}
+async function savePins(){
+  const a=document.getElementById("cAdminPin").value.trim();
+  const st=document.getElementById("cStaffPin").value.trim();
+  if(a)S.settings.adminPinHash=await sha(a);
+  if(st)S.settings.staffPinHash=await sha(st);
+  S.settings.idleMins=document.getElementById("cIdle").value;
+  document.getElementById("cAdminPin").value="";
+  document.getElementById("cStaffPin").value="";
+  audit("Security settings updated");save();
+}
+function saveSync(){
+  S.settings.fbUrl=document.getElementById("cFbUrl").value.trim().replace(/\/+$/,"");
+  S.settings.fbSecret=document.getElementById("cFbSecret").value.trim();
+  save(true);
+  if(S.settings.fbUrl){
+    if(!S.settings.fbSecret&&!confirm("Secret khali hai. Agar Firebase rules public hain to patient data koi bhi parh sakta hai. Continue?")){return;}
+    pushCloud(true);
+  }
+}
+function downloadBackup(){
+  const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="clinic_backup_"+iso()+".json";a.click();
+}
+function restoreBackup(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
     try{
-      const snap = await getDocs(collection(db,c));
-      for(const d of snap.docs){
-        try{ await deleteDoc(doc(db,c,d.id)); deleted++; }
-        catch(err){ failed.push(c + ': ' + (err.code || err.message)); }
-      }
-    }catch(err){
-      failed.push(c + ': ' + (err.code || err.message));
-    }
-  }
-  btn.disabled = false; btn.innerHTML = '<span class="ico">🗑</span> Clear all data';
-  if(failed.length){
-    alert('Deleted ' + deleted + ' records.\n\nCould not delete:\n' + failed.slice(0,6).join('\n'));
-    console.error(failed);
+      const p=JSON.parse(e.target.result);
+      if(!p||!p.settings)throw 0;
+      S=Object.assign(blank(),p);S.settings=Object.assign({...DEF},p.settings);
+      save();refreshAll();alert("✅ Backup restore ho gaya.");
+    }catch(err){alert("❌ Backup file sahih nahi hai.");}
+  };
+  r.readAsText(f);
+}
+function resetData(){
+  if(!confirm("Tamam test patients, prescriptions, sales, khata aur expenses delete ho jayenge. Medicines aur settings mehfooz rahenge. Continue?"))return;
+  ["patients","prescriptions","incoming","tokens","sales","khata","expenses","drap"].forEach(k=>S[k]=[]);
+  S.audit=[{time:nowStr(),role:role,action:"Clean reset performed"}];
+  save();refreshAll();
+  alert("✅ Data saaf ho gaya. Clinic fresh hai.");
+}
+
+/* ---------- manual ---------- */
+function manual(lang){
+  const b=document.getElementById("manualBox");
+  if(lang==="en"){
+    b.innerHTML=`
+      <p><b>1. OPD:</b> New patient ka naam, age aur mobile likhein → chronic conditions tick karein → vitals bharein → diagnosis likhein → har dawai khud search kar ke add karein → Print Parcha ya Send to Store.</p>
+      <p><b>2. Prescriptions:</b> Sirf doctor dawaiyan chunta hai. Koi template ya voice apne aap medicine add nahi karti — yeh patient safety ke liye zaroori hai.</p>
+      <p><b>3. Store POS:</b> Medicine search karein, Goli/Patta/Box chunein, payment mode select karein. Sale par stock FEFO ke mutabiq kam hota hai (nearest expiry pehle).</p>
+      <p><b>4. Sync:</b> Firebase URL aur secret daalein. Har device par same URL daalne se data sync rahega. Bina secret ke public rules data leak kar sakte hain.</p>
+      <p><b>5. Backup:</b> Roz shaam ko Download Backup dabayein aur file Google Drive ya USB par rakhein.</p>`;
+  }else if(lang==="urdu"){
+    b.innerHTML=`<div class="urdu" style="font-size:1.1rem;">
+      <p><b>۱۔ مریض:</b> پہلے ٹیب میں نام، عمر اور موبائل لکھیں، پرانی بیماریاں نشان زد کریں، بلڈ پریشر اور شوگر درج کریں، پھر نسخہ تیار کریں۔</p>
+      <p><b>۲۔ دوا کا انتخاب:</b> ہر دوا ڈاکٹر صاحب خود تلاش کر کے شامل کریں گے۔ کوئی ٹیمپلیٹ یا آواز خود بخود دوا نہیں لگاتی — یہ مریض کی حفاظت کے لیے ضروری ہے۔</p>
+      <p><b>۳۔ میڈیکل سٹور:</b> دوا تلاش کریں، گولی، پتا یا ڈبہ منتخب کریں، ادائیگی کا طریقہ چنیں۔ سٹاک خود بخود کم ہو جائے گا۔</p>
+      <p><b>۴۔ سنک:</b> ساتویں ٹیب میں فائربیس لنک اور سیکرٹ لگائیں تاکہ کلینک، گھر اور موبائل پر ایک ہی ڈیٹا رہے۔</p>
+      <p><b>۵۔ بیک اپ:</b> روزانہ شام کو بیک اپ ڈاؤن لوڈ کریں اور گوگل ڈرائیو یا یو ایس بی میں محفوظ رکھیں۔</p></div>`;
   }else{
-    toast('All data cleared (' + deleted + ' records)');
+    b.innerHTML=`
+      <p><b>Sawal: Internet band ho to chalega?</b><br>Ji haan — poora system offline chalta hai, data phone/laptop mein save hota hai.</p>
+      <p><b>Sawal: Doosre device par data kaise aayega?</b><br>Sync tab mein wohi Firebase URL aur secret dono devices par daalein. Internet aane par data khud sync ho jata hai.</p>
+      <p><b>Sawal: Dawa khud kyun add nahi hoti?</b><br>Kyunke galat dawa ya galat potency patient ke liye nuqsandah ho sakti hai. Har dawa doctor khud chunta hai.</p>
+      <p><b>Sawal: Backup kahan rakhein?</b><br>Har roz Download Backup dabayein — file Google Drive, WhatsApp (apne aap ko) ya USB mein rakhein.</p>`;
   }
-});
-/* ================= SETTINGS ================= */
-let cfg = { clinicName:'Dr Ghulam Murtaza Clinic', clinicUrdu:'ڈاکٹر غلام مرتضیٰ کلینک', doctorName:'Dr Ghulam Murtaza', phone:'', address:'', defaultFee:300, currency:'Rs', receiptFooter:'Shukriya. Allah sehat ata farmaye.' };
-
-const settingsRef = doc(db,'settings','main');
-onSnapshot(settingsRef, (snap)=>{
-  if(snap.exists()) cfg = { ...cfg, ...snap.data() };
-  const f = $('settingsForm');
-  if(f) Object.keys(cfg).forEach(k=>{ if(f.elements[k]) f.elements[k].value = cfg[k] ?? ''; });
-  document.querySelectorAll('.brand-text strong').forEach(e=>e.textContent = cfg.clinicName);
-  document.querySelectorAll('.brand-text span').forEach(e=>e.textContent = 'Clinic & Medical Store');
-});
-
-const sf = $('settingsForm');
-if(sf) sf.addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  const data = Object.fromEntries(new FormData(e.target).entries());
-  data.defaultFee = Number(data.defaultFee)||0;
-  try{
-    await setDoc(settingsRef, data, { merge:true });
-    cfg = { ...cfg, ...data };
-    toast('Settings saved');
-  }catch(err){ toast('Could not save settings'); }
-});
-
-/* ================= TV DISPLAY ================= */
-const TIPS = [
-  'Saaf pani aur ORS garmi aur dehydration se bachate hain.',
-  'Antibiotic ka poora course mukammal karein, adhura na chhorein.',
-  'BP aur sugar ke mareez apna maiana baqaedgi se karwayen.',
-  'Sham ke waqt mosquito repellent lagayen — dengue se bachao.',
-  'Namak aur cheeni kam karein, dil aur gurdey sehatmand rakhein.',
-  'Bachon ke teeka (vaccination) ka schedule kabhi na chhorein.'
-];
-function openTV(){
-  $('tvScreen').classList.add('on');
-  $('tvName').textContent = cfg.clinicName;
-  $('tvUrdu').textContent = cfg.clinicUrdu;
-  $('tvAddr').textContent = cfg.address || 'Jallah Arain, District Lodhran';
-  tickTV();
-}
-function closeTV(){ $('tvScreen').classList.remove('on'); }
-function tickTV(){
-  const now = new Date();
-  $('tvClock').textContent = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  $('tvDate').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const today = todayStr();
-  const todays = state.appointments.filter(a=>a.date===today);
-  $('tvCount').textContent = todays.length;
-  $('tvPending').textContent = todays.filter(a=>a.status==='pending').length + ' waiting';
-  $('tvTip').textContent = TIPS[Math.floor(Math.random()*TIPS.length)];
-  if($('tvScreen').classList.contains('on')) setTimeout(tickTV, 15000);
-}
-$('tvBtn').addEventListener('click', openTV);
-$('tvClose').addEventListener('click', closeTV);
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeTV(); });
-
-/* ================= URDU PRESCRIPTION PRINT ================= */
-function printUrduRx(rx){
-  const w = window.open('', '_blank');
-  const rows = (rx.items||[]).map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.medicine||it.name||'')}</td><td>${esc(it.dose||'')}</td><td>${esc(it.quantity||'')}</td></tr>`).join('');
-  w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>Parcha</title>
-  <style>
-  body{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;padding:28px;color:#0f172a}
-  .head{text-align:center;border-bottom:3px double #0f766e;padding-bottom:10px;margin-bottom:14px}
-  .head h1{margin:0;font-size:26px;color:#0f766e}
-  .head p{margin:4px 0;font-size:13px}
-  .urdu{font-size:20px;line-height:2.1}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
-  th,td{border:1px solid #94a3b8;padding:8px;text-align:right}
-  th{background:#ecfdf5;font-size:14px}
-  .foot{display:flex;justify-content:space-between;margin-top:26px;font-size:13px;border-top:1px dashed #94a3b8;padding-top:10px}
-  </style></head><body>
-  <div class="head">
-    <h1>${esc(cfg.clinicName)}</h1>
-    <p class="urdu">${esc(cfg.clinicUrdu)}</p>
-    <p>${esc(cfg.address||'')} &nbsp; • &nbsp; ${esc(cfg.phone||'')}</p>
-    <p>${esc(cfg.doctorName||'')}</p>
-  </div>
-  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px">
-    <span>مریض: <b>${esc(rx.patientName||'')}</b></span>
-    <span>تاریخ: ${esc(fmtDate(rx.date))}</span>
-  </div>
-  ${rx.diagnosis?`<div class="urdu" style="margin-bottom:8px">تشخیص: ${esc(rx.diagnosis)}</div>`:''}
-  <table><thead><tr><th>#</th><th>دوا</th><th>طریقہ استعمال</th><th>مقدار</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="foot"><span>اگلی حاضری: ${esc(rx.followUp||'—')}</span><span>دستخط: ${esc(cfg.doctorName||'')}</span></div>
-  <p style="text-align:center;margin-top:18px;font-size:13px">${esc(cfg.receiptFooter)}</p>
-  <script>window.onload=()=>window.print();<\/script>
-  </body></html>`);
-  w.document.close();
 }
 
-</script>
-<script type="module" src="./fix.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function(){
-  var dl = document.createElement('datalist'); dl.id = 'medList';
-  document.body.appendChild(dl);
+/* ---------- clock & refresh ---------- */
+function clock(){
+  const n=new Date();
+  document.getElementById("hdrClock").textContent=n.toLocaleTimeString("en-PK",{hour12:false})+" PKT";
+  document.getElementById("hdrDate").textContent=n.toLocaleDateString("en-PK",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const tv=document.getElementById("tvClock");
+  if(tv)tv.textContent=n.toLocaleTimeString("en-PK",{hour12:false});
+  const td=document.getElementById("tvDate");
+  if(td)td.textContent=n.toLocaleDateString("en-PK",{day:"numeric",month:"short",year:"numeric"});
+}
+function refreshAll(){
+  const s=S.settings;
+  document.getElementById("crest").innerHTML=crest(48);
+  document.getElementById("hdrName").textContent=s.clinicName;
+  document.getElementById("hdrUrdu").textContent=s.clinicUrdu;
+  document.getElementById("hdrGeo").innerHTML="📍 "+esc(s.town)+", "+esc(s.tehsil)+", "+esc(s.district)+", "+esc(s.province)+" 🇵🇰";
+  document.getElementById("hdrSync").textContent=s.fbUrl?"🟢 Cloud":"🟢 Local";
+
+  document.getElementById("tokenStrip").innerHTML=S.tokens.map((t,i)=>`
+    <div class="tchip ${t.status==="serving"?"serving":""}" onclick="setServing(${i})">
+      <div style="font-weight:900;">#${String(t.num).padStart(2,"0")} ${t.status==="serving"?"🟢":""}</div>
+      <div style="font-size:.78rem;font-weight:700;">${esc(t.name)}</div>
+      <div style="font-size:.7rem;color:var(--muted);">${esc(t.time)}</div>
+    </div>`).join("")||`<div style="font-size:.82rem;color:var(--muted);padding:6px;">Queue khali hai — naya token issue karein.</div>`;
+
+  renderPatientList();renderRx();renderPosCatalog();renderCart();renderInv();renderFinance();
+  fillSettings();renderPastVisits(document.getElementById("ptId").value);
+
+  document.getElementById("incCount").textContent=S.incoming.length+" Pending";
+  document.getElementById("incList").innerHTML=S.incoming.map((rx,i)=>`
+    <div style="background:var(--card);border:1.5px solid var(--primary);border-radius:10px;padding:8px 12px;min-width:210px;">
+      <b>${esc(rx.ptName)}</b> <small>(${esc(rx.ptId)})</small>
+      <div style="font-size:.76rem;color:var(--muted);">${rx.items.length} medicines • Fee ${rs(rx.fee)}</div>
+      <button class="btn btn-p btn-sm" style="margin-top:6px;width:100%;" onclick="loadIncoming(${i})">📥 Load to Bill</button>
+    </div>`).join("")||`<span style="font-size:.82rem;color:var(--muted);">Koi pending prescription nahi.</span>`;
+
+  document.getElementById("auditBody").innerHTML=S.audit.slice(0,40).map(a=>`
+    <tr><td>${esc(a.time)}</td><td>${esc(a.role)}</td><td>${esc(a.action)}</td></tr>`).join("")
+    ||`<tr><td colspan="3" class="empty">Koi activity nahi.</td></tr>`;
+  updateTV();
+}
+
+/* ---------- init ---------- */
+document.addEventListener("DOMContentLoaded",()=>{
+  load();
+  document.body.classList.remove("theme-navy","theme-dark");
+  if(S.settings.theme==="navy")document.body.classList.add("theme-navy");
+  if(S.settings.theme==="dark")document.body.classList.add("theme-dark");
+  document.documentElement.style.setProperty("--font-scale",S.settings.fontScale||"1");
+
+  document.getElementById("navBar").innerHTML=TABS.map(([id,label],i)=>
+    `<button class="navbtn${i===0?" active":""}" onclick="switchTab('${id}',this)">${label}</button>`).join("");
+
+  clearPatient();
+  refreshAll();
+  manual("roman");
+  clock();
+  setInterval(clock,1000);
+  setInterval(()=>{slide++;updateTV();},9000);
+  setInterval(()=>{
+    const m=parseInt(S.settings.idleMins||"0");
+    if(m>0&&(S.settings.adminPinHash||S.settings.staffPinHash)&&Date.now()-lastAct>m*60000){
+      if(!document.getElementById("lockOverlay").classList.contains("active"))lockSystem();
+    }
+  },15000);
+
+  ["click","keydown","touchstart"].forEach(ev=>window.addEventListener(ev,()=>{lastAct=Date.now();},{passive:true}));
+  window.addEventListener("keydown",e=>{
+    if(e.key==="F1"){e.preventDefault();clearPatient();}
+    if(e.key==="F5"){e.preventDefault();toggleVoice();}
+    if(e.key==="F9"){e.preventDefault();printRx();}
+  });
+  if(new URLSearchParams(location.search).get("mode")==="tv")toggleTV(true);
 });
 </script>
 </body>
