@@ -1,6 +1,18 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+const style = document.createElement('style');
+style.textContent = `
+.sidebar .nav-item{color:#d3e8e3}
+.sidebar .nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .nav-item.active{color:#fff;background:linear-gradient(90deg,rgba(212,165,55,.30),rgba(16,185,129,.22))}
+.sidebar .brand-text strong{color:#fff}
+.sidebar .brand-text span{color:#a7d8cd}
+.sidebar .user-box strong{color:#fff}
+.sidebar .user-box small{color:#9fc9c0}
+.urdu-brand{display:none !important}
+.app-footer,.footer{display:none !important}
+`;
+document.head.appendChild(style);
 const firebaseConfig = {
   apiKey: "AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",
   authDomain: "dr-ghulam-murtaza-clinic-a9a19.firebaseapp.com",
