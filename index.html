@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#065f46">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Dr. Ghulam Murtaza Clinic &amp; Medical Store</title>
 <style>
 :root{--primary:#065f46;--primary-light:#10b981;--primary-soft:#ecfdf5;--accent:#d97706;--danger:#dc2626;--danger-soft:#fef2f2;--warn-soft:#fffbeb;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--shadow:0 4px 16px rgba(15,23,42,.08);--radius:14px;--font-scale:1}
@@ -86,8 +89,12 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
 
 <div id="lockOverlay">
   <div class="lockbox">
-    <h2 style="margin:0 0 6px;">🔒 System Locked</h2>
-    <p style="color:#94a3b8;font-size:.86rem;margin:0 0 14px;">Dr. Ghulam Murtaza Clinic &amp; Medical Store</p>
+    <h2 style="margin:0 0 6px;" id="lockTitle">🔒 System Locked</h2>
+    <p style="color:#94a3b8;font-size:.86rem;margin:0 0 10px;">Dr. Ghulam Murtaza Clinic &amp; Medical Store</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
+      <button class="btn btn-sm" id="roleDoctor" onclick="pickRole('Doctor / Admin')" style="background:#065f46;color:#fff;">👨‍⚕️ Doctor</button>
+      <button class="btn btn-sm" id="roleStaff" onclick="pickRole('Counter Staff')" style="background:#334155;color:#fff;">💊 Store Staff</button>
+    </div>
     <input type="password" id="unlockPin" placeholder="Enter PIN" style="text-align:center;font-size:1.2rem;letter-spacing:4px;margin-bottom:12px;" onkeyup="if(event.key==='Enter')attemptUnlock()">
     <button class="btn btn-s btn-lg" onclick="attemptUnlock()">🔓 Unlock</button>
     <p id="lockErr" style="color:#f87171;font-size:.84rem;margin-top:10px;"></p>
@@ -158,6 +165,7 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
       <button class="btn btn-g btn-sm" onclick="cycleTheme()">🎨 Theme</button>
       <button class="btn btn-g btn-sm" onclick="cycleFont()">🔠 Font</button>
       <button class="btn btn-g btn-sm" onclick="lockSystem()">🔒 Lock</button>
+      <button class="btn btn-g btn-sm" onclick="logout()">🚪 Logout</button>
     </div>
   </div>
 </header>
@@ -274,6 +282,10 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
       <div>
         <div class="card">
           <div class="ch"><h3>📝 Prescription</h3><span class="badge bg-green" id="rxCount">0</span></div>
+          <div class="row" style="grid-template-columns:1fr 1fr;margin-bottom:8px;">
+            <div><label>Voice language</label><select id="voiceLang"><option value="en-PK">English</option><option value="ur-PK">اردو</option></select></div>
+            <div style="display:flex;align-items:flex-end;"><button class="btn btn-o" style="width:100%;" onclick="readRxAloud()">🔊 Read aloud</button></div>
+          </div>
           <div id="safetyAlerts"></div>
           <label>Medicine (doctor selects manually)</label>
           <input id="rxMed" list="medList" placeholder="Type brand or salt…" onchange="prefillMed()">
@@ -323,6 +335,7 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
       <div class="card">
         <div class="ch"><h3>🔍 Search or Scan Medicine</h3><span class="badge bg-blue">FEFO — nearest expiry first</span></div>
         <input id="posSearch" placeholder="Barcode or medicine name / salt…" oninput="renderPosCatalog()" onkeyup="posBarcode(event)" style="margin-bottom:10px;">
+        <div id="altBox" style="display:none;margin-bottom:10px;"></div>
         <div class="tw" style="max-height:440px;overflow-y:auto;">
           <table><thead><tr><th>Medicine</th><th>Batch / Exp</th><th>Stock</th><th>Price</th><th>Action</th></tr></thead>
           <tbody id="posCat"></tbody></table>
@@ -357,8 +370,18 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
 
   <section id="tab-inv" class="tab">
     <div class="kpis" id="invKpis"></div>
+    <div class="alert a-warn" id="seasonBox"></div>
     <div class="card">
-      <div class="ch"><h3>📦 Inventory &amp; Batches</h3><button class="btn btn-p btn-sm" onclick="toggleBox('addBox')">➕ Add / Restock</button></div>
+      <div class="ch"><h3>📦 Inventory &amp; Batches</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-p btn-sm" onclick="toggleBox('addBox')">➕ Add / Restock</button>
+          <button class="btn btn-o btn-sm" onclick="toggleBox('bulkBox')">📄 Bulk Import</button>
+        </div></div>
+      <div id="bulkBox" style="display:none;background:var(--bg);padding:14px;border-radius:12px;margin-bottom:14px;">
+        <label>Paste supplier bill lines (one per line): Brand, Salt, Batch, YYYY-MM-DD, TotalUnits, CostPerUnit, MRPPerUnit</label>
+        <textarea id="bulkCsv" rows="4" placeholder="Risek 40mg Cap, Omeprazole 40mg, RSK-99, 2028-05-01, 140, 22, 28"></textarea>
+        <button class="btn btn-p btn-sm" style="margin-top:8px;" onclick="importCsv()">📥 Import to Stock</button>
+      </div>
       <div id="addBox" style="display:none;background:var(--bg);padding:14px;border-radius:12px;margin-bottom:14px;">
         <div class="row">
           <div><label>Brand *</label><input id="mName" placeholder="Augmentin 625mg Tab"></div>
@@ -403,6 +426,10 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
 
   <section id="tab-fin" class="tab">
     <div class="kpis" id="finKpis"></div>
+    <div class="card">
+      <div class="ch"><h3>📊 7-Day Revenue &amp; Profit</h3><span class="badge bg-green">Live</span></div>
+      <div id="chartBox"></div>
+    </div>
     <div class="g2">
       <div class="card">
         <div class="ch"><h3>📒 Udhaar Khata</h3><span class="badge bg-red" id="udhaarBadge">Rs. 0</span></div>
@@ -577,7 +604,7 @@ const DEF={
     "Check BP and sugar regularly | بلڈ پریشر اور شوگر کا باقاعدہ معائنہ کروائیں"]
 };
 function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[]}}
-let S=blank(),rxItems=[],cart=[],role="Doctor / Admin",slide=0,recog=null,listening=false,lastAct=Date.now();
+let S=blank(),rxItems=[],cart=[],role="Doctor / Admin",chosenRole="Doctor / Admin",authed=false,slide=0,recog=null,listening=false,lastAct=Date.now();
 
 const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -657,26 +684,61 @@ function crest(size){
 }
 
 /* ---------- lock ---------- */
-function lockSystem(){
-  if(!S.settings.adminPinHash&&!S.settings.staffPinHash){alert("Pehle Sync & Security tab mein PIN set karein.");return;}
-  document.getElementById("lockCrest")?.remove();
+function lockSystem(login){
+  if(!S.settings.adminPinHash&&!S.settings.staffPinHash){
+    if(login)return;
+    alert("Pehle Sync & Security tab mein PIN set karein.");return;
+  }
   document.getElementById("unlockPin").value="";
   document.getElementById("lockErr").textContent="";
+  document.getElementById("lockTitle").textContent=login?"🔐 Clinic Login":"🔒 System Locked";
   document.getElementById("lockOverlay").classList.add("active");
+  setTimeout(()=>document.getElementById("unlockPin").focus(),200);
+}
+function pickRole(r){
+  chosenRole=r;
+  document.getElementById("roleDoctor").style.background=r==="Doctor / Admin"?"#065f46":"#334155";
+  document.getElementById("roleStaff").style.background=r==="Counter Staff"?"#065f46":"#334155";
 }
 async function attemptUnlock(){
   const pin=document.getElementById("unlockPin").value.trim();
+  if(!pin){document.getElementById("lockErr").textContent="PIN likhein.";return;}
   const h=await sha(pin);
   if(S.settings.adminPinHash&&h===S.settings.adminPinHash){
-    role="Doctor / Admin";closeLock();
+    role="Doctor / Admin";
   }else if(S.settings.staffPinHash&&h===S.settings.staffPinHash){
-    role="Counter Staff";closeLock();
-  }else document.getElementById("lockErr").textContent="❌ Ghalat PIN. Dobara koshish karein.";
+    role="Counter Staff";
+  }else{
+    document.getElementById("lockErr").textContent="❌ Ghalat PIN. Dobara koshish karein.";
+    return;
+  }
+  authed=true;
+  try{sessionStorage.setItem("clinic_session","1");sessionStorage.setItem("clinic_role",role);}catch(e){}
+  closeLock();
 }
 function closeLock(){
   document.getElementById("lockOverlay").classList.remove("active");
   document.getElementById("hdrRole").textContent=role;
-  audit("Unlocked as "+role);save();
+  applyRole();
+  audit("Logged in as "+role);save();
+}
+function applyRole(){
+  const staff=role==="Counter Staff";
+  document.querySelectorAll(".navbtn").forEach(b=>{
+    const t=b.textContent;
+    if(staff && (t.includes("Sync")||t.includes("Settings")||t.includes("OPD"))) b.style.display="none";
+    else b.style.display="";
+  });
+  if(staff){
+    const opd=document.querySelector(".tab.active");
+    if(opd&&opd.id==="tab-opd")switchTab("tab-pos",document.querySelectorAll(".navbtn")[1]);
+  }
+}
+function logout(){
+  authed=false;
+  try{sessionStorage.removeItem("clinic_session");}catch(e){}
+  audit("Logged out");save();
+  lockSystem(true);
 }
 
 /* ---------- tokens ---------- */
@@ -993,12 +1055,31 @@ function printReferral(){
   window.print();
 }
 
+/* ---------- read aloud ---------- */
+function readRxAloud(){
+  if(!("speechSynthesis" in window)){alert("Is browser mein voice support nahi hai.");return;}
+  const lang=document.getElementById("voiceLang").value;
+  const name=document.getElementById("ptName").value.trim()||"Patient";
+  const diag=document.getElementById("rxDiag").value.trim();
+  if(!rxItems.length&&!diag){alert("Pehle diagnosis ya dawaiyan likhein.");return;}
+  const meds=rxItems.map((it,i)=>(i+1)+", "+it.name+", "+it.dose+", "+it.days+" days").join(". ");
+  const text=lang==="ur-PK"
+    ? "مریض "+name+". تشخیص "+diag+". ادویات۔ "+rxItems.map((it,i)=>(i+1)+"، "+it.name+"، "+it.dose+"، "+it.days+" دن").join("۔ ")
+    : "Patient "+name+". Diagnosis "+diag+". Medicines: "+meds;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang;u.rate=.9;
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.slice(0,2)));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
 /* ---------- voice ---------- */
 function toggleVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){alert("Voice support nahi hai — Chrome ya Edge use karein.");return;}
   if(listening&&recog){recog.stop();return;}
-  recog=new SR();recog.lang="en-PK";recog.continuous=true;recog.interimResults=true;
+  recog=new SR();recog.lang=(document.getElementById("voiceLang")||{value:"en-PK"}).value;recog.continuous=true;recog.interimResults=true;
   recog.onstart=()=>{listening=true;document.getElementById("voiceBtn").textContent="🛑 Stop Voice";document.getElementById("voiceStatus").textContent="🎙️ Sun raha hoon — sirf notes likhe jayenge, dawai khud add nahi hogi.";};
   recog.onresult=e=>{
     let t="";
@@ -1077,6 +1158,7 @@ function renderPosCatalog(){
       <td>
         <button class="btn btn-p btn-sm" onclick="addToCart('${m.id}','tab',1)">+ Goli</button>
         ${nb&&nb.tabsPerStrip>1?`<button class="btn btn-s btn-sm" onclick="addToCart('${m.id}','strip',1)">+ Patta</button>`:""}
+        <button class="btn btn-o btn-sm" onclick="showAlts('${m.id}')">🔄 Alt</button>
       </td>
     </tr>`;
   }).join(""):`<tr><td colspan="5" class="empty">Koi medicine nahi. Inventory mein add karein.</td></tr>`;
@@ -1219,6 +1301,15 @@ function renderInv(){
     if((m.batches||[]).some(b=>new Date(b.expiry)<=soon))exp++;
     val+=u*unitPrice(m);
   });
+  const mo=new Date().getMonth()+1;
+  let season="";
+  if(mo>=4&&mo<=6) season="🔥 <b>Garmi ka mosam:</b> ORS, Ringer Lactate, Flagyl, Enterogermina, Risek aur Panadol ka stock barha dein.";
+  else if(mo>=7&&mo<=9) season="🦟 <b>Monsoon:</b> Dengue, Malaria aur waterborne infections ka waqt. Artem DS, Panadol, ORS, Gravinate aur IV fluids rakhein.";
+  else if(mo>=10&&mo<=11) season="🌤️ <b>Post-monsoon:</b> Allergy aur chest infections barhti hain — antihistamines aur inhalers check karein.";
+  else season="❄️ <b>Sardi ka mosam:</b> Respiratory aur throat infections. Augmentin, Azomax, Cefspan, Ventolin aur Hydryllin ka buffer stock rakhein.";
+  const sb=document.getElementById("seasonBox");
+  if(sb)sb.innerHTML=season+" <span style='font-size:.78rem;'>(South Punjab forecast)</span>";
+
   document.getElementById("invKpis").innerHTML=`
     <div class="kpi"><div class="l">Brands</div><div class="v">${S.medicines.length}</div></div>
     <div class="kpi"><div class="l">Stock value</div><div class="v">${rs(val)}</div></div>
@@ -1260,6 +1351,64 @@ function restock(id){
   document.getElementById("addBox").scrollIntoView({behavior:"smooth"});
 }
 
+/* ---------- alternatives / bulk / chart ---------- */
+function showAlts(id){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  const alts=S.medicines.filter(x=>x.id!==id&&(x.salt||"").toLowerCase()===(m.salt||"").toLowerCase()&&totalUnits(x)>0);
+  const b=document.getElementById("altBox");
+  b.style.display="block";
+  b.innerHTML=alts.length?`<div class="alert a-ok"><b>🔄 Same salt (${esc(m.salt)}):</b><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+    ${alts.map(a=>`<button class="btn btn-p btn-sm" onclick="addToCart('${a.id}','tab',1)">+ ${esc(a.name)} — ${rs(unitPrice(a))}/unit (${totalUnits(a)})</button>`).join("")}
+    <button class="btn btn-o btn-sm" onclick="document.getElementById('altBox').style.display='none'">Close</button></div></div>`
+  :`<div class="alert a-warn">Is salt ka koi doosra brand stock mein nahi. <button class="btn btn-o btn-sm" onclick="document.getElementById('altBox').style.display='none'">Close</button></div>`;
+}
+function importCsv(){
+  const lines=document.getElementById("bulkCsv").value.split("\n").map(l=>l.trim()).filter(Boolean);
+  let n=0;
+  lines.forEach(line=>{
+    const c=line.split(",").map(x=>(x||"").trim());
+    if(c.length<7||!c[0]||!c[1])return;
+    addMedicineToState({
+      name:c[0],salt:c[1],company:"Imported",barcode:String(Date.now()+n).slice(-9),schedule:"OTC",
+      batch:c[2]||"IMP",expiry:c[3]||"2028-06-30",
+      tabs:parseFloat(c[4])||0,costTab:parseFloat(c[5])||0,mrpTab:parseFloat(c[6])||0,
+      stripsPerBox:1,tabsPerStrip:10,invoice:"Bulk import"
+    });
+    n++;
+  });
+  if(!n){alert("Koi line samajh nahi aayi. Format check karein.");return;}
+  audit("Bulk import: "+n+" medicines");
+  document.getElementById("bulkCsv").value="";
+  save();toggleBox("bulkBox");refreshAll();
+  alert("✅ "+n+" medicines stock mein shamil ho gayin.");
+}
+function renderChart(){
+  const box=document.getElementById("chartBox");if(!box)return;
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(Date.now()-i*864e5);
+    const key=iso(d);
+    const sales=S.sales.filter(s=>s.iso===key);
+    days.push({label:d.toLocaleDateString("en-PK",{weekday:"short"}),
+      rev:sales.reduce((a,s)=>a+s.net,0),
+      prof:sales.reduce((a,s)=>a+(s.profit||0),0)});
+  }
+  const max=Math.max(1000,...days.map(d=>d.rev));
+  const W=680,H=170;
+  box.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:720px;">
+    ${days.map((d,i)=>{
+      const x=40+i*90;
+      const rh=Math.round(d.rev/max*95),ph=Math.round(Math.max(0,d.prof)/max*95);
+      return `<rect x="${x}" y="${125-rh}" width="26" height="${rh}" rx="4" fill="#059669"/>
+        <rect x="${x+30}" y="${125-ph}" width="26" height="${ph}" rx="4" fill="#d97706"/>
+        <text x="${x+28}" y="145" font-size="11" text-anchor="middle" fill="currentColor">${d.label}</text>
+        ${d.rev?`<text x="${x+13}" y="${120-rh}" font-size="9" text-anchor="middle" fill="currentColor">${d.rev}</text>`:""}`;
+    }).join("")}
+    <rect x="40" y="8" width="12" height="12" rx="2" fill="#059669"/><text x="58" y="18" font-size="11" fill="currentColor">Revenue</text>
+    <rect x="140" y="8" width="12" height="12" rx="2" fill="#d97706"/><text x="158" y="18" font-size="11" fill="currentColor">Profit</text>
+  </svg>`;
+}
+
 /* ---------- finance ---------- */
 function renderFinance(){
   const today=iso();
@@ -1286,6 +1435,7 @@ function renderFinance(){
     <tr><td><b>${esc(s.billNo)}</b><br><small>${esc(s.date)}</small></td><td>${esc(s.cust)}</td>
     <td><span class="badge bg-blue">${esc(s.mode)}</span></td><td><b>${rs(s.net)}</b></td></tr>`).join("")
     ||`<tr><td colspan="4" class="empty">Abhi koi sale nahi hui.</td></tr>`;
+  renderChart();
 }
 function addExpense(){
   const t=document.getElementById("expTitle").value.trim();
@@ -1503,6 +1653,10 @@ function refreshAll(){
 
 /* ---------- init ---------- */
 document.addEventListener("DOMContentLoaded",()=>{
+  // stale service worker hatao taake purani file cache na rahe
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+  }
   load();
   document.body.classList.remove("theme-navy","theme-dark");
   if(S.settings.theme==="navy")document.body.classList.add("theme-navy");
@@ -1531,6 +1685,14 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(e.key==="F5"){e.preventDefault();toggleVoice();}
     if(e.key==="F9"){e.preventDefault();printRx();}
   });
+  let session=false;
+  try{session=sessionStorage.getItem("clinic_session")==="1";}catch(e){}
+  if((S.settings.adminPinHash||S.settings.staffPinHash)&&!session){
+    lockSystem(true);
+  }else{
+    authed=true;
+    if(session){role=sessionStorage.getItem("clinic_role")||"Doctor / Admin";document.getElementById("hdrRole").textContent=role;applyRole();}
+  }
   if(new URLSearchParams(location.search).get("mode")==="tv")toggleTV(true);
 });
 </script>
