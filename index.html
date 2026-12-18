@@ -1383,6 +1383,160 @@ async function recVerifyEmail(){
   if(!r.ok){lockFail("rec");audit("Failed email recovery verify");save();alert(idtMsg(r.msg));return;}
   await finishOwnerReset(document.getElementById("rcPinC").value.trim(),document.getElementById("rcPinD").value.trim(),"email verification");
 }
+
+/* ---------- token print / edit (Phase 5) ---------- */
+function printToken(i){
+  const tk=S.tokens[i];if(!tk)return;
+  const s=S.settings;
+  document.getElementById("printArea").innerHTML=`<div style="font-family:Arial,sans-serif;width:260px;border:2px dashed #0f172a;padding:12px;text-align:center;">
+    <div style="font-size:13px;font-weight:900;">${esc(s.clinicName)}</div>
+    <div style="font-size:10px;color:#334155;">${esc(s.town||"")} ${esc(s.tehsil||"")}</div>
+    <div style="margin:8px 0;font-size:40px;font-weight:900;letter-spacing:2px;">#${String(tk.num).padStart(2,"0")}</div>
+    <div style="font-size:13px;font-weight:700;">${esc(tk.name)}</div>
+    <div style="font-size:11px;">MR: ${esc(tk.mr||"-")}</div>
+    <div style="font-size:11px;">${esc(tk.time||"")} &nbsp; ${esc(iso())}</div>
+    <div style="font-size:10px;margin-top:6px;">Baraye meharbani apni baari ka intezar karein</div>
+  </div>`;
+  const st=document.createElement("style");
+  st.id="tokPrintStyle";
+  st.textContent="@media print{body *{visibility:hidden;}#printArea,#printArea *{visibility:visible;}#printArea{position:absolute;left:0;top:0;}}";
+  document.head.appendChild(st);
+  window.print();
+  setTimeout(()=>{const e2=document.getElementById("tokPrintStyle");if(e2)e2.remove();},800);
+  audit("Token printed #"+tk.num);
+}
+function editToken(i){
+  const tk=S.tokens[i];if(!tk)return;
+  const nm=prompt("Token ka naam / patient:",tk.name);if(nm===null)return;
+  const num=prompt("Token number:",tk.num);if(num===null)return;
+  const n2=parseInt(num);
+  if(n2>0&&S.tokens.some((x,j)=>j!==i&&x.num===n2)){alert("Yeh number pehle se mojood hai.");return;}
+  tk.name=nm.trim()||tk.name;
+  if(n2>0)tk.num=n2;
+  audit("Token edited #"+tk.num);save();refreshAll();
+}
+function delToken(i){
+  const tk=S.tokens[i];if(!tk)return;
+  if(!confirm("Token #"+tk.num+" delete karein?"))return;
+  S.tokens.splice(i,1);audit("Token deleted #"+tk.num);save();refreshAll();
+}
+/* ---------- voice ---------- */
+let VOICES=[];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[];}catch(e){}}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function pickVoice(lang){
+  if(!VOICES.length)loadVoices();
+  const pref=lang==="ur"?["ur-PK","ur-IN","ur"]:lang==="pa"?["pa-IN","pa-PK","pa"]:lang==="sk"?["sd","ur-PK"]:["en-PK","en-GB","en-US","en"];
+  for(const p of pref){const v=VOICES.find(x=>x.lang&&x.lang.toLowerCase().startsWith(p.toLowerCase()));if(v)return v;}
+  return null;
+}
+function speak(txt,lang){
+  if(!txt||!("speechSynthesis" in window))return;
+  try{
+    speechSynthesis.cancel();
+    const l=lang||S.settings.lang||"en";
+    const u=new SpeechSynthesisUtterance(String(txt).replace(/\s+/g," ").slice(0,900));
+    const v=pickVoice(l);if(v)u.voice=v;
+    u.lang=l==="ur"?"ur-PK":l==="pa"?"pa-IN":l==="sk"?"ur-PK":"en-PK";
+    u.rate=0.92;u.pitch=1.02;u.volume=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function readPage(){
+  const act=document.querySelector(".tab.active");
+  if(!act){speak("Kuch padhne ke liye nahi.");return;}
+  const txt=[...act.querySelectorAll("h3,h2,label,p,th,td,button")].map(e=>e.innerText.trim()).filter(x=>x&&x.length<120).slice(0,60).join(", ");
+  speak(txt||"Yeh safha khali hai.",S.settings.lang);
+  audit("Read aloud used");
+}
+/* ---------- multi-language ---------- */
+const LANG={
+ ur:{"🩺 OPD & EMR":"🩺 او پی ڈی و علاج","💊 Store POS":"💊 اسٹور بل","📦 Inventory":"📦 اسٹاک","📒 Khata & Finance":"📒 کھاتہ و حساب","📺 LED TV":"📺 ایل ای ڈی","⚙️ Settings":"⚙️ ترتیبات","🔐 Sync & Security":"🔐 سنک و حفاظت","🤖 AI Assistant":"🤖 معاون","📖 Manual":"📖 ہدایت نامہ","➕ New Token":"➕ نیا ٹوکن","📢 Call Next":"📢 اگلا بلائیں","🎫 OPD Token Queue":"🎫 او پی ڈی قطار","🔍 Patient Search":"🔍 مریض تلاش","👤 Patient Profile":"👤 مریض کی تفصیل","💾 Save Patient":"💾 مریض محفوظ کریں","📝 Prescription":"📝 نسخہ","💾 Download Backup":"💾 بیک اپ ڈاؤن لوڈ","📂 Restore":"📂 بحال کریں","📤 Export Center":"📤 ایکسپورٹ","📊 Revenue · Profit · Expense":"📊 آمدنی · منافع · خرچ","🔑 PIN bhool gaye?":"🔑 پن بھول گئے؟"},
+ pa:{"🩺 OPD & EMR":"🩺 او پی ڈی","💊 Store POS":"💊 سٹور بل","📦 Inventory":"📦 سٹاک","📒 Khata & Finance":"📒 کھاتہ","🔐 Sync & Security":"🔐 سنک","📖 Manual":"📖 ہدایت","➕ New Token":"➕ نواں ٹوکن","📢 Call Next":"📢 اگلا بلاؤ","🔍 Patient Search":"🔍 مریض لبھو","💾 Save Patient":"💾 مریض بچاؤ","📤 Export Center":"📤 ایکسپورٹ"},
+ sk:{"🩺 OPD & EMR":"🩺 او پی ڈی","💊 Store POS":"💊 سٹور بل","📦 Inventory":"📦 سٹاک","📒 Khata & Finance":"📒 کھاتہ","🔐 Sync & Security":"🔐 سنک","📖 Manual":"📖 ہدایت","➕ New Token":"➕ نواں ٹوکن","📢 Call Next":"📢 اگلا سنبھالو","🔍 Patient Search":"🔍 مریض ڳولو","💾 Save Patient":"💾 مریض محفوظ","📤 Export Center":"📤 ایکسپورٹ"}
+};
+function applyLang(){
+  const l=S.settings.lang||"en";
+  document.body.classList.toggle("urdu-mode",l==="ur"||l==="pa"||l==="sk");
+  const nodes=document.querySelectorAll(".navbtn,h3,button,label,option");
+  nodes.forEach(e=>{if(!e.dataset.en)e.dataset.en=e.textContent.trim();});
+  if(l==="en"||l==="roman"){nodes.forEach(e=>{if(e.dataset.en&&e.textContent.trim()!==e.dataset.en&&!e.querySelector("input"))e.textContent=e.dataset.en;});return;}
+  const d=LANG[l];if(!d)return;
+  nodes.forEach(e=>{const key=e.dataset.en;if(d[key])e.textContent=d[key];});
+}
+function setLang(l){S.settings.lang=l;audit("Language set to "+l);save(true);applyLang();renderFaq();renderApprovals();}
+/* ---------- FAQs (60) ---------- */
+const FAQ=[
+ ["Naya patient kaise banayein?","OPD tab mein naam, umar, mobile likhein aur 💾 Save Patient dabayein."],
+ ["Purane patient ko kaise dhoondein?","🔍 Patient Search mein naam ya mobile number likhein."],
+ ["Token kaise issue hota hai?","➕ New Token dabayein — token number khud barhta hai."],
+ ["Token print kaise karein?","Token chip par 🖨️ dabayein — chhota parcha print hoga."],
+ ["Token number badalna ho to?","Token chip par ✏️ dabayein aur naya number likhein."],
+ ["Ghalti se bana token delete?","Token chip par 🗑️ dabayein."],
+ ["Nayi dawa kaise shamil karein?","📦 Inventory mein naam, batch aur qeemat daalein."],
+ ["Dawa ka stock khatam ho gaya?","Inventory mein batch qty barha dein — sale phir chal jayegi."],
+ ["Bill kaise banayein?","Store POS mein dawa search karein, cart mein daalein, phir Complete Sale."],
+ ["Udhaar par bill?","POS mein Payment mode 'Udhaar' chunein."],
+ ["Naye customer ko udhaar?","Owner approval zaroori hai — request Owner ko jati hai."],
+ ["Udhaar wasool kaise karein?","Khata & Finance mein 💵 Received dabayein."],
+ ["Customer ko yaad dilana?","Khata row par 💬 Remind — WhatsApp message tayyar ho jata hai."],
+ ["Expense kaise add karein?","Finance tab mein title aur amount likh kar Add dabayein."],
+ ["Expense edit kaise karein?","Expense row par ✏️ dabayein — staff ki edit Owner ki approval se lagti hai."],
+ ["Expense delete?","🗑️ dabayein — staff ko Owner approval chahiye."],
+ ["Data cloud par kaise jayega?","Sync & Security mein Firebase URL daal kar Save & Push."],
+ ["Doosre phone par data?","Wahi URL daal kar Pull Now dabayein."],
+ ["Data ghalti se delete ho gaya?","Sync tab → Cloud History se purana snapshot restore karein."],
+ ["Snapshot kab banta hai?","Har 10 minute mein khud, ya Snapshot Now se foran."],
+ ["Backup file kaise banayein?","💾 Download Backup — Owner PIN aur password lagta hai."],
+ ["Backup password bhool gaye?","File nahi khulegi — Cloud History se restore karein."],
+ ["Backup restore kaise karein?","📂 Restore se file chunein, password aur Owner PIN daalein."],
+ ["Firebase URL badalna?","Sirf Owner, PIN ke saath."],
+ ["Rules kab tak khule hain?","Test mode ki muddat khatam hone se pehle rules update karein."],
+ ["Patient ki kai bimariyan?","Chronic Conditions mein jitni chaahein tick karein."],
+ ["Allergy ka alert?","Allergy likhne par parcha likhte waqt laal warning aati hai."],
+ ["Visit history kahan hai?","Patient profile mein purane visits aur prescriptions."],
+ ["Prescription print?","🖨️ Print (F9) — parcha print hota hai."],
+ ["WhatsApp par parcha?","💬 WhatsApp se seedha patient ko bhejein."],
+ ["Voice se likhna?","🎤 Voice dabayein aur bolen."],
+ ["Kis zaban mein bolna?","Voice language: English, Urdu, Roman, Punjabi, Saraiki."],
+ ["Poora software Urdu mein?","Settings → Language → اردو."],
+ ["Read aloud?","🔊 button se poora safha bola jata hai."],
+ ["Awaaz tez ya dheemi?","Phone ki media volume se control karein."],
+ ["Staff ka login?","Logout karke Staff role chunein aur PIN daalein."],
+ ["Staff/Manager PIN bhool jaye?","'PIN bhool gaye?' dabayein — Owner approve kare to naya PIN set hota hai."],
+ ["Owner PIN bhool jaye?","Recovery code ya registered email se reset karein."],
+ ["Staff kya nahi kar sakta?","Purana record delete/edit, controlled dawa, naya udhaar, export — Owner approval ke baghair."],
+ ["Owner approval kahan aati hai?","Upar laal patti par tap karein."],
+ ["Temporary permission?","Approvals panel mein 1h / 4h / Off."],
+ ["Audit trail kya hai?","Har ahem kaam ka record — kaun, kab, kya."],
+ ["Audit export?","Settings → Export Center → Audit Trail."],
+ ["Sales report?","Finance chart mein range chunein, phir Sales CSV."],
+ ["Profit kaise dekhein?","Chart ki peeli bars aur upar total."],
+ ["Kharchay chart mein?","Laal bars — expense."],
+ ["Date to date report?","Export Center mein From/To date daalein."],
+ ["Poora data export?","Full JSON."],
+ ["Data kaise mehfooz?","Cloud + backup file + Cloud History — teen jagah."],
+ ["Internet na ho to?","App local chalti hai; net aane par sync hoti hai."],
+ ["App install kaise?","Chrome menu → Add to Home screen."],
+ ["Naya phone?","Link kholein, URL daalein, Pull Now."],
+ ["Clinic ka naam badalna?","Settings → Clinic Profile → Save."],
+ ["OPD fee badalna?","Settings mein Default OPD Fee."],
+ ["LED TV mode?","📺 LED TV tab — bari screen par token aur queue."],
+ ["TV par awaaz?","Settings mein TV voice on/off."],
+ ["Print kuch nahi ho raha?","Chrome mein print dialog allow karein."],
+ ["Ghalat PIN baar baar?","5 ghalat koshishon par kuch minute ka lock lagta hai."],
+ ["Reset karne se kya delete hota hai?","Patients, bills, khata — medicines aur settings mehfooz."],
+ ["Madad chahiye?","🤖 AI Assistant mein sawal likhein."]
+];
+function renderFaq(){
+  const box=document.getElementById("faqBox");if(!box)return;
+  box.innerHTML="<div class='ch'><h3>❓ FAQs ("+FAQ.length+")</h3></div>"+
+    FAQ.map(([q,a],i)=>`<details style="border-bottom:1px solid #e2e8f0;padding:7px 0;">
+      <summary style="cursor:pointer;font-weight:700;font-size:.86rem;">${i+1}. ${esc(q)}</summary>
+      <div style="font-size:.82rem;color:#475569;margin-top:5px;">${esc(a)}</div>
+      <button class="btn btn-o btn-sm" style="margin-top:5px;" onclick="speak(FAQ[${i}][0]+'. '+FAQ[${i}][1])">🔊 Sunain</button>
+    </details>`).join("");
+}
 /* ---------- nav / theme ---------- */
 const TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-ai","🤖 AI Assistant"],["tab-manual","📖 Manual"]];
 function switchTab(id,btn){
@@ -2672,7 +2826,36 @@ function resetData(){
 }
 
 /* ---------- manual ---------- */
+
 function manual(lang){
+  manual0(lang);
+  const b=document.getElementById("manualBox");if(!b)return;
+  const X={
+  roman:`<hr><h3>Naye features</h3>
+   <p><b>Approvals:</b> Staff/Manager ke har hassas kaam (purana record delete/edit, controlled dawa, naya udhaar, export) ki request Owner ko jati hai. Owner laal patti par tap karke Accept ya Reject karta hai. Owner PIN kabhi staff ko nahi diya jata.</p>
+   <p><b>PIN bhool jayein (Staff/Manager):</b> Lock screen par 'PIN bhool gaye?' dabayein. Owner approve kare to 'Naya PIN set karein' ka button aata hai. Owner Sync & Security → Users ke PIN se seedha bhi naya PIN laga sakta hai.</p>
+   <p><b>PIN bhool jayein (Owner):</b> Recovery code, ya registered email ka link, ya Firebase Console se adminPinHash delete karna. Recovery codes pehle se bana kar kaghaz par likh lein.</p>
+   <p><b>Cloud History:</b> Har 10 minute mein snapshot — ghalti se delete data wapas la sakte hain.</p>
+   <p><b>Backup:</b> Password wali file. Password bhool gaye to file nahi khulegi.</p>
+   <p><b>Export aur Charts:</b> Settings → Export Center; Finance mein 7 din se 6 saal tak chart (Revenue, Profit, Expense).</p>
+   <p><b>Token:</b> Har token par print, edit, delete. <b>Zaban:</b> Settings → Language. <b>Awaaz:</b> neeche 🔊 button.</p>`,
+  en:`<hr><h3>New features</h3>
+   <p><b>Approvals:</b> Sensitive actions by Staff/Manager (editing/deleting old records, controlled medicines, new credit, exports) are sent to the Owner as requests. The Owner approves from the red bar. The Owner PIN is never shared.</p>
+   <p><b>Forgot PIN (Staff/Manager):</b> Tap "PIN bhool gaye?" on the lock screen; once the Owner approves, a "set new PIN" button appears. The Owner can also set a new PIN under Sync &amp; Security → Users' PIN.</p>
+   <p><b>Forgot PIN (Owner):</b> Use a recovery code, the registered email link, or delete adminPinHash in the Firebase Console. Generate and write down recovery codes in advance.</p>
+   <p><b>Cloud History:</b> A snapshot every 10 minutes lets you restore accidentally deleted data.</p>
+   <p><b>Backup:</b> Password-protected file; without the password it cannot be opened.</p>
+   <p><b>Exports &amp; charts:</b> Settings → Export Center; Finance charts span 7 days to 6 years.</p>`,
+  urdu:`<hr><div class="urdu" style="font-size:1.05rem;"><h3>نئی سہولتیں</h3>
+   <p><b>منظوری:</b> اسٹاف یا منیجر کے حساس کام (پرانا ریکارڈ حذف/ترمیم، کنٹرولڈ دوا، نیا ادھار، ایکسپورٹ) کی درخواست مالک کو جاتی ہے۔ مالک سرخ پٹی سے منظور یا مسترد کرتا ہے۔ مالک کا پن کسی کو نہیں دیا جاتا۔</p>
+   <p><b>پن بھول جائیں (اسٹاف/منیجر):</b> لاک اسکرین پر "PIN bhool gaye?" دبائیں۔ مالک منظور کرے تو نیا پن لگانے کا بٹن آ جاتا ہے۔</p>
+   <p><b>پن بھول جائیں (مالک):</b> ریکوری کوڈ، رجسٹرڈ ای میل کا لنک، یا فائر بیس کنسول۔ ریکوری کوڈ پہلے سے بنا کر کاغذ پر لکھ لیں۔</p>
+   <p><b>کلاؤڈ ہسٹری:</b> ہر 10 منٹ بعد نقل بنتی ہے، غلطی سے حذف ڈیٹا واپس آ سکتا ہے۔</p></div>`
+  };
+  const k=lang==="urdu"?"urdu":lang==="roman"?"roman":"en";
+  b.innerHTML+=X[k];
+}
+function manual0(lang){
   const b=document.getElementById("manualBox");
   if(lang==="urdu"){
     b.innerHTML=`<div class="urdu" style="font-size:1.08rem;">
