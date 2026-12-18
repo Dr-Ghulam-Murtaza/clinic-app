@@ -246,6 +246,14 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
             <label style="margin:0;font-weight:600;"><input type="checkbox" value="Pregnant" style="width:auto;"> Pregnant</label>
             <label style="margin:0;font-weight:600;"><input type="checkbox" value="Other" style="width:auto;"> Other</label>
           </div>
+          <div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:10px;">
+            <div style="font-weight:800;font-size:.82rem;color:var(--primary);margin-bottom:6px;">📸 Clinical Photos &amp; Documents (date/time stamped)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <label class="btn btn-o btn-sm" style="margin:0;cursor:pointer;">📷 Camera<input type="file" accept="image/*" capture="environment" onchange="addPhoto(event)" style="display:none;"></label>
+              <label class="btn btn-o btn-sm" style="margin:0;cursor:pointer;">📁 Upload files<input type="file" accept="image/*,application/pdf" multiple onchange="addPhoto(event)" style="display:none;"></label>
+            </div>
+            <div id="photoBox" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
           <div style="display:flex;gap:8px;">
             <button class="btn btn-p btn-lg" onclick="savePatient()">💾 Save Patient</button>
             <button class="btn btn-d" onclick="delPatient()" title="Delete patient">🗑️</button>
@@ -439,15 +447,17 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
           <div><label>Batch *</label><input id="mBatch" placeholder="B-2026-88"></div>
           <div><label>Expiry *</label><input type="date" id="mExpiry"></div>
           <div><label>Invoice</label><input id="mInvoice" placeholder="Distributor #INV-402"></div>
-          <div><label>Schedule</label><select id="mSchedule"><option>OTC</option><option>Schedule B/D</option><option>Controlled</option></select></div>
+          <div><label>Schedule</label><select id="mSchedule"><option value="OTC">OTC — Over the Counter (no prescription)</option>
+            <option value="Schedule B/D">Schedule B/D — Prescription only</option>
+            <option value="Controlled">Controlled — Narcotic register required</option></select></div>
         </div>
         <div class="row">
           <div style="grid-column:1/-1;background:var(--primary-soft);padding:8px 10px;border-radius:8px;font-size:.8rem;">Yahan har cheez <b>ek box</b> ke hisab se likhein: ek box mein kitne strips, ek strip mein kitni goliyaan, aur kitne box aaye. Neeche total units khud calculate hongi.</div>
-          <div><label>Strips / Box</label><input type="number" id="mStrips" value="10" min="1"></div>
-          <div><label>Tabs / Strip</label><input type="number" id="mTabs" value="10" min="1"></div>
+          <div><label>Strips per Box</label><input type="number" id="mStrips" value="10" min="1"></div>
+          <div><label>Tabs per Strip</label><input type="number" id="mTabs" value="10" min="1"></div>
           <div><label>Boxes received</label><input type="number" id="mBoxes" value="5" min="1"></div>
-          <div><label>Cost / Box</label><input type="number" id="mCostBox" value="500"></div>
-          <div><label>MRP / Box</label><input type="number" id="mMrpBox" value="600"></div>
+          <div><label>Cost per Box</label><input type="number" id="mCostBox" value="500"></div>
+          <div><label>MRP per Box</label><input type="number" id="mMrpBox" value="600"></div>
           <div><label>Pack Type</label><select id="mPackType">
             <option value="Tab">Tablet / Capsule</option>
             <option value="Syrup">Syrup / Bottle</option>
@@ -468,7 +478,7 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
         </select>
       </div>
       <div class="tw" style="max-height:420px;overflow-y:auto;">
-        <table><thead><tr><th>Brand &amp; Salt</th><th>Batches</th><th>Total Units</th><th>Cost / MRP</th><th>Schedule</th><th>Actions</th></tr></thead>
+        <table><thead><tr><th>Brand &amp; Salt</th><th>Batches</th><th>Total Units</th><th>Cost / MRP per unit</th><th>Schedule</th><th>Actions</th></tr></thead>
         <tbody id="invBody"></tbody></table>
       </div>
     </div>
@@ -564,8 +574,13 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
           <div><label>Country</label><input id="cCountry"></div>
         </div>
         <div class="row">
-          <div><label>GPS (lat,lng)</label><input id="cCoords"></div>
+          <div><label>Clinic GPS (lat,lng)</label><input id="cCoords"></div>
+          <div><label>House GPS (lat,lng)</label><input id="cHouse"></div>
           <div><label>Font scale</label><select id="cFont" onchange="applyFont(this.value)"><option value="1">Standard</option><option value="1.12">Large</option><option value="1.25">Extra Large</option></select></div>
+          <div style="grid-column:1/-1;">
+            <label>Zoom — <span id="zoomVal">100</span>%</label>
+            <input type="range" id="zoomRange" min="70" max="150" step="5" value="100" oninput="applyZoom(this.value)">
+          </div>
         </div>
       </div>
       <div class="card">
@@ -596,6 +611,7 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
         <input id="cFbSecret" placeholder="optional but recommended" style="margin-bottom:10px;">
         <button class="btn btn-s" onclick="saveSync()">🔗 Save &amp; Push</button>
         <button class="btn btn-o" onclick="pullCloud(true)">⬇️ Pull Now</button>
+        <button class="btn btn-i" onclick="testSync()">🧪 Test connection</button>
         <div id="syncMsg" style="margin-top:10px;font-size:.84rem;color:var(--primary);font-weight:700;"></div>
       </div>
       <div class="card">
@@ -670,7 +686,7 @@ const DEF={
   phone:"0300-0000000",email:"",
   fee:300,town:"Jallah Arain",tehsil:"Tehsil Dunyapur",district:"District Lodhran",
   province:"Multan Division, Punjab",country:"Pakistan",
-  coords:"29.7431623,71.6014117",
+  coords:"29.7431623,71.6014117",houseCoords:"29.7427781,71.6011881",zoom:100,
   theme:"emerald",fontScale:"1",crest:2,
   fbUrl:"",fbSecret:"",
   adminPinHash:"",staffPinHash:"",idleMins:"0",
@@ -740,7 +756,7 @@ async function pushCloud(notify){
   if(!S.settings.fbUrl)return;
   try{
     const r=await fetch(fbEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
-    if(notify)document.getElementById("syncMsg").textContent=r.ok?"✅ Pushed at "+new Date().toLocaleTimeString():"❌ Push failed ("+r.status+")";
+    if(notify)document.getElementById("syncMsg").textContent=r.ok?"✅ Pushed at "+new Date().toLocaleTimeString()+" — "+r.status:"❌ Push failed ("+r.status+"). Firebase rules ya secret check karein.";
   }catch(e){if(notify)document.getElementById("syncMsg").textContent="❌ Offline — will retry next save";}
 }
 async function pullCloud(notify){
@@ -771,6 +787,12 @@ function applyTheme(t){
   save();
 }
 function cycleTheme(){const o=["emerald","navy","dark"];applyTheme(o[(o.indexOf(S.settings.theme)+1)%o.length]);}
+function applyZoom(v){
+  const z=Math.min(150,Math.max(70,parseInt(v)||100));
+  document.documentElement.style.zoom=(z/100);
+  const lbl=document.getElementById("zoomVal");if(lbl)lbl.textContent=z;
+  S.settings.zoom=z;localStorage.setItem(KEY,JSON.stringify(S));
+}
 function applyFont(v){S.settings.fontScale=String(v);document.documentElement.style.setProperty("--font-scale",v);save();}
 function cycleFont(){const o=["1","1.12","1.25"];applyFont(o[(o.indexOf(String(S.settings.fontScale))+1)%o.length]);}
 function setCrest(n){S.settings.crest=n;save();refreshAll();}
@@ -912,6 +934,57 @@ function savePatient(){
   audit("Saved patient "+id+" ("+name+")");
   save();renderPatientList();safetyCheck();renderPastVisits(id);
 }
+function addPhoto(ev){
+  const files=[...ev.target.files];
+  if(!files.length)return;
+  let id=document.getElementById("ptId").value;
+  if(!id){alert("Pehle patient save karein, phir photo attach karein.");return;}
+  const pt=S.patients.find(p=>p.id===id);
+  if(!pt)return;
+  pt.photos=pt.photos||[];
+  files.forEach(file=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      if(file.type.startsWith("image/")){
+        const img=new Image();
+        img.onload=()=>{
+          const c=document.createElement("canvas");
+          const max=800;
+          let w=img.width,h=img.height;
+          if(w>max){h=h*max/w;w=max;}
+          c.width=w;c.height=h;
+          c.getContext("2d").drawImage(img,0,0,w,h);
+          pt.photos.push({date:nowStr(),name:file.name,data:c.toDataURL("image/jpeg",0.7)});
+          save();renderPhotos();
+        };
+        img.src=e.target.result;
+      }else{
+        pt.photos.push({date:nowStr(),name:file.name,data:e.target.result,isDoc:true});
+        save();renderPhotos();
+      }
+    };
+    r.readAsDataURL(file);
+  });
+  ev.target.value="";
+}
+function renderPhotos(){
+  const id=document.getElementById("ptId").value;
+  const pt=S.patients.find(p=>p.id===id);
+  const box=document.getElementById("photoBox");if(!box)return;
+  const ph=(pt&&pt.photos)||[];
+  box.innerHTML=ph.map((f,i)=>f.isDoc
+    ?`<div style="border:1px solid var(--border);border-radius:8px;padding:8px;font-size:.72rem;text-align:center;width:96px;">📄<br>${esc(f.name).slice(0,12)}<br><button class="btn btn-d btn-sm" onclick="delPhoto(${i})">✕</button></div>`
+    :`<div style="position:relative;"><img src="${f.data}" style="width:82px;height:82px;object-fit:cover;border-radius:8px;border:1px solid var(--border);"><button class="btn btn-d btn-sm" style="position:absolute;top:-6px;right:-6px;padding:0 5px;" onclick="delPhoto(${i})">✕</button><div style="font-size:.62rem;text-align:center;">${esc(f.date.split(",")[0])}</div></div>`
+  ).join("")||`<span style="font-size:.76rem;color:var(--muted);">Koi file attach nahi.</span>`;
+  const cnt=document.getElementById("photoCount");
+  if(cnt)cnt.textContent=ph.length+" files";
+}
+function delPhoto(i){
+  const id=document.getElementById("ptId").value;
+  const pt=S.patients.find(p=>p.id===id);if(!pt||!pt.photos)return;
+  if(!confirm("Yeh file delete karein?"))return;
+  pt.photos.splice(i,1);save();renderPhotos();
+}
 function delPatient(){
   const id=document.getElementById("ptId").value;
   if(!id){alert("Pehle patient select karein.");return;}
@@ -943,7 +1016,7 @@ function selectPatient(id){
   document.getElementById("ptAllergies").value=p.allergies||"";
   document.querySelectorAll("#ptConditions input").forEach(c=>{c.checked=(p.conditions||[]).includes(c.value);});
   document.getElementById("rxFee").value=(p.category==="Veteran"||p.category==="Mustahiq")?0:S.settings.fee;
-  safetyCheck();renderPastVisits(p.id);drawGraph(p);
+  safetyCheck();renderPastVisits(p.id);drawGraph(p);renderPhotos();
 }
 function renderPastVisits(id){
   const box=document.getElementById("pastVisits");
@@ -1511,13 +1584,29 @@ function renderInv(){
         <button class="btn btn-o btn-sm" onclick="restock('${m.id}')">+ Stock</button>
         <button class="btn btn-o btn-sm" onclick="editBrand('${m.id}')">✏️</button>
         <button class="btn btn-d btn-sm" onclick="delBrand('${m.id}')">🗑️</button>
-        ${(m.batches||[]).map((b,bi)=>`<div style="font-size:.72rem;margin-top:4px;">${esc(b.batch)} <button class="btn btn-d btn-sm" style="padding:1px 6px;" onclick="delBatch('${m.id}',${bi})">✕</button></div>`).join("")}
+        ${(m.batches||[]).map((b,bi)=>`<div style="font-size:.72rem;margin-top:4px;">${esc(b.batch)} · ${b.tabs}u <button class="btn btn-o btn-sm" style="padding:1px 6px;" onclick="editBatch('${m.id}',${bi})">✏️</button><button class="btn btn-d btn-sm" style="padding:1px 6px;" onclick="delBatch('${m.id}',${bi})">✕</button></div>`).join("")}
       </td>
     </tr>`;
   }).join("")||`<tr><td colspan="6" class="empty">Koi medicine nahi. "+ Add / Restock" se shuru karein.</td></tr>`;
   document.getElementById("drapBody").innerHTML=S.drap.slice(0,60).map(r=>`
     <tr><td>${esc(r.date)}</td><td>${esc(r.med)}</td><td>${esc(r.qty)}</td><td>${esc(r.buyer)}</td><td>${esc(r.doctor)}</td></tr>`).join("")
     ||`<tr><td colspan="5" class="empty">Abhi koi schedule/controlled sale nahi hui.</td></tr>`;
+}
+function editBatch(id,bi){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  const b=m.batches[bi];
+  const batch=prompt("Batch number:",b.batch);if(batch===null)return;
+  const exp=prompt("Expiry (YYYY-MM-DD):",b.expiry);if(exp===null)return;
+  const tabs=prompt("Total units in this batch:",b.tabs);if(tabs===null)return;
+  const cost=prompt("Cost per unit (Rs.):",b.costTab);if(cost===null)return;
+  const mrp=prompt("MRP per unit (Rs.):",b.mrpTab);if(mrp===null)return;
+  b.batch=batch.trim()||b.batch;
+  b.expiry=exp.trim()||b.expiry;
+  b.tabs=Math.max(0,parseInt(tabs)||0);
+  b.costTab=parseFloat(cost)||0;
+  b.mrpTab=parseFloat(mrp)||0;
+  audit("Edited batch "+b.batch+" of "+m.name);
+  save();refreshAll();
 }
 function delBatch(id,bi){
   const m=S.medicines.find(x=>x.id===id);if(!m)return;
@@ -1743,6 +1832,7 @@ function fillSettings(){
     cFee:s.fee,cTown:s.town,cTehsil:s.tehsil,cDistrict:s.district,cProvince:s.province,
     cCountry:s.country,cCoords:s.coords,cFbUrl:s.fbUrl,cFbSecret:s.fbSecret};
   Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)el.value=map[id]??"";});
+  const hc=document.getElementById("cHouse");if(hc)hc.value=s.houseCoords||"";
   document.getElementById("cTheme").value=s.theme;
   document.getElementById("cFont").value=String(s.fontScale);
   document.getElementById("cIdle").value=s.idleMins||"0";
@@ -1765,6 +1855,7 @@ function saveProfile(){
   s.province=document.getElementById("cProvince").value.trim()||s.province;
   s.country=document.getElementById("cCountry").value.trim()||s.country;
   s.coords=document.getElementById("cCoords").value.trim()||s.coords;
+  s.houseCoords=document.getElementById("cHouse").value.trim()||s.houseCoords||"";
   audit("Updated clinic profile");save();refreshAll();
   alert("✅ Settings save ho gayin.");
 }
@@ -1780,6 +1871,22 @@ async function savePins(){
   document.getElementById("cAdminPin").value="";
   document.getElementById("cStaffPin").value="";
   audit("Security settings updated");save();
+}
+async function testSync(){
+  const box=document.getElementById("syncMsg");
+  if(!S.settings.fbUrl){box.textContent="Pehle Firebase URL daalein.";return;}
+  box.textContent="Testing…";
+  try{
+    const r=await fetch(fbEndpoint()+"&shallow=true".replace("?auth","&auth"));
+    if(r.ok){
+      const txt=await r.text();
+      box.textContent="✅ Connection OK. Data "+(txt&&txt!=="null"?"maujood hai":"khali hai")+". Ab Push karein.";
+    }else if(r.status===401||r.status===403){
+      box.textContent="❌ Permission denied (401/403). Firebase Rules mein read/write allow karein ya secret sahi daalein.";
+    }else{
+      box.textContent="❌ Error "+r.status+". URL check karein.";
+    }
+  }catch(e){box.textContent="❌ Network error. Internet check karein.";}
 }
 function saveSync(){
   S.settings.fbUrl=document.getElementById("cFbUrl").value.trim().replace(/\/+$/,"");
@@ -1992,7 +2099,8 @@ function refreshAll(){
   document.getElementById("crest").innerHTML=crest(48);
   document.getElementById("hdrName").textContent=s.clinicName;
   document.getElementById("hdrUrdu").textContent=s.clinicUrdu;
-  document.getElementById("hdrGeo").innerHTML="📍 "+esc(s.town)+", "+esc(s.tehsil)+", "+esc(s.district)+", "+esc(s.province)+" 🇵🇰";
+  document.getElementById("hdrGeo").innerHTML="📍 "+esc(s.town)+", "+esc(s.tehsil)+", "+esc(s.district)+", "+esc(s.province)+", "+esc(s.country)+
+    (s.coords?` • <a href="https://maps.google.com/?q=${encodeURIComponent(s.coords)}" target="_blank" style="color:#fde68a;">🛰️ GPS</a>`:"");
   document.getElementById("hdrSync").textContent=s.fbUrl?"🟢 Cloud":"🟢 Local";
 
   document.getElementById("tokenStrip").innerHTML=S.tokens.map((t,i)=>`
@@ -2030,6 +2138,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(S.settings.theme==="navy")document.body.classList.add("theme-navy");
   if(S.settings.theme==="dark")document.body.classList.add("theme-dark");
   document.documentElement.style.setProperty("--font-scale",S.settings.fontScale||"1");
+  if(S.settings.zoom)applyZoom(S.settings.zoom);
+  const zr=document.getElementById("zoomRange");if(zr)zr.value=S.settings.zoom||100;
 
   document.getElementById("navBar").innerHTML=TABS.map(([id,label],i)=>
     `<button class="navbtn${i===0?" active":""}" onclick="switchTab('${id}',this)">${label}</button>`).join("");
@@ -2067,13 +2177,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(S.settings.staffPin&&!S.settings.staffPinHash){
     sha(String(S.settings.staffPin)).then(h=>{S.settings.staffPinHash=h;delete S.settings.staffPin;save(true);});
   }
-  let session=false;
-  try{session=sessionStorage.getItem("clinic_session")==="1";}catch(e){}
-  if((S.settings.adminPinHash||S.settings.managerPinHash||S.settings.staffPinHash)&&!session){
+  if(S.settings.adminPinHash||S.settings.managerPinHash||S.settings.staffPinHash){
     lockSystem(true);
   }else{
     authed=true;
-    if(session){role=sessionStorage.getItem("clinic_role")||"Owner / Head Doctor";document.getElementById("hdrRole").textContent=role;applyRole();}
+    document.getElementById("hdrRole").textContent=role;
+    applyRole();
   }
   if(new URLSearchParams(location.search).get("mode")==="tv")toggleTV(true);
 });
