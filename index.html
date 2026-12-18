@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dr Ghulam Murtaza Clinic</title>
+<style>
+:root{--primary:#0f766e;--primary-dark:#115e59;--primary-light:#ccfbf1;--bg:#f8fafc;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--danger:#dc2626;--success:#16a34a;--warning:#d97706;--radius:14px;--shadow:0 4px 20px rgba(15,23,42,.06);--input:#ffffff;--hover:#f1f5f9;--table-head:#f8fafc}
+[data-theme="dark"]{--bg:#0b1220;--card:#111a2b;--text:#e6edf7;--muted:#93a4bd;--border:#22304a;--primary-light:#123c38;--input:#0f1a2c;--hover:#16233a;--table-head:#0f1a2c;--shadow:0 4px 20px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+.hidden{display:none!important}
+
+/* SPLASH */
+#bootSplash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(135deg,#0f766e 0%,#134e4a 100%);z-index:300}
+#bootSplash .sp-logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:34px}
+#bootSplash .sp-text{color:#fff;font-weight:700;font-size:16px}
+#bootSplash .sp-ring{width:30px;height:30px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOGIN */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0f766e 0%,#134e4a 100%)}
+.login-card{background:#fff;width:100%;max-width:420px;padding:36px 30px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);color:#0f172a}
+.logo{width:64px;height:64px;border-radius:18px;background:#ccfbf1;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px}
+.login-card h1{font-size:22px;text-align:center;margin-bottom:6px}
+.login-card p.sub{text-align:center;color:#64748b;font-size:14px;margin-bottom:26px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#334155}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#0f172a;outline:none;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-primary{background:var(--primary);color:#fff;width:100%}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-sm{padding:8px 12px;font-size:13px;width:auto}
+.btn-outline{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.error{background:#fee2e2;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.login-note{text-align:center;color:#64748b;font-size:12px;margin-top:18px}
+
+/* APP */
+#appView{display:flex;min-height:100vh}
+.sidebar{width:252px;background:var(--card);border-right:1px solid var(--border);padding:20px 12px;position:fixed;height:100vh;display:flex;flex-direction:column;z-index:40;transition:.25s;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:22px}
+.brand-text strong{display:block;font-size:14px;line-height:1.2}
+.brand-text span{font-size:11px;color:var(--muted)}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--muted);font-weight:500;font-size:14px;cursor:pointer;margin-bottom:3px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--hover)}
+.nav-item.active{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
+[data-theme="dark"] .nav-item.active{color:#7fe3d6}
+.nav-item .ico{font-size:17px;width:22px;text-align:center}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.user-box{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:6px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.user-box small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.main{margin-left:252px;flex:1;padding:24px 28px 60px;max-width:1500px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+.topbar h2{font-size:23px}
+.topbar p{color:var(--muted);font-size:13px;margin-top:3px}
+.menu-btn{display:none;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:18px;cursor:pointer}
+.theme-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 13px;cursor:pointer;font-size:16px}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.stat .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.stat .value{font-size:25px;font-weight:800;margin-top:7px}
+.stat .value.green{color:var(--primary)}
+[data-theme="dark"] .stat .value.green{color:#5eead4}
+.stat .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.panel-head h3{font-size:15px}
+.panel-body{padding:18px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{padding:8px 11px;border:1px solid var(--border);border-radius:9px;min-width:170px;outline:none;background:var(--input)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:11px 15px;background:var(--table-head);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:700}
+td{padding:12px 15px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:14px}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize;white-space:nowrap}
+.badge.pending,.badge.scheduled{background:#fef3c7;color:#92400e}
+.badge.completed,.badge.paid{background:#dcfce7;color:#166534}
+.badge.cancelled{background:#fee2e2;color:#991b1b}
+.badge.low{background:#fee2e2;color:#991b1b}
+.badge.ok{background:#dcfce7;color:#166534}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.icon-btn{border:none;background:var(--hover);border-radius:7px;padding:6px 9px;cursor:pointer;font-size:13px;color:var(--text)}
+.icon-btn:hover{filter:brightness(.95)}
+.icon-btn.del:hover{background:#fee2e2;color:#991b1b}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.quick-card{background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:15px;cursor:pointer;text-align:left;color:var(--text)}
+.quick-card:hover{border-color:var(--primary);background:var(--primary-light)}
+.quick-card .q-ico{font-size:20px;margin-bottom:6px}
+.quick-card strong{display:block;font-size:13px}
+.quick-card span{font-size:11px;color:var(--muted)}
+.alert-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.alert-row:last-child{border-bottom:none}
+.chart-wrap{padding:10px 4px 0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bar{width:100%;max-width:42px;background:linear-gradient(180deg,#14b8a6,#0f766e);border-radius:6px 6px 0 0;min-height:3px;transition:.3s}
+.bar-lbl{font-size:10px;color:var(--muted);white-space:nowrap}
+.bar-val{font-size:10px;color:var(--muted)}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-box{background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-box.wide{max-width:760px}
+.modal-box h3{font-size:18px;margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:9px;margin-top:18px}
+.modal-actions .btn{flex:1}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:400;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+.overlay{display:none}
+.sub{font-size:12px;color:var(--muted)}
+.section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:16px 0 8px}
+.mini{font-size:12px;color:var(--muted)}
+.rx-row{display:grid;grid-template-columns:1.6fr .8fr .6fr auto;gap:6px;margin-bottom:6px;align-items:center}
+.rx-row input{padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--input);width:100%}
+
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:800px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:16px 14px 70px}
+.menu-btn{display:block}
+.overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+.topbar h2{font-size:19px}
+}
+@media(max-width:560px){.cards{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:13px}.stat .value{font-size:19px}.quick{grid-template-columns:1fr 1fr}.row2,.row3{grid-template-columns:1fr}.rx-row{grid-template-columns:1fr 1fr}}
+
+@media print{
+body *{visibility:hidden}
+.print-area,.print-area *{visibility:visible}
+.print-area{position:absolute;left:0;top:0;width:100%;padding:26px;background:#fff;color:#000}
+.no-print{display:none!important}
+}
+
+/* ===== V1-inspired ambiance: emerald + gold ===== */
+:root{--gold:#d4a537;--gold-light:#fdf3d7;--deep:#064e3b}
+body{background:
+  radial-gradient(900px 500px at 100% 0%,rgba(16,185,129,.07),transparent 60%),
+  radial-gradient(700px 400px at 0% 100%,rgba(212,165,55,.07),transparent 60%),
+  var(--bg);}
+.brand{background:linear-gradient(160deg,#065f46,#0f766e 60%,#115e59);border-bottom:1px solid rgba(212,165,55,.35);position:relative;overflow:hidden}
+.brand:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:16px 16px;pointer-events:none}
+.brand-icon{background:linear-gradient(145deg,#10b981,#047857);box-shadow:0 0 0 2px rgba(212,165,55,.55),0 6px 16px rgba(0,0,0,.3)}
+.brand-text strong{letter-spacing:.2px}
+.urdu-brand{display:block;font-size:11px;color:#fde68a;font-style:normal;margin-top:2px;font-family:"Noto Nastaliq Urdu",serif;line-height:1.9}
+.sidebar{background:linear-gradient(180deg,#053e33,#064e3b)}
+.nav-item.active{background:linear-gradient(90deg,rgba(212,165,55,.22),rgba(16,185,129,.16));border-left:3px solid var(--gold)}
+.topbar{background:linear-gradient(120deg,rgba(6,95,70,.06),rgba(212,165,55,.06))}
+h1.page-title,.page-title{letter-spacing:-.2px}
+.stat{border:1px solid var(--border);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#10b981,var(--gold))}
+.stat .value{font-variant-numeric:tabular-nums}
+.panel{border:1px solid var(--border)}
+.panel-head h3{letter-spacing:-.1px}
+.btn-primary{background:linear-gradient(145deg,#0f766e,#115e59);box-shadow:0 4px 14px rgba(15,118,110,.25)}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-gold{background:linear-gradient(145deg,#d4a537,#b8860b);color:#1a1205;font-weight:700;border:none}
+table thead th{background:linear-gradient(180deg,var(--table-head),transparent);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+tr:hover td{background:var(--hover)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page.active{animation:fadeUp .28s ease}
+@media print{.sidebar,.topbar,.modal-actions,.btn{display:none!important}}
+</style>
+</head>
+<body>
+
+<div id="bootSplash">
+  <div class="sp-logo">🩺</div>
+  <div class="sp-text">Dr Ghulam Murtaza Clinic</div>
+  <div class="sp-ring"></div>
+</div>
+
+<div id="loginView" class="hidden">
+  <div class="login-card">
+    <div class="logo">🩺</div>
+    <h1>Dr Ghulam Murtaza Clinic</h1>
+    <p class="sub">Clinic &amp; Medical Store Portal</p>
+    <div id="loginError" class="error hidden"></div>
+    <form id="loginForm">
+      <div class="field"><label for="email">Email</label><input type="email" id="email" required placeholder="you@example.com" autocomplete="username"></div>
+      <div class="field"><label for="password">Password</label><input type="password" id="password" required placeholder="••••••••" autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Sign in</button>
+    </form>
+    <p class="login-note">Forgot password? Contact the clinic owner.</p>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🩺</div>
+      <div class="brand-text"><strong>Dr G. Murtaza</strong><span>Clinic Management</span></div>
+    </div>
+    <button class="nav-item active" data-page="dashboard"><span class="ico">📊</span> Dashboard</button>
+    <button class="nav-item" data-page="patients"><span class="ico">👥</span> Patients</button>
+    <button class="nav-item" data-page="appointments"><span class="ico">📅</span> Appointments</button>
+    <button class="nav-item" data-page="payments"><span class="ico">💵</span> Payments</button>
+    <button class="nav-item" data-page="pharmacy"><span class="ico">💊</span> Pharmacy</button>
+    <button class="nav-item" data-page="prescriptions"><span class="ico">📝</span> Prescriptions</button>
+    <button class="nav-item" data-page="pos"><span class="ico">🧾</span> Store POS</button>
+    <button class="nav-item" data-page="khata"><span class="ico">📒</span> Khata &amp; Expenses</button>
+    <button class="nav-item" data-page="settings"><span class="ico">⚙️</span> Settings</button>
+    <button class="nav-item" data-page="reports"><span class="ico">📈</span> Reports</button>
+    <div class="sidebar-footer">
+      <div class="user-box">
+        <div class="avatar" id="userAvatar">O</div>
+        <div><strong style="font-size:13px" id="userName">Owner</strong><small id="userEmail"></small></div>
+      </div>
+      <button class="nav-item" id="themeToggleSide"><span class="ico">🌙</span> Dark mode</button>
+      <button class="nav-item" id="clearDataBtn" style="color:#fecaca"><span class="ico">🗑</span> Clear all data</button>
+      <button class="nav-item" id="logoutBtn"><span class="ico">↩</span> Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:11px">
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Clinic overview</p></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-gold btn-sm" id="tvBtn">📺 TV Display</button>
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle dark mode">🌙</button>
+      </div>
+    </div>
+
+    <section class="page active" id="page-dashboard">
+      <div class="cards">
+        <div class="stat"><div class="label">Patients</div><div class="value" id="statPatients">0</div><div class="hint">Total registered</div></div>
+        <div class="stat"><div class="label">Appointments</div><div class="value" id="statAppointments">0</div><div class="hint" id="statApptHint">0 today</div></div>
+        <div class="stat"><div class="label">Pending</div><div class="value" id="statPending">0</div><div class="hint">Awaiting visit</div></div>
+        <div class="stat"><div class="label">Total Received</div><div class="value green" id="statPayments">Rs 0</div><div class="hint" id="statMonthHint">Rs 0 this month</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head"><h3>Income — Last 7 Days</h3><span class="mini" id="chartTotal"></span></div>
+          <div class="panel-body chart-wrap"><div class="bars" id="incomeChart"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Low Stock Alerts</h3><button class="btn btn-ghost btn-sm" data-nav="pharmacy">View</button></div>
+          <div class="panel-body" id="lowStockBox"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Today's Appointments</h3><span class="mini" id="todayDate"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Time</th><th>Doctor</th><th>Status</th></tr></thead><tbody id="todayTable"></tbody></table></div>
+      </div>
+      <div class="quick">
+        <button class="quick-card" data-open="patient"><div class="q-ico">👤</div><strong>Add Patient</strong><span>New record</span></button>
+        <button class="quick-card" data-open="appointment"><div class="q-ico">📅</div><strong>Book Appointment</strong><span>Schedule visit</span></button>
+        <button class="quick-card" data-open="payment"><div class="q-ico">💰</div><strong>Record Payment</strong><span>Fee received</span></button>
+        <button class="quick-card" data-open="medicine"><div class="q-ico">💊</div><strong>Add Medicine</strong><span>Stock entry</span></button>
+      </div>
+    </section>
+
+    <section class="page" id="page-patients">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>All Patients</h3>
+          <div class="toolbar"><input class="search" id="patientSearch" placeholder="Search name or phone..." aria-label="Search patients"><button class="btn btn-primary btn-sm" data-open="patient">+ Add Patient</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Age</th><th>Gender</th><th>Visits</th><th></th></tr></thead><tbody id="patientsTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-appointments">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Appointments</h3>
+          <div class="toolbar">
+            <input class="search" id="apptSearch" placeholder="Search patient..." aria-label="Search appointments">
+            <select class="search" id="apptFilter"><option value="all">All status</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+            <button class="btn btn-primary btn-sm" data-open="appointment">+ Book</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th><th></th></tr></thead><tbody id="appointmentsTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-payments">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Payments</h3>
+          <div class="toolbar">
+            <input class="search" id="paymentSearch" placeholder="Search patient..." aria-label="Search payments">
+            <input class="search" type="month" id="paymentMonth" aria-label="Filter month">
+            <button class="btn btn-ghost btn-sm" id="exportPayments">Export CSV</button>
+            <button class="btn btn-primary btn-sm" data-open="payment">+ Record</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Amount</th><th>Method</th><th>Date</th><th>Note</th><th></th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-pharmacy">
+      <div class="cards">
+        <div class="stat"><div class="label">Medicines</div><div class="value" id="statMeds">0</div><div class="hint">In catalogue</div></div>
+        <div class="stat"><div class="label">Low Stock</div><div class="value" id="statLow">0</div><div class="hint">Below 10 units</div></div>
+        <div class="stat"><div class="label">Stock Value</div><div class="value green" id="statStockValue">Rs 0</div><div class="hint">At sale price</div></div>
+        <div class="stat"><div class="label">Expiring</div><div class="value" id="statExpiring">0</div><div class="hint">Within 60 days</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Medical Store Inventory</h3>
+          <div class="toolbar"><input class="search" id="medSearch" placeholder="Search medicine..." aria-label="Search medicines"><button class="btn btn-primary btn-sm" data-open="medicine">+ Add Medicine</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Stock</th><th>Unit</th><th>Sale Price</th><th>Expiry</th><th></th></tr></thead><tbody id="medTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-prescriptions">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Prescriptions</h3>
+          <div class="toolbar"><input class="search" id="rxSearch" placeholder="Search patient..." aria-label="Search prescriptions"><button class="btn btn-primary btn-sm" data-open="prescription">+ New Prescription</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Date</th><th>Diagnosis</th><th>Medicines</th><th></th></tr></thead><tbody id="rxTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-reports">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-head"><h3>Monthly Report</h3><input class="search" type="month" id="reportMonth" aria-label="Report month"></div>
+        <div class="panel-body">
+          <div class="cards" style="margin-bottom:0">
+            <div class="stat"><div class="label">Income</div><div class="value green" id="repIncome">Rs 0</div></div>
+            <div class="stat"><div class="label">New Patients</div><div class="value" id="repPatients">0</div></div>
+            <div class="stat"><div class="label">Appointments</div><div class="value" id="repAppointments">0</div></div>
+            <div class="stat"><div class="label">Payments</div><div class="value" id="repPayments">0</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head"><h3>Top Patients by Payment</h3></div>
+          <div class="panel-body" id="topPatients"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Payment Methods</h3></div>
+          <div class="panel-body" id="methodBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-pos">
+      <div class="grid2" style="grid-template-columns:1.5fr 1fr">
+        <div class="panel">
+          <div class="panel-head"><h3>Add Medicine to Bill</h3></div>
+          <div class="panel-body">
+            <div class="toolbar" style="margin-bottom:12px">
+              <input class="search" id="posMed" list="posMedList" placeholder="Type medicine name..." style="flex:1;min-width:200px">
+              <datalist id="posMedList"></datalist>
+              <input class="search" id="posQty" type="number" min="1" value="1" style="width:90px" aria-label="Quantity">
+              <button class="btn btn-primary btn-sm" id="posAdd">Add</button>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Rate</th><th>Total</th><th></th></tr></thead><tbody id="posCart"></tbody></table></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Bill Summary</h3></div>
+          <div class="panel-body">
+            <div class="field"><label>Customer name</label><input id="posName" placeholder="Walk-in customer"></div>
+            <div class="field"><label>Phone</label><input id="posPhone" placeholder="03xx-xxxxxxx"></div>
+            <div class="row2">
+              <div class="field"><label>Payment</label><select id="posMode"><option>Cash</option><option>JazzCash</option><option>EasyPaisa</option><option>Bank Transfer</option><option>Udhaar</option></select></div>
+              <div class="field"><label>Discount (Rs)</label><input id="posDisc" type="number" min="0" value="0"></div>
+            </div>
+            <div class="alert-row"><span>Subtotal</span><strong id="posSub">Rs 0</strong></div>
+            <div class="alert-row"><span>Discount</span><strong id="posDiscAmt">Rs 0</strong></div>
+            <div class="alert-row" style="font-size:17px"><span>Net Payable</span><strong id="posNet">Rs 0</strong></div>
+            <div class="modal-actions">
+              <button class="btn btn-outline" id="posClear">Clear</button>
+              <button class="btn btn-primary" id="posPay">Complete Sale</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="panel-head"><h3>Recent Sales</h3><span class="mini" id="posToday"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Date</th><th>Mode</th><th>Amount</th><th></th></tr></thead><tbody id="salesTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-khata">
+      <div class="cards">
+        <div class="stat"><div class="label">Total Udhaar</div><div class="value" id="khTotal">Rs 0</div><div class="hint">Outstanding credit</div></div>
+        <div class="stat"><div class="label">Accounts</div><div class="value" id="khCount">0</div><div class="hint">With balance</div></div>
+        <div class="stat"><div class="label">Expenses</div><div class="value" id="exTotal">Rs 0</div><div class="hint">This month</div></div>
+        <div class="stat"><div class="label">Net This Month</div><div class="value green" id="netMonth">Rs 0</div><div class="hint">Sales minus expenses</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head"><h3>Patient Khata</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Balance</th><th></th></tr></thead><tbody id="khataTable"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Daily Expenses</h3></div>
+          <div class="panel-body">
+            <form id="expForm" class="toolbar" style="margin-bottom:10px">
+              <input class="search" name="title" required placeholder="Expense title" style="flex:1">
+              <input class="search" name="amount" type="number" min="1" required placeholder="Rs" style="width:110px">
+              <button class="btn btn-primary btn-sm" type="submit">Add</button>
+            </form>
+            <div id="expList" style="max-height:300px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="panel" style="max-width:760px">
+        <div class="panel-head"><h3>Clinic Profile</h3><span class="mini">Saved to cloud</span></div>
+        <div class="panel-body">
+          <form id="settingsForm">
+            <div class="row2">
+              <div class="field"><label>Clinic name</label><input name="clinicName" placeholder="Dr Ghulam Murtaza Clinic"></div>
+              <div class="field"><label>Clinic name (Urdu)</label><input name="clinicUrdu" placeholder="ڈاکٹر غلام مرتضیٰ کلینک"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Doctor name</label><input name="doctorName" placeholder="Dr Ghulam Murtaza"></div>
+              <div class="field"><label>Phone</label><input name="phone" placeholder="0300-0000000"></div>
+            </div>
+            <div class="field"><label>Address</label><input name="address" placeholder="Jallah Arain, Tehsil Dunyapur, District Lodhran"></div>
+            <div class="row2">
+              <div class="field"><label>Default OPD fee (Rs)</label><input name="defaultFee" type="number" min="0" placeholder="300"></div>
+              <div class="field"><label>Currency symbol</label><input name="currency" placeholder="Rs"></div>
+            </div>
+            <div class="field"><label>Receipt footer line</label><input name="receiptFooter" placeholder="Shukriya. Allah sehat ata farmaye."></div>
+            <div class="modal-actions"><button class="btn btn-primary" type="submit">Save settings</button></div>
+          </form>
+          <p class="mini" style="margin-top:14px">Yeh tabdeeliyan har device par fauran lag jayengi — koi file upload nahi.</p>
+        </div>
+      </div>
+    </section>
+
+  <div id="tvScreen">
+    <div class="tv-top">
+      <div>
+        <h2 id="tvName">Dr Ghulam Murtaza Clinic</h2>
+        <div class="tv-urdu" id="tvUrdu">ڈاکٹر غلام مرتضیٰ کلینک اینڈ میڈیکل سٹور</div>
+      </div>
+      <div style="text-align:right">
+        <div class="tv-label">Now</div>
+        <div id="tvClock" style="font-size:34px;font-weight:800">--:--</div>
+        <div id="tvDate" style="color:#9fd8cb;font-size:16px"></div>
+      </div>
+    </div>
+    <div class="tv-mid">
+      <div>
+        <div class="tv-label">Today's Appointments</div>
+        <div class="tv-big" id="tvCount">0</div>
+        <div class="tv-label" id="tvPending">0 waiting</div>
+      </div>
+      <div class="tv-card">
+        <h3>🩺 Health Tip</h3>
+        <p id="tvTip">Clean water and ORS protect against heat and dehydration.</p>
+      </div>
+    </div>
+    <div class="tv-foot">
+      <span id="tvAddr">Jallah Arain, District Lodhran</span>
+      <button class="tv-close" id="tvClose">Close</button>
+    </div>
+  </div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, getDocs, setDoc, collection, addDoc, onSnapshot, deleteDoc, doc, serverTimestamp, updateDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",
+  authDomain: "dr-ghulam-murtaza-clinic-a9a19.firebaseapp.com",
+  projectId: "dr-ghulam-murtaza-clinic-a9a19",
+  storageBucket: "dr-ghulam-murtaza-clinic-a9a19.firebasestorage.app",
+  messagingSenderId: "916570589265",
+  appId: "1:916570589265:web:d3892dbf245ca888c2d070"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+/* safety net: never leave the splash stuck */
+setTimeout(()=>{
+  const sp = document.getElementById('bootSplash');
+  if(sp && sp.style.display !== 'none'){ sp.style.display='none'; }
+  if(!auth.currentUser){
+    const lv = document.getElementById('loginView');
+    if(lv) lv.classList.remove('hidden');
+    const app = document.getElementById('appView');
+    if(app) app.classList.add('hidden');
+  }
+}, 3000);
+window.addEventListener('error', (ev)=>{
+  console.error(ev.error || ev.message);
+  const sp = document.getElementById('bootSplash');
+  if(sp){ sp.innerHTML = '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:20px;max-width:520px"><h3>Starting trouble</h3><p style="font-size:13px;opacity:.85">' + (ev.message||'') + '</p><button onclick="location.reload()" style="margin-top:10px;padding:10px 16px;border-radius:8px;border:none;background:#fff;color:#0f766e;font-weight:700">Reload</button></div>'; }
+});
+
+const $ = (id) => document.getElementById(id);
+const state = { patients: [], appointments: [], payments: [], medicines: [], prescriptions: [], sales: [], khata: [], expenses: [] };
+let unsubs = [];
+let authSettled = false;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n) => 'Rs ' + Number(n || 0).toLocaleString('en-PK');
+const todayStr = () => new Date().toISOString().slice(0,10);
+const fmtDate = (s) => { if(!s) return '—'; try { return new Date(s + 'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(e){ return s; } };
+const monthOf = (s) => (s || '').slice(0,7);
+const thisMonth = () => new Date().toISOString().slice(0,7);
+
+function toast(msg){
+  const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
+  $('toastRoot').appendChild(el); setTimeout(()=>el.remove(), 2800);
+}
+function hideSplash(){ const sp = $('bootSplash'); if(sp) sp.classList.add('hidden'); }
+function showError(msg){ const e=$('loginError'); e.textContent=msg; e.classList.remove('hidden'); }
+
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  const icon = t === 'dark' ? '☀️' : '🌙';
+  const b1 = $('themeToggle'), b2 = $('themeToggleSide');
+  if(b1) b1.textContent = icon;
+  if(b2) b2.innerHTML = `<span class="ico">${icon}</span> ${t === 'dark' ? 'Light mode' : 'Dark mode'}`;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content = t === 'dark' ? '#0b1220' : '#0f766e';
+  localStorage.setItem('clinicTheme', t);
+}
+function initTheme(){ applyTheme(localStorage.getItem('clinicTheme') || 'light'); }
+initTheme();
+
+$('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  $('loginError').classList.add('hidden');
+  const btn = $('loginBtn'); btn.disabled=true; btn.textContent='Signing in...';
+  try{
+    await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value);
+  }catch(err){
+    const map = {
+      'auth/invalid-credential':'Email or password is incorrect.',
+      'auth/user-not-found':'No account found with this email.',
+      'auth/wrong-password':'Password is incorrect.',
+      'auth/too-many-requests':'Too many attempts. Please wait a few minutes.',
+      'auth/invalid-email':'Please enter a valid email address.',
+      'auth/network-request-failed':'Network problem. Check your internet connection.'
+    };
+    showError(map[err.code] || 'Could not sign in. Please try again.');
+  }finally{ btn.disabled=false; btn.textContent='Sign in'; }
+});
+
+onAuthStateChanged(auth, (user)=>{
+  authSettled = true;
+  unsubs.forEach(u=>u()); unsubs=[];
+  if(user){
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    hideSplash();
+    $('userEmail').textContent = user.email;
+    $('userName').textContent = user.email === 'realestateconsultantnewdoor@gmail.com' ? 'Head Owner' : 'Staff';
+    $('userAvatar').textContent = (user.email || 'U')[0].toUpperCase();
+    $('todayDate').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    $('paymentMonth').value = thisMonth();
+    $('reportMonth').value = thisMonth();
+    subscribeAll();
+  }else{
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    hideSplash();
+    $('password').value='';
+  }
+});
+
+setTimeout(()=>{ if(!authSettled){ hideSplash(); $('loginView').classList.remove('hidden'); } }, 5000);
+
+function sub(name, cb){
+  unsubs.push(onSnapshot(query(collection(db,name), orderBy('createdAt','desc')), snap=>{
+    state[name] = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    cb();
+  }, err=>console.error(name, err)));
+}
+
+function subscribeAll(){
+  sub('patients', ()=>{ renderPatients(); updateStats(); renderReports(); });
+  sub('appointments', ()=>{ renderAppointments(); updateStats(); renderToday(); renderReports(); });
+  sub('payments', ()=>{ renderPayments(); updateStats(); renderChart(); renderReports(); });
+  sub('medicines', ()=>{ renderMeds(); renderLowStock(); updateStats(); });
+  sub('prescriptions', ()=>{ renderRx(); });
+  sub('sales', ()=>{ renderSales(); renderKhata(); });
+  sub('khata', ()=>{ renderKhata(); });
+  sub('expenses', ()=>{ renderKhata(); });
+}
+
+function updateStats(){
+  const today = todayStr(), month = thisMonth();
+  $('statPatients').textContent = state.patients.length;
+  $('statAppointments').textContent = state.appointments.length;
+  $('statApptHint').textContent = state.appointments.filter(a=>a.date===today).length + ' today';
+  $('statPending').textContent = state.appointments.filter(a=>a.status==='pending'||a.status==='scheduled').length;
+  const total = state.payments.reduce((s,p)=>s+Number(p.amount||0),0);
+  const mTotal = state.payments.filter(p=>monthOf(p.date)===month).reduce((s,p)=>s+Number(p.amount||0),0);
+  $('statPayments').textContent = money(total);
+  $('statMonthHint').textContent = money(mTotal) + ' this month';
+  const meds = state.medicines;
+  $('statMeds').textContent = meds.length;
+  $('statLow').textContent = meds.filter(m=>Number(m.stock||0) < 10).length;
+  $('statStockValue').textContent = money(meds.reduce((s,m)=>s + Number(m.stock||0) * Number(m.price||0), 0));
+  const soon = new Date(); soon.setDate(soon.getDate()+60);
+  $('statExpiring').textContent = meds.filter(m=>m.expiry && new Date(m.expiry) <= soon).length;
+}
+
+const emptyRow = (cols, text) => `<tr><td colspan="${cols}"><div class="empty">${text}</div></td></tr>`;
+
+/* PATIENTS */
+function patientVisits(name){
+  const a = state.appointments.filter(x=>x.patientName===name).length;
+  const p = state.payments.filter(x=>x.patientName===name).length;
+  return a + p;
+}
+function renderPatients(){
+  const term = ($('patientSearch').value || '').toLowerCase();
+  const rows = state.patients.filter(p => !term || (p.name||'').toLowerCase().includes(term) || (p.phone||'').includes(term));
+  $('patientsTable').innerHTML = rows.length ? rows.map(p=>`
+    <tr>
+      <td><strong>${esc(p.name)}</strong></td>
+      <td>${esc(p.phone)}</td>
+      <td>${esc(p.age||'—')}</td>
+      <td style="text-transform:capitalize">${esc(p.gender||'—')}</td>
+      <td>${patientVisits(p.name)}</td>
+      <td><div class="actions">
+        <button class="icon-btn" data-view-patient="${p.id}">History</button>
+        <button class="icon-btn del" data-del="patients" data-id="${p.id}">✕</button>
+      </div></td>
+    </tr>`).join('') : emptyRow(6,'No patients yet. Add your first patient.');
+}
+
+/* APPOINTMENTS */
+function renderAppointments(){
+  const term = ($('apptSearch').value || '').toLowerCase();
+  const f = $('apptFilter').value;
+  const rows = state.appointments.filter(a =>
+    (!term || (a.patientName||'').toLowerCase().includes(term)) &&
+    (f==='all' || (a.status||'pending')===f)
+  );
+  $('appointmentsTable').innerHTML = rows.length ? rows.map(a=>`
+    <tr>
+      <td><strong>${esc(a.patientName)}</strong></td>
+      <td>${fmtDate(a.date)}</td>
+      <td>${esc(a.time||'—')}</td>
+      <td>${esc(a.doctor||'—')}</td>
+      <td><span class="badge ${esc(a.status||'pending')}">${esc(a.status||'pending')}</span></td>
+      <td><div class="actions">
+        <select class="search" style="min-width:auto;padding:5px 7px;font-size:12px" data-status="${a.id}" aria-label="Status">
+          <option value="pending" ${a.status==='pending'?'selected':''}>Pending</option>
+          <option value="completed" ${a.status==='completed'?'selected':''}>Completed</option>
+          <option value="cancelled" ${a.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select>
+        <button class="icon-btn del" data-del="appointments" data-id="${a.id}">✕</button>
+      </div></td>
+    </tr>`).join('') : emptyRow(6,'No appointments found.');
+}
+function renderToday(){
+  const list = state.appointments.filter(a=>a.date===todayStr());
+  $('todayTable').innerHTML = list.length ? list.map(a=>`
+    <tr><td><strong>${esc(a.patientName)}</strong></td><td>${esc(a.time||'—')}</td><td>${esc(a.doctor||'—')}</td><td><span class="badge ${esc(a.status||'pending')}">${esc(a.status||'pending')}</span></td></tr>
+  `).join('') : emptyRow(4,'No appointments scheduled for today.');
+}
+
+/* PAYMENTS */
+function filteredPayments(){
+  const term = ($('paymentSearch').value || '').toLowerCase();
+  const m = $('paymentMonth').value;
+  return state.payments.filter(p =>
+    (!term || (p.patientName||'').toLowerCase().includes(term)) &&
+    (!m || monthOf(p.date)===m)
+  );
+}
+function renderPayments(){
+  const rows = filteredPayments();
+  $('paymentsTable').innerHTML = rows.length ? rows.map(p=>`
+    <tr>
+      <td><strong>${esc(p.patientName)}</strong></td>
+      <td><strong style="color:var(--primary)">${money(p.amount)}</strong></td>
+      <td style="text-transform:capitalize">${esc(p.method||'Cash')}</td>
+      <td>${fmtDate(p.date)}</td>
+      <td>${esc(p.note||'—')}</td>
+      <td><div class="actions">
+        <button class="icon-btn" data-receipt="${p.id}">Receipt</button>
+        <button class="icon-btn del" data-del="payments" data-id="${p.id}">✕</button>
+      </div></td>
+    </tr>`).join('') : emptyRow(6,'No payments recorded.');
+}
+
+/* PHARMACY */
+function renderMeds(){
+  const term = ($('medSearch').value || '').toLowerCase();
+  const rows = state.medicines.filter(m => !term || (m.name||'').toLowerCase().includes(term) || (m.brand||'').toLowerCase().includes(term));
+  $('medTable').innerHTML = rows.length ? rows.map(m=>{
+    const stock = Number(m.stock||0);
+    const low = stock < 10;
+    return `
+    <tr>
+      <td><strong>${esc(m.name)}</strong><div class="mini">${esc(m.brand||m.category||'')}</div></td>
+      <td><span class="badge ${low?'low':'ok'}">${stock}</span></td>
+      <td>${esc(m.unit||'pcs')}</td>
+      <td>${money(m.price)}</td>
+      <td>${m.expiry ? fmtDate(m.expiry) : '—'}</td>
+      <td><div class="actions">
+        <button class="icon-btn" data-stock="${m.id}" data-dir="1">+</button>
+        <button class="icon-btn" data-stock="${m.id}" data-dir="-1">−</button>
+        <button class="icon-btn del" data-del="medicines" data-id="${m.id}">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('') : emptyRow(6,'No medicines yet. Add your first item.');
+}
+function renderLowStock(){
+  const low = state.medicines.filter(m=>Number(m.stock||0) < 10).slice(0,6);
+  $('lowStockBox').innerHTML = low.length ? low.map(m=>`
+    <div class="alert-row"><span>${esc(m.name)}</span><span class="badge low">${Number(m.stock||0)} left</span></div>
+  `).join('') : `<div class="empty" style="padding:22px">All stock levels are healthy.</div>`;
+}
+
+/* PRESCRIPTIONS */
+function renderRx(){
+  const term = ($('rxSearch').value || '').toLowerCase();
+  const rows = state.prescriptions.filter(r => !term || (r.patientName||'').toLowerCase().includes(term));
+  $('rxTable').innerHTML = rows.length ? rows.map(r=>`
+    <tr>
+      <td><strong>${esc(r.patientName)}</strong></td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${esc(r.diagnosis||'—')}</td>
+      <td>${(r.items||[]).length}</td>
+      <td><div class="actions">
+        <button class="icon-btn" data-print-rx="${r.id}">Print</button>
+        <button class="icon-btn" data-urdu-rx="${r.id}">اردو</button>
+        <button class="icon-btn del" data-del="prescriptions" data-id="${r.id}">✕</button>
+      </div></td>
+    </tr>`).join('') : emptyRow(5,'No prescriptions written yet.');
+}
+
+/* CHART */
+function renderChart(){
+  const days = [];
+  for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
+  const sums = days.map(d => state.payments.filter(p=>p.date===d).reduce((s,p)=>s+Number(p.amount||0),0));
+  const max = Math.max(...sums, 1);
+  $('incomeChart').innerHTML = days.map((d,i)=>{
+    const h = Math.round((sums[i]/max)*100);
+    const lbl = new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'});
+    return `<div class="bar-col"><span class="bar-val">${sums[i]?Math.round(sums[i]):''}</span><div class="bar" style="height:${Math.max(h,3)}%"></div><span class="bar-lbl">${lbl}</span></div>`;
+  }).join('');
+  $('chartTotal').textContent = money(sums.reduce((a,b)=>a+b,0)) + ' total';
+}
+
+/* REPORTS */
+function renderReports(){
+  const m = $('reportMonth').value || thisMonth();
+  const pays = state.payments.filter(p=>monthOf(p.date)===m);
+  const income = pays.reduce((s,p)=>s+Number(p.amount||0),0);
+  $('repIncome').textContent = money(income);
+  $('repPayments').textContent = pays.length;
+  $('repPatients').textContent = state.patients.filter(p=>monthOf(p.createdAt ? new Date(p.createdAt.seconds*1000).toISOString() : '')===m).length;
+  $('repAppointments').textContent = state.appointments.filter(a=>monthOf(a.date)===m).length;
+
+  const byPatient = {};
+  pays.forEach(p=>{ byPatient[p.patientName] = (byPatient[p.patientName]||0) + Number(p.amount||0); });
+  const top = Object.entries(byPatient).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $('topPatients').innerHTML = top.length ? top.map(([n,v])=>`
+    <div class="alert-row"><span>${esc(n)}</span><strong>${money(v)}</strong></div>`).join('') : `<div class="empty" style="padding:20px">No data for this month.</div>`;
+
+  const byMethod = {};
+  pays.forEach(p=>{ const k = p.method||'Cash'; byMethod[k] = (byMethod[k]||0) + Number(p.amount||0); });
+  const ms = Object.entries(byMethod).sort((a,b)=>b[1]-a[1]);
+  $('methodBreakdown').innerHTML = ms.length ? ms.map(([k,v])=>`
+    <div class="alert-row"><span>${esc(k)}</span><strong>${money(v)}</strong></div>`).join('') : `<div class="empty" style="padding:20px">No payments this month.</div>`;
+}
+
+/* EVENTS */
+document.addEventListener('input', (e)=>{
+  if(e.target.id==='patientSearch') renderPatients();
+  if(e.target.id==='apptSearch') renderAppointments();
+  if(e.target.id==='paymentSearch') renderPayments();
+  if(e.target.id==='medSearch') renderMeds();
+  if(e.target.id==='rxSearch') renderRx();
+});
+document.addEventListener('change', async (e)=>{
+  if(e.target.id==='apptFilter') renderAppointments();
+  if(e.target.id==='paymentMonth') renderPayments();
+  if(e.target.id==='reportMonth') renderReports();
+  const id = e.target.getAttribute('data-status');
+  if(id){
+    try{ await updateDoc(doc(db,'appointments',id), {status:e.target.value}); toast('Status updated'); }
+    catch(err){ console.error(err); toast('Could not update status'); }
+  }
+});
+
+document.addEventListener('click', async (e)=>{
+  const del = e.target.closest('[data-del]');
+  if(del){
+    const col = del.getAttribute('data-del'), id = del.getAttribute('data-id');
+    if(confirm('Delete this record permanently?')){
+      try{ await deleteDoc(doc(db,col,id)); toast('Deleted'); }
+      catch(err){ console.error(err); toast('Could not delete. Check permissions.'); }
+    }
+    return;
+  }
+  const stockBtn = e.target.closest('[data-stock]');
+  if(stockBtn){
+    const id = stockBtn.getAttribute('data-stock');
+    const dir = Number(stockBtn.getAttribute('data-dir'));
+    const item = state.medicines.find(m=>m.id===id);
+    if(item && Number(item.stock||0) + dir >= 0){
+      try{ await updateDoc(doc(db,'medicines',id), { stock: increment(dir) }); }
+      catch(err){ toast('Could not update stock'); }
+    } else { toast('Stock cannot go below zero'); }
+    return;
+  }
+  const viewP = e.target.closest('[data-view-patient]');
+  if(viewP){ showPatient(viewP.getAttribute('data-view-patient')); return; }
+  const rc = e.target.closest('[data-receipt]');
+  if(rc){ showReceipt(rc.getAttribute('data-receipt')); return; }
+  const prx = e.target.closest('[data-print-rx]');
+  if(prx){ showRx(prx.getAttribute('data-print-rx')); return; }
+  const nav = e.target.closest('[data-nav]');
+  if(nav){ switchPage(nav.getAttribute('data-nav')); return; }
+  const opener = e.target.closest('[data-open]');
+  if(opener){ openModal(opener.getAttribute('data-open')); return; }
+  if(e.target.classList.contains('modal')){ e.target.remove(); return; }
+  if(e.target.id==='overlay' || e.target.id==='menuBtn'){ $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); return; }
+});
+
+$('themeToggle').addEventListener('click', ()=>{
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+$('themeToggleSide').addEventListener('click', ()=>{
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+$('logoutBtn').addEventListener('click', ()=> signOut(auth));
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){ const m = document.querySelector('.modal'); if(m) m.remove(); }
+});
+
+function switchPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-page')===page));
+  const titles = {
+    dashboard:['Dashboard','Clinic overview'],
+    patients:['Patients','Patient records'],
+    appointments:['Appointments','Scheduled visits'],
+    payments:['Payments','Fees and receipts'],
+    pharmacy:['Pharmacy','Medical store inventory'],
+    prescriptions:['Prescriptions','Written medicines'],
+    pos:['Store POS','Medicine billing'],
+    khata:['Khata & Expenses','Credit ledger and daily costs'],
+    settings:['Settings','Clinic profile and preferences'],
+    reports:['Reports','Monthly performance']
+  };
+  $('pageTitle').textContent = titles[page][0]; $('pageSub').textContent = titles[page][1];
+  $('sidebar').classList.remove('open'); $('overlay').classList.remove('show');
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchPage(btn.getAttribute('data-page')));
+});
+
+$('exportPayments').addEventListener('click', ()=>{
+  const rows = filteredPayments();
+  if(!rows.length){ toast('Nothing to export'); return; }
+  const csv = ['Patient,Amount,Method,Date,Note'].concat(
+    rows.map(p=>[p.patientName,p.amount,p.method||'Cash',p.date,(p.note||'').replace(/,/g,' ')].join(','))
+  ).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'payments-' + (($('paymentMonth').value)||'all') + '.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('CSV downloaded');
+});
+
+/* PATIENT HISTORY */
+function showPatient(id){
+  const p = state.patients.find(x=>x.id===id);
+  if(!p) return;
+  const appts = state.appointments.filter(a=>a.patientName===p.name);
+  const pays = state.payments.filter(x=>x.patientName===p.name);
+  const rxs = state.prescriptions.filter(r=>r.patientName===p.name);
+  const total = pays.reduce((s,x)=>s+Number(x.amount||0),0);
+  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box wide">
+    <h3>${esc(p.name)}</h3>
+    <div class="mini">${esc(p.phone)} &nbsp;·&nbsp; ${esc(p.age||'—')} yrs &nbsp;·&nbsp; ${esc(p.gender||'—')}</div>
+    <div class="mini" style="margin-top:4px">${esc(p.address||'No address')}</div>
+    <div class="cards" style="grid-template-columns:repeat(3,1fr);margin:16px 0 4px">
+      <div class="stat"><div class="label">Visits</div><div class="value">${appts.length}</div></div>
+      <div class="stat"><div class="label">Paid</div><div class="value green" style="font-size:19px">${money(total)}</div></div>
+      <div class="stat"><div class="label">Prescriptions</div><div class="value">${rxs.length}</div></div>
+    </div>
+    <div class="section-title">Appointments</div>
+    ${appts.length ? appts.map(a=>`<div class="alert-row"><span>${fmtDate(a.date)} · ${esc(a.time||'')}</span><span class="badge ${esc(a.status||'pending')}">${esc(a.status||'pending')}</span></div>`).join('') : '<div class="mini">None</div>'}
+    <div class="section-title">Payments</div>
+    ${pays.length ? pays.map(x=>`<div class="alert-row"><span>${fmtDate(x.date)} · ${esc(x.method||'Cash')}</span><strong>${money(x.amount)}</strong></div>`).join('') : '<div class="mini">None</div>'}
+    <div class="section-title">Prescriptions</div>
+    ${rxs.length ? rxs.map(r=>`<div class="alert-row"><span>${fmtDate(r.date)} · ${esc(r.diagnosis||'—')}</span><span>${(r.items||[]).length} meds</span></div>`).join('') : '<div class="mini">None</div>'}
+    <div class="modal-actions"><button class="btn btn-outline" data-close>Close</button></div>
+  </div></div>`;
+  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+}
+
+/* RECEIPT */
+function showReceipt(id){
+  const p = state.payments.find(x=>x.id===id);
+  if(!p) return;
+  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box">
+    <div class="print-area">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:22px">🩺</div>
+        <h3 style="margin:4px 0">${esc(cfg.clinicName)}</h3>
+        <div class="mini">Payment Receipt</div>
+      </div>
+      <div class="alert-row"><span>Patient</span><strong>${esc(p.patientName)}</strong></div>
+      <div class="alert-row"><span>Date</span><strong>${fmtDate(p.date)}</strong></div>
+      <div class="alert-row"><span>Method</span><strong>${esc(p.method||'Cash')}</strong></div>
+      <div class="alert-row"><span>Note</span><strong>${esc(p.note||'—')}</strong></div>
+      <div class="alert-row" style="font-size:16px"><span>Amount Paid</span><strong>${money(p.amount)}</strong></div>
+      <p class="mini" style="text-align:center;margin-top:16px">Thank you. Get well soon.</p>
+    </div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-outline" data-close>Close</button>
+      <button class="btn btn-primary" onclick="window.print()">Print</button>
+    </div>
+  </div></div>`;
+  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+}
+
+function showRx(id){
+  const r = state.prescriptions.find(x=>x.id===id);
+  if(!r) return;
+  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box">
+    <div class="print-area">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:22px">🩺</div>
+        <h3 style="margin:4px 0">${esc(cfg.clinicName)}</h3>
+        <div class="mini">Prescription</div>
+      </div>
+      <div class="alert-row"><span>Patient</span><strong>${esc(r.patientName)}</strong></div>
+      <div class="alert-row"><span>Date</span><strong>${fmtDate(r.date)}</strong></div>
+      <div class="alert-row"><span>Diagnosis</span><strong>${esc(r.diagnosis||'—')}</strong></div>
+      <div class="section-title">Medicines</div>
+      ${(r.items||[]).map((it,i)=>`<div class="alert-row"><span>${i+1}. ${esc(it.name)}</span><span>${esc(it.dose||'')} ${it.qty?('· '+esc(it.qty)):''}</span></div>`).join('')}
+      ${r.notes ? `<div class="section-title">Advice</div><div class="mini">${esc(r.notes)}</div>` : ''}
+    </div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-outline" data-close>Close</button>
+      <button class="btn btn-primary" onclick="window.print()">Print</button>
+    </div>
+  </div></div>`;
+  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+}
+
+/* MODALS */
+function patientOptions(){
+  return state.patients.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+}
+function medOptions(){
+  return state.medicines.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');
+}
+
+function openModal(type){
+  const root = $('modalRoot');
+  let html = '';
+  if(type==='patient'){
+    html = `<div class="modal"><div class="modal-box"><h3>Add Patient</h3>
+      <form id="mForm">
+        <div class="field"><label>Full name *</label><input name="name" required placeholder="Patient name"></div>
+        <div class="row2">
+          <div class="field"><label>Phone *</label><input name="phone" required placeholder="03xx-xxxxxxx"></div>
+          <div class="field"><label>Age</label><input name="age" type="number" min="0" max="120" placeholder="Years"></div>
+        </div>
+        <div class="field"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="field"><label>Address</label><input name="address" placeholder="Village / city"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Patient</button></div>
+      </form></div></div>`;
+  }
+  if(type==='appointment'){
+    html = `<div class="modal"><div class="modal-box"><h3>Book Appointment</h3>
+      <form id="mForm">
+        <div class="field"><label>Patient *</label><input name="patientName" required list="pList" placeholder="Type or select patient"><datalist id="pList">${patientOptions()}</datalist></div>
+        <div class="row2">
+          <div class="field"><label>Date *</label><input name="date" type="date" required value="${todayStr()}"></div>
+          <div class="field"><label>Time *</label><input name="time" type="time" required value="10:00"></div>
+        </div>
+        <div class="field"><label>Doctor</label><input name="doctor" value="Dr Ghulam Murtaza"></div>
+        <div class="field"><label>Status</label><select name="status"><option value="pending">Pending</option><option value="completed">Completed</option></select></div>
+        <div class="field"><label>Notes</label><textarea name="notes" rows="2" placeholder="Reason for visit"></textarea></div>
+        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Book</button></div>
+      </form></div></div>`;
+  }
+  if(type==='payment'){
+    html = `<div class="modal"><div class="modal-box"><h3>Record Payment</h3>
+      <form id="mForm">
+        <div class="field"><label>Patient *</label><input name="patientName" required list="pList" placeholder="Type or select patient"><datalist id="pList">${patientOptions()}</datalist></div>
+        <div class="row2">
+          <div class="field"><label>Amount (Rs) *</label><input name="amount" type="number" min="1" required placeholder="500"></div>
+          <div class="field"><label>Date *</label><input name="date" type="date" required value="${todayStr()}"></div>
+        </div>
+        <div class="field"><label>Method</label><select name="method"><option>Cash</option><option>JazzCash</option><option>EasyPaisa</option><option>Bank Transfer</option></select></div>
+        <div class="field"><label>Note</label><input name="note" placeholder="Checkup fee, medicine, etc."></div>
+        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Payment</button></div>
+      </form></div></div>`;
+  }
+  if(type==='medicine'){
+    html = `<div class="modal"><div class="modal-box"><h3>Add Medicine</h3>
+      <form id="mForm">
+        <div class="field"><label>Medicine name *</label><input name="name" required placeholder="Panadol 500mg"></div>
+        <div class="row2">
+          <div class="field"><label>Brand / company</label><input name="brand" placeholder="GSK"></div>
+          <div class="field"><label>Category</label><input name="category" placeholder="Tablet, Syrup"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Stock *</label><input name="stock" type="number" min="0" required placeholder="100"></div>
+          <div class="field"><label>Unit</label><input name="unit" placeholder="pcs / strip"></div>
+          <div class="field"><label>Sale price</label><input name="price" type="number" min="0" placeholder="25"></div>
+        </div>
+        <div class="field"><label>Expiry date</label><input name="expiry" type="date"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Medicine</button></div>
+      </form></div></div>`;
+  }
+  if(type==='prescription'){
+    html = `<div class="modal"><div class="modal-box wide"><h3>New Prescription</h3>
+      <form id="mForm">
+        <div class="field"><label>Patient *</label><input name="patientName" required list="pList" placeholder="Type or select patient"><datalist id="pList">${patientOptions()}</datalist></div>
+        <div class="row2">
+          <div class="field"><label>Date *</label><input name="date" type="date" required value="${todayStr()}"></div>
+          <div class="field"><label>Diagnosis</label><input name="diagnosis" placeholder="e.g. Viral fever"></div>
+        </div>
+        <div class="section-title">Medicines</div>
+        <div id="rxRows"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addRxRow" style="margin-top:6px">+ Add medicine row</button>
+        <div class="field" style="margin-top:14px"><label>Advice / notes</label><textarea name="notes" rows="2" placeholder="Rest, plenty of fluids..."></textarea></div>
+        <div class="modal-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save Prescription</button></div>
+      </form></div></div>`;
+  }
+
+  root.innerHTML = html;
+  root.querySelector('[data-close]').addEventListener('click', ()=> root.innerHTML='');
+
+  if(type==='prescription'){
+    const rows = root.querySelector('#rxRows');
+    const addRow = () => {
+      const div = document.createElement('div');
+      div.className = 'rx-row';
+      div.innerHTML = `<input placeholder="Medicine" list="medList" class="rx-name"><input placeholder="Dose e.g. 1+0+1" class="rx-dose"><input placeholder="Qty" class="rx-qty"><button type="button" class="icon-btn del">✕</button>`;
+      div.querySelector('button').addEventListener('click', ()=> div.remove());
+      rows.appendChild(div);
+    };
+    addRow();
+    root.querySelector('#addRxRow').addEventListener('click', addRow);
+  }
+
+  const form = root.querySelector('form');
+  form.addEventListener('submit', async (ev)=>{
+    ev.preventDefault();
+    const btn = form.querySelector('button[type=submit]'); btn.disabled=true; const old = btn.textContent; btn.textContent='Saving...';
+    const data = Object.fromEntries(new FormData(form).entries());
+    let col = 'patients', payload = {...data, createdAt: serverTimestamp()};
+    if(type==='appointment') col='appointments';
+    if(type==='payment') col='payments';
+    if(type==='medicine') col='medicines';
+    if(type==='prescription'){
+      col='prescriptions';
+      const names = [...root.querySelectorAll('.rx-name')];
+      const doses = [...root.querySelectorAll('.rx-dose')];
+      const qtys = [...root.querySelectorAll('.rx-qty')];
+      payload.items = names.map((n,i)=>({name:n.value.trim(), dose:doses[i].value.trim(), qty:qtys[i].value.trim()})).filter(x=>x.name);
+    }
+    try{
+      await addDoc(collection(db,col), payload);
+      root.innerHTML='';
+      toast('Saved successfully');
+    }catch(err){
+      console.error(err);
+      toast(err.code==='permission-denied' ? 'Permission denied. Check Firestore rules.' : 'Could not save. Try again.');
+      btn.disabled=false; btn.textContent=old;
+    }
+  });
+}
+
+/* ================= STORE POS ================= */
+let cart = [];
+
+function renderPosMeds(){
+  const dl = $('posMedList');
+  if(dl) dl.innerHTML = state.medicines.map(m=>`<option value="${esc(m.name)}">${esc(m.stock)} ${esc(m.unit||'pcs')} • Rs ${esc(m.price||0)}</option>`).join('');
+}
+
+function addToCart(){
+  const name = ($('posMed').value || '').trim();
+  if(!name) return;
+  const med = state.medicines.find(m=>m.name.toLowerCase()===name.toLowerCase());
+  if(!med){ toast('Medicine not found in inventory'); return; }
+  const qty = Math.max(1, parseInt($('posQty').value)||1);
+  const have = Number(med.stock||0);
+  const already = cart.filter(c=>c.id===med.id).reduce((s,c)=>s+c.qty,0);
+  if(have < already + qty){ toast('Only ' + have + ' in stock'); return; }
+  const found = cart.find(c=>c.id===med.id);
+  if(found) found.qty += qty;
+  else cart.push({ id: med.id, name: med.name, price: Number(med.price||0), qty });
+  $('posMed').value=''; $('posQty').value=1;
+  renderCart();
+}
+
+function renderCart(){
+  $('posCart').innerHTML = cart.length ? cart.map((c,i)=>`
+    <tr><td><strong>${esc(c.name)}</strong></td><td>${c.qty}</td><td>${money(c.price)}</td><td>${money(c.price*c.qty)}</td>
+    <td><button class="icon-btn del" data-cartdel="${i}">✕</button></td></tr>`).join('')
+    : emptyRow(5,'No items in this bill yet.');
+  const sub = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const disc = Math.min(sub, Math.max(0, Number($('posDisc').value)||0));
+  $('posSub').textContent = money(sub);
+  $('posDiscAmt').textContent = money(disc);
+  $('posNet').textContent = money(sub-disc);
+}
+
+function clearCart(){ cart=[]; $('posDisc').value=0; renderCart(); }
+
+async function completeSale(){
+  if(!cart.length){ toast('Add at least one medicine'); return; }
+  const sub = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const disc = Math.min(sub, Math.max(0, Number($('posDisc').value)||0));
+  const net = sub-disc;
+  const name = ($('posName').value||'').trim() || 'Walk-in Customer';
+  const mode = $('posMode').value;
+  const btn = $('posPay'); btn.disabled=true; btn.textContent='Saving...';
+  try{
+    for(const c of cart){
+      await updateDoc(doc(db,'medicines',c.id), { stock: increment(-c.qty) });
+    }
+    const sale = {
+      customer: name,
+      phone: ($('posPhone').value||'').trim(),
+      items: cart.map(c=>({name:c.name, qty:c.qty, price:c.price})),
+      subtotal: sub, discount: disc, total: net, mode,
+      date: todayStr(), createdAt: serverTimestamp()
+    };
+    const ref = await addDoc(collection(db,'sales'), sale);
+    if(mode === 'Udhaar'){
+      const key = name.toLowerCase();
+      const existing = state.khata.find(k=>k.name.toLowerCase()===key);
+      if(existing) await updateDoc(doc(db,'khata',existing.id), { balance: increment(net) });
+      else await addDoc(collection(db,'khata'), { name, phone: sale.phone, balance: net, createdAt: serverTimestamp() });
+    }
+    cart=[]; $('posName').value=''; $('posPhone').value=''; $('posDisc').value=0;
+    renderCart();
+    toast('Sale saved');
+    showBill({ ...sale, id: ref.id });
+  }catch(err){
+    console.error(err);
+    toast(err.code==='permission-denied' ? 'Permission denied. Check Firestore rules.' : 'Could not save sale');
+  }finally{ btn.disabled=false; btn.textContent='Complete Sale'; }
+}
+
+function showBill(sale){
+  $('modalRoot').innerHTML = `<div class="modal"><div class="modal-box">
+    <div class="print-area">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:22px">🩺</div>
+        <h3 style="margin:4px 0">${esc(cfg.clinicName)}</h3>
+        <div class="mini">Medical Store Receipt</div>
+      </div>
+      <div class="alert-row"><span>Customer</span><strong>${esc(sale.customer)}</strong></div>
+      <div class="alert-row"><span>Date</span><strong>${fmtDate(sale.date)}</strong></div>
+      <div class="section-title">Items</div>
+      ${(sale.items||[]).map(it=>`<div class="alert-row"><span>${esc(it.name)} × ${it.qty}</span><strong>${money(it.price*it.qty)}</strong></div>`).join('')}
+      <div class="alert-row"><span>Subtotal</span><strong>${money(sale.subtotal)}</strong></div>
+      <div class="alert-row"><span>Discount</span><strong>${money(sale.discount)}</strong></div>
+      <div class="alert-row" style="font-size:16px"><span>Total (${esc(sale.mode)})</span><strong>${money(sale.total)}</strong></div>
+      <p class="mini" style="text-align:center;margin-top:14px">${esc(cfg.receiptFooter)}</p>
+    </div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-outline" data-close>Close</button>
+      <button class="btn btn-primary" onclick="window.print()">Print</button>
+    </div>
+  </div></div>`;
+  $('modalRoot').querySelector('[data-close]').addEventListener('click', ()=> $('modalRoot').innerHTML='');
+}
+
+function renderSales(){
+  const today = todayStr();
+  const t = state.sales.filter(s=>s.date===today);
+  $('posToday').textContent = t.length + ' today · ' + money(t.reduce((a,b)=>a+Number(b.total||0),0));
+  $('salesTable').innerHTML = state.sales.length ? state.sales.slice(0,25).map(s=>`
+    <tr><td><strong>${esc(s.customer)}</strong></td><td>${fmtDate(s.date)}</td>
+    <td><span class="badge ${s.mode==='Udhaar'?'due':'paid'}">${esc(s.mode)}</span></td>
+    <td><strong>${money(s.total)}</strong></td>
+    <td><button class="icon-btn" data-bill="${s.id}">Bill</button></td></tr>`).join('')
+    : emptyRow(5,'No sales recorded yet.');
+  renderPosMeds();
+}
+
+/* ================= KHATA & EXPENSES ================= */
+function renderKhata(){
+  const kh = state.khata.filter(k=>Number(k.balance||0) > 0);
+  const total = kh.reduce((s,k)=>s+Number(k.balance||0),0);
+  $('khTotal').textContent = money(total);
+  $('khCount').textContent = kh.length;
+  $('khataTable').innerHTML = kh.length ? kh.map(k=>`
+    <tr><td><strong>${esc(k.name)}</strong></td><td>${esc(k.phone||'—')}</td>
+    <td><strong style="color:var(--danger)">${money(k.balance)}</strong></td>
+    <td><button class="icon-btn" data-khpay="${k.id}">Received</button></td></tr>`).join('')
+    : emptyRow(4,'No outstanding credit.');
+
+  const month = thisMonth();
+  const exps = state.expenses.filter(e=>monthOf(e.date)===month);
+  const exTotal = exps.reduce((s,e)=>s+Number(e.amount||0),0);
+  $('exTotal').textContent = money(exTotal);
+  $('expList').innerHTML = exps.length ? exps.map(e=>`
+    <div class="alert-row"><span>${esc(e.title)}<div class="mini">${fmtDate(e.date)}</div></span><strong>${money(e.amount)}</strong></div>`).join('')
+    : `<div class="empty" style="padding:18px">No expenses this month.</div>`;
+  const salesMonth = state.sales.filter(s=>monthOf(s.date)===month).reduce((s,x)=>s+Number(x.total||0),0);
+  $('netMonth').textContent = money(salesMonth - exTotal);
+}
+
+async function receiveKhata(id){
+  const k = state.khata.find(x=>x.id===id);
+  if(!k) return;
+  const input = prompt(`${k.name} ka balance ${money(k.balance)} hai. Kitni raqam wasool hui?`, k.balance);
+  if(input === null) return;
+  const amt = Number(input);
+  if(!amt || amt <= 0) return;
+  try{
+    const newBal = Math.max(0, Number(k.balance||0) - amt);
+    await updateDoc(doc(db,'khata',id), { balance: newBal });
+    await addDoc(collection(db,'payments'), { patientName: k.name, amount: amt, method: 'Cash', date: todayStr(), note: 'Khata recovery', createdAt: serverTimestamp() });
+    toast('Payment recorded');
+  }catch(err){ toast('Could not record payment'); }
+}
+
+/* events for POS / Khata */
+document.addEventListener('click', async (e)=>{
+  if(e.target.id==='posAdd'){ addToCart(); return; }
+  if(e.target.id==='posClear'){ clearCart(); return; }
+  if(e.target.id==='posPay'){ completeSale(); return; }
+  const cd = e.target.closest('[data-cartdel]');
+  if(cd){ cart.splice(Number(cd.getAttribute('data-cartdel')),1); renderCart(); return; }
+  const ur = e.target.closest('[data-urdu-rx]');
+  if(ur){ const r = state.prescriptions.find(x=>x.id===ur.getAttribute('data-urdu-rx')); if(r) printUrduRx(r); return; }
+  const bill = e.target.closest('[data-bill]');
+  if(bill){ const s = state.sales.find(x=>x.id===bill.getAttribute('data-bill')); if(s) showBill(s); return; }
+  const kp = e.target.closest('[data-khpay]');
+  if(kp){ receiveKhata(kp.getAttribute('data-khpay')); return; }
+});
+document.addEventListener('input', (e)=>{
+  if(e.target.id==='posDisc') renderCart();
+  if(e.target.id==='posQty' && e.key==='Enter') addToCart();
+});
+
+$('expForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  try{
+    await addDoc(collection(db,'expenses'), { title: data.title, amount: Number(data.amount), date: todayStr(), createdAt: serverTimestamp() });
+    e.target.reset();
+    toast('Expense added');
+  }catch(err){ toast('Could not save expense'); }
+});
+
+/* ===== Clear all data ===== */
+$('clearDataBtn').addEventListener('click', async ()=>{
+  if(!confirm('Sab records (patients, appointments, payments, medicines, prescriptions, sales, khata, expenses) delete ho jayenge. Yeh wapas nahi aayenge. Continue?')) return;
+  if(!confirm('Aakhri tasdeeq: kya waqai sab kuch delete karna hai?')) return;
+  const btn = $('clearDataBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
+  const cols = ['patients','appointments','payments','medicines','prescriptions','sales','khata','expenses'];
+  let deleted = 0;
+  const failed = [];
+  for(const c of cols){
+    try{
+      const snap = await getDocs(collection(db,c));
+      for(const d of snap.docs){
+        try{ await deleteDoc(doc(db,c,d.id)); deleted++; }
+        catch(err){ failed.push(c + ': ' + (err.code || err.message)); }
+      }
+    }catch(err){
+      failed.push(c + ': ' + (err.code || err.message));
+    }
+  }
+  btn.disabled = false; btn.innerHTML = '<span class="ico">🗑</span> Clear all data';
+  if(failed.length){
+    alert('Deleted ' + deleted + ' records.\n\nCould not delete:\n' + failed.slice(0,6).join('\n'));
+    console.error(failed);
+  }else{
+    toast('All data cleared (' + deleted + ' records)');
+  }
+});
+/* ================= SETTINGS ================= */
+let cfg = { clinicName:'Dr Ghulam Murtaza Clinic', clinicUrdu:'ڈاکٹر غلام مرتضیٰ کلینک', doctorName:'Dr Ghulam Murtaza', phone:'', address:'', defaultFee:300, currency:'Rs', receiptFooter:'Shukriya. Allah sehat ata farmaye.' };
+
+const settingsRef = doc(db,'settings','main');
+onSnapshot(settingsRef, (snap)=>{
+  if(snap.exists()) cfg = { ...cfg, ...snap.data() };
+  const f = $('settingsForm');
+  if(f) Object.keys(cfg).forEach(k=>{ if(f.elements[k]) f.elements[k].value = cfg[k] ?? ''; });
+  document.querySelectorAll('.brand-text strong').forEach(e=>e.textContent = cfg.clinicName);
+  document.querySelectorAll('.brand-text span').forEach(e=>e.textContent = 'Clinic & Medical Store');
+});
+
+const sf = $('settingsForm');
+if(sf) sf.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  data.defaultFee = Number(data.defaultFee)||0;
+  try{
+    await setDoc(settingsRef, data, { merge:true });
+    cfg = { ...cfg, ...data };
+    toast('Settings saved');
+  }catch(err){ toast('Could not save settings'); }
+});
+
+/* ================= TV DISPLAY ================= */
+const TIPS = [
+  'Saaf pani aur ORS garmi aur dehydration se bachate hain.',
+  'Antibiotic ka poora course mukammal karein, adhura na chhorein.',
+  'BP aur sugar ke mareez apna maiana baqaedgi se karwayen.',
+  'Sham ke waqt mosquito repellent lagayen — dengue se bachao.',
+  'Namak aur cheeni kam karein, dil aur gurdey sehatmand rakhein.',
+  'Bachon ke teeka (vaccination) ka schedule kabhi na chhorein.'
+];
+function openTV(){
+  $('tvScreen').classList.add('on');
+  $('tvName').textContent = cfg.clinicName;
+  $('tvUrdu').textContent = cfg.clinicUrdu;
+  $('tvAddr').textContent = cfg.address || 'Jallah Arain, District Lodhran';
+  tickTV();
+}
+function closeTV(){ $('tvScreen').classList.remove('on'); }
+function tickTV(){
+  const now = new Date();
+  $('tvClock').textContent = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  $('tvDate').textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const today = todayStr();
+  const todays = state.appointments.filter(a=>a.date===today);
+  $('tvCount').textContent = todays.length;
+  $('tvPending').textContent = todays.filter(a=>a.status==='pending').length + ' waiting';
+  $('tvTip').textContent = TIPS[Math.floor(Math.random()*TIPS.length)];
+  if($('tvScreen').classList.contains('on')) setTimeout(tickTV, 15000);
+}
+$('tvBtn').addEventListener('click', openTV);
+$('tvClose').addEventListener('click', closeTV);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeTV(); });
+
+/* ================= URDU PRESCRIPTION PRINT ================= */
+function printUrduRx(rx){
+  const w = window.open('', '_blank');
+  const rows = (rx.items||[]).map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.medicine||it.name||'')}</td><td>${esc(it.dose||'')}</td><td>${esc(it.quantity||'')}</td></tr>`).join('');
+  w.document.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>Parcha</title>
+  <style>
+  body{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;padding:28px;color:#0f172a}
+  .head{text-align:center;border-bottom:3px double #0f766e;padding-bottom:10px;margin-bottom:14px}
+  .head h1{margin:0;font-size:26px;color:#0f766e}
+  .head p{margin:4px 0;font-size:13px}
+  .urdu{font-size:20px;line-height:2.1}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+  th,td{border:1px solid #94a3b8;padding:8px;text-align:right}
+  th{background:#ecfdf5;font-size:14px}
+  .foot{display:flex;justify-content:space-between;margin-top:26px;font-size:13px;border-top:1px dashed #94a3b8;padding-top:10px}
+  </style></head><body>
+  <div class="head">
+    <h1>${esc(cfg.clinicName)}</h1>
+    <p class="urdu">${esc(cfg.clinicUrdu)}</p>
+    <p>${esc(cfg.address||'')} &nbsp; • &nbsp; ${esc(cfg.phone||'')}</p>
+    <p>${esc(cfg.doctorName||'')}</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px">
+    <span>مریض: <b>${esc(rx.patientName||'')}</b></span>
+    <span>تاریخ: ${esc(fmtDate(rx.date))}</span>
+  </div>
+  ${rx.diagnosis?`<div class="urdu" style="margin-bottom:8px">تشخیص: ${esc(rx.diagnosis)}</div>`:''}
+  <table><thead><tr><th>#</th><th>دوا</th><th>طریقہ استعمال</th><th>مقدار</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="foot"><span>اگلی حاضری: ${esc(rx.followUp||'—')}</span><span>دستخط: ${esc(cfg.doctorName||'')}</span></div>
+  <p style="text-align:center;margin-top:18px;font-size:13px">${esc(cfg.receiptFooter)}</p>
+  <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+</script>
+<script src="./fix.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var dl = document.createElement('datalist'); dl.id = 'medList';
+  document.body.appendChild(dl);
+});
+</script>
+</body>
+</html>
