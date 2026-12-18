@@ -101,6 +101,21 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
 </style>
 </head>
 <body>
+<div id="apprBar" onclick="openApprovals()" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9500;background:linear-gradient(90deg,#b91c1c,#dc2626);color:#fff;padding:9px 12px;font-size:.85rem;font-weight:800;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);">🔔 Owner approval pending — yahan tap karein</div>
+<div id="apprModal" style="display:none;position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.7);padding:14px;overflow:auto;">
+  <div style="max-width:560px;margin:20px auto;background:#fff;border-radius:14px;padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:1.05rem;">🔔 Approvals &amp; Permissions</h3>
+      <button class="btn btn-o btn-sm" onclick="document.getElementById('apprModal').style.display='none'">✖ Close</button>
+    </div>
+    <div id="apprList"></div>
+    <div style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
+      <div style="font-weight:800;font-size:.86rem;margin-bottom:6px;">⏱️ Temporary Owner Permissions</div>
+      <div style="font-size:.78rem;color:#64748b;margin-bottom:8px;">Owner khud kam az kam waqt ke liye ijazat de sakta hai. Waqt khatam hote hi permission khud band ho jati hai.</div>
+      <div id="grantBox"></div>
+    </div>
+  </div>
+</div>
 
 <div id="lockOverlay">
   <div class="lockbox">
@@ -114,6 +129,9 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
     <input type="password" id="unlockPin" placeholder="Enter PIN" style="text-align:center;font-size:1.2rem;letter-spacing:4px;margin-bottom:12px;" onkeyup="if(event.key==='Enter')attemptUnlock()">
     <button class="btn btn-s btn-lg" onclick="attemptUnlock()">🔓 Unlock</button>
     <p id="lockErr" style="color:#f87171;font-size:.84rem;margin-top:10px;"></p>
+    <p id="lockInfo" style="color:#a7f3d0;font-size:.82rem;margin:6px 0;"></p>
+    <button class="btn btn-o btn-sm" onclick="forgotPin()" style="color:#fff;border-color:#64748b;">🔑 PIN bhool gaye?</button>
+    <button class="btn btn-s btn-sm" id="setNewPinBtn" onclick="setNewPinFromReset()" style="display:none;">🆕 Naya PIN set karein</button>
   </div>
 </div>
 
@@ -493,7 +511,7 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
   <section id="tab-fin" class="tab">
     <div class="kpis" id="finKpis"></div>
     <div class="card">
-      <div class="ch"><h3>📊 7-Day Revenue &amp; Profit</h3><span class="badge bg-green">Live</span></div>
+      <div class="ch"><h3>📊 Revenue · Profit · Expense</h3><span class="badge bg-green">Live</span></div>
       <div id="chartBox"></div>
     </div>
     <div class="g2">
@@ -549,6 +567,39 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
   </section>
 
   <section id="tab-set" class="tab">
+    <div class="card">
+      <div class="ch"><h3>📤 Export Center</h3><span class="badge bg-blue">CSV / JSON</span></div>
+      <p style="font-size:.82rem;color:var(--muted);margin:0 0 8px;">Har record export karein — date range ke saath. Staff/Manager ko export ke liye Owner approval chahiye.</p>
+      <div class="row">
+        <div><label>From (date)</label><input type="date" id="exFrom"></div>
+        <div><label>To (date)</label><input type="date" id="exTo"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-o btn-sm" onclick="exportPatientsCsv()">👤 Patients</button>
+        <button class="btn btn-o btn-sm" onclick="exportPrescriptionsCsv()">📝 Prescriptions</button>
+        <button class="btn btn-o btn-sm" onclick="exportSalesCsv()">🧾 Sales</button>
+        <button class="btn btn-o btn-sm" onclick="exportExpensesCsv()">💸 Expenses</button>
+        <button class="btn btn-o btn-sm" onclick="exportKhataCsv()">📒 Khata</button>
+        <button class="btn btn-o btn-sm" onclick="exportMedicinesCsv()">📦 Inventory</button>
+        <button class="btn btn-o btn-sm" onclick="exportAuditCsv()">🛡️ Audit Trail</button>
+        <button class="btn btn-s btn-sm" onclick="exportAllCsv()">📤 Export All</button>
+        <button class="btn btn-i btn-sm" onclick="exportFullJson()">🗂️ Full JSON</button>
+      </div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:8px;">Range khali chhorein to poora data export hoga.</div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h3>🌐 Language / زبان</h3></div>
+      <p style="font-size:.82rem;color:var(--muted);margin:0 0 8px;">Poora software kis zaban mein dikhe.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-o btn-sm" onclick="setLang('en')">English</button>
+        <button class="btn btn-o btn-sm" onclick="setLang('roman')">Roman Urdu</button>
+        <button class="btn btn-o btn-sm" onclick="setLang('ur')">اردو</button>
+        <button class="btn btn-o btn-sm" onclick="setLang('pa')">پنجابی</button>
+        <button class="btn btn-o btn-sm" onclick="setLang('sk')">سرائیکی</button>
+        <button class="btn btn-i btn-sm" onclick="readPage()">🔊 Sunain</button>
+      </div>
+    </div>
     <div class="g2">
       <div class="card">
         <div class="ch"><h3>🏥 Clinic Profile</h3><button class="btn btn-s btn-sm" onclick="saveProfile()">💾 Save</button></div>
@@ -612,7 +663,28 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
         <button class="btn btn-s" onclick="saveSync()">🔗 Save &amp; Push</button>
         <button class="btn btn-o" onclick="pullCloud(true)">⬇️ Pull Now</button>
         <button class="btn btn-i" onclick="testSync()">🧪 Test connection</button>
+        <button class="btn btn-o" onclick="openHistory()">🕘 Cloud History / Recover</button>
+        <button class="btn btn-o" onclick="histSave(true,true)">📌 Snapshot Now</button>
+        <div id="histBox" style="display:none;margin-top:10px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;max-height:260px;overflow:auto;"></div>
         <div id="syncMsg" style="margin-top:10px;font-size:.84rem;color:var(--primary);font-weight:700;"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>🔑 Users ke PIN / Password</h3></div>
+        <p style="font-size:.8rem;color:var(--muted);margin:0 0 8px;">Sirf Owner. Manager ya Staff PIN bhool jayein to yahan se naya PIN lagayein, ya unhein 30 minute ke liye khud set karne ki ijazat dein.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;"><b style="min-width:70px;">Manager</b>
+          <button class="btn btn-o btn-sm" onclick="ownerSetUserPin('m')">✏️ Naya PIN</button>
+          <button class="btn btn-s btn-sm" onclick="ownerAllowReset('m',true)">✅ Khud set karne dein</button>
+          <button class="btn btn-d btn-sm" onclick="ownerAllowReset('m',false)">🚫</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"><b style="min-width:70px;">Staff</b>
+          <button class="btn btn-o btn-sm" onclick="ownerSetUserPin('s')">✏️ Naya PIN</button>
+          <button class="btn btn-s btn-sm" onclick="ownerAllowReset('s',true)">✅ Khud set karne dein</button>
+          <button class="btn btn-d btn-sm" onclick="ownerAllowReset('s',false)">🚫</button></div>
+        <div class="ch"><h3>🛟 Owner Recovery</h3></div>
+        <div id="recStatus" style="font-size:.82rem;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-s btn-sm" onclick="genRecoveryCodes()">🔢 Recovery codes banayein</button>
+          <button class="btn btn-i btn-sm" onclick="regRecoveryEmail()">📧 Recovery email set karein</button>
+        </div>
       </div>
       <div class="card">
         <div class="ch"><h3>🔐 Security &amp; Backup</h3></div>
@@ -670,6 +742,7 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
       </div>
       <div id="manualBox"></div>
     </div>
+    <div class="card" id="faqBox"></div>
   </section>
 </main>
 
@@ -690,6 +763,8 @@ const DEF={
   theme:"emerald",fontScale:"1",crest:2,
   fbUrl:"",fbSecret:"",
   adminPinHash:"",staffPinHash:"",idleMins:"0",
+  lastBackup:"",lastHist:0,fbApiKey:"AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",recoveryEmail:"",recoveryHashes:[],resetOk_m:0,resetOk_s:0,lang:"en",chartRange:"7D",approvalsOn:true,
+  grantControlled:0,grantUdhaar:0,grantDelete:0,grantExport:0,graceMins:10,
   tvStatus:"🟢 OPD OPEN — Doctor Available",
   tvTicker:"★ Welcome to Dr. Ghulam Murtaza Clinic & Medical Store, Jallah Arain — مستند ادویات اور بہترین طبی مشورہ ★",
   tvVoice:true,
@@ -698,7 +773,7 @@ const DEF={
     "Complete your antibiotic course | اینٹی بائیوٹک کا کورس ادھورا نہ چھوڑیں",
     "Check BP and sugar regularly | بلڈ پریشر اور شوگر کا باقاعدہ معائنہ کروائیں"]
 };
-function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[]}}
+function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[],approvals:[]}}
 let S=blank(),rxItems=[],cart=[],role="Owner / Head Doctor",chosenRole="Owner / Head Doctor",authed=false,slide=0,recog=null,listening=false,lastAct=Date.now();
 
 const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
@@ -740,7 +815,7 @@ function save(skipCloud){
 }
 function audit(action){
   S.audit.unshift({time:nowStr(),role:role,action:action});
-  if(S.audit.length>200)S.audit.length=200;
+  if(S.audit.length>2000)S.audit.length=2000;
 }
 async function sha(t){
   const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
@@ -755,8 +830,10 @@ function fbEndpoint(){
 async function pushCloud(notify){
   if(!S.settings.fbUrl)return;
   try{
+    await mergeRemoteApprovals();
     const r=await fetch(fbEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
     if(notify)document.getElementById("syncMsg").textContent=r.ok?"✅ Pushed at "+new Date().toLocaleTimeString()+" — "+r.status:"❌ Push failed ("+r.status+"). Firebase rules ya secret check karein.";
+    if(r.ok)histSave(false);
   }catch(e){if(notify)document.getElementById("syncMsg").textContent="❌ Offline — will retry next save";}
 }
 async function pullCloud(notify){
@@ -764,12 +841,548 @@ async function pullCloud(notify){
   try{
     const r=await fetch(fbEndpoint());
     if(r.ok){const d=await r.json();
-      if(d&&d.settings){S=Object.assign(blank(),d);S.settings=Object.assign({...DEF},d.settings);save(true);refreshAll();
+      if(d&&d.settings){d.approvals=mergeApprovals(S.approvals,d.approvals);d.audit=mergeAudit(S.audit,d.audit);S=Object.assign(blank(),d);S.settings=Object.assign({...DEF},d.settings);reapplyApproved();save(true);refreshAll();
         if(notify)document.getElementById("syncMsg").textContent="✅ Pulled at "+new Date().toLocaleTimeString();}
     }
   }catch(e){if(notify)document.getElementById("syncMsg").textContent="❌ Pull failed";}
 }
 
+
+/* ---------- owner pin / approvals helpers ---------- */
+async function ownerPinOK(what){
+  if(!isOwner()){alert("⛔ Yeh kaam sirf Owner ke apne login se ho sakta hai.\n\nStaff/Manager ke liye Owner ko approval request bheji jati hai.");return false;}
+  if(!S.settings.adminPinHash)return true;
+  const p=prompt((what||"Owner approval")+"\n\nOwner PIN likhein:");
+  if(p===null)return false;
+  const h=await sha(String(p));
+  if(h!==S.settings.adminPinHash){alert("❌ Ghalat PIN. Amal mana kar diya gaya.");audit("Failed owner PIN attempt ("+(what||"action")+")");save(true);return false;}
+  audit("Owner PIN verified: "+(what||"action"));
+  return true;
+}
+/* ---------- backup encryption ---------- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bkKey(pass,salt,iter){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptBackup(obj,pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=150000;
+  const key=await bkKey(pass,salt,iter);
+  const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  return {clinic_backup:2,enc:"AES-GCM",kdf:"PBKDF2-SHA256",iter,salt:b64(salt),iv:b64(iv),data:b64(data),
+    created:new Date().toISOString(),clinic:(obj.settings&&obj.settings.clinicName)||"",patients:(obj.patients||[]).length};
+}
+async function decryptBackup(env,pass){
+  const key=await bkKey(pass,ub64(env.salt),env.iter||150000);
+  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(env.iv)},key,ub64(env.data));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+/* ---------- cloud history (recovery) ---------- */
+const HIST_MAX=100;
+function histBase(){return S.settings.fbUrl.replace(/\/+$/,"")+"/history";}
+function histKey(){const d=new Date();const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+function histUrl(key){const u=histBase()+"/"+(key?key+".json":".json")+"?shallow=true";return S.settings.fbSecret?u+"&auth="+encodeURIComponent(S.settings.fbSecret):u;}
+async function histSave(force,notify){
+  if(!S.settings.fbUrl)return;
+  const last=Number(S.settings.lastHist||0);
+  if(!force&&Date.now()-last<10*60*1000)return;
+  try{
+    const key=histKey();
+    const u=histBase()+"/"+key+".json"+(S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):"");
+    const r=await fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({at:new Date().toISOString(),by:role,data:S})});
+    if(!r.ok){if(notify)alert("❌ Snapshot nahi bana ("+r.status+").");return;}
+    S.settings.lastHist=Date.now();localStorage.setItem(KEY,JSON.stringify(S));
+    if(notify)alert("✅ Snapshot cloud par mehfooz ho gaya: "+key);
+    const lr=await fetch(histUrl());
+    if(lr.ok){
+      const o=await lr.json()||{};
+      const keys=Object.keys(o).sort();
+      if(keys.length>HIST_MAX){
+        await Promise.all(keys.slice(0,keys.length-HIST_MAX).map(k=>fetch(histBase()+"/"+k+".json"+(S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):""),{method:"DELETE"})));
+      }
+    }
+  }catch(e){if(notify)alert("❌ Snapshot fail: "+e.message);}
+}
+async function openHistory(){
+  const box=document.getElementById("histBox");
+  if(!S.settings.fbUrl){box.style.display="block";box.innerHTML="<b>Pehle Firebase URL save karein.</b>";return;}
+  box.style.display="block";box.innerHTML="⏳ History load ho rahi hai…";
+  try{
+    const r=await fetch(histUrl());
+    if(!r.ok){box.innerHTML="❌ History nahi mili ("+r.status+"). Rules check karein.";return;}
+    const o=await r.json()||{};
+    const keys=Object.keys(o).sort().reverse();
+    if(!keys.length){box.innerHTML="<b>Abhi koi snapshot nahi.</b><br>Har 10 minute mein khud banta hai, ya '📌 Snapshot Now' dabayein.";return;}
+    box.innerHTML="<div style='font-weight:800;margin-bottom:6px;'>🕘 Cloud snapshots ("+keys.length+") — purana data wapas lane ke liye</div>"+
+      keys.map(k=>'<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #e2e8f0;"><span style="font-size:.8rem;">'+k.replace("_"," ")+'</span><button class="btn btn-s btn-sm" style="margin:0;" onclick="histRestore(\''+k+'\')">Restore</button></div>').join("");
+    const lb=S.settings.lastBackup;
+    box.innerHTML+="<div style='margin-top:8px;font-size:.78rem;color:#64748b;'>Last backup file: "+(lb||"kabhi nahi")+"</div>";
+  }catch(e){box.innerHTML="❌ Network error: "+e.message;}
+}
+async function histRestore(key){
+  if(!(await ownerPinOK("Purana cloud snapshot restore karne ke liye Owner PIN")))return;
+  if(!confirm("Snapshot "+key+" restore karein?\nMojooda data replace ho jayega."))return;
+  try{
+    const u=histBase()+"/"+key+".json"+(S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):"");
+    const r=await fetch(u);
+    if(!r.ok){alert("❌ Snapshot nahi khula ("+r.status+").");return;}
+    const o=await r.json();
+    const d=o&&o.data?o.data:(o&&o.settings?o:null);
+    if(!d||!d.settings){alert("❌ Snapshot kharab hai.");return;}
+    S=Object.assign(blank(),d);S.settings=Object.assign({...DEF},d.settings);
+    audit("Restored cloud snapshot "+key);save();refreshAll();pushCloud(true);
+    alert("✅ Snapshot restore ho gaya: "+key);
+    document.getElementById("histBox").style.display="none";
+  }catch(e){alert("❌ Restore fail: "+e.message);}
+}
+/* ---------- backup reminder ---------- */
+function backupReminder(){
+  const el=document.getElementById("syncMsg");if(!el||!S.settings.fbUrl)return;
+  const lb=S.settings.lastBackup;const days=lb?(Date.now()-new Date(lb).getTime())/86400000:999;
+  if(days>7&&!el.textContent)el.textContent="⚠️ 7 din se backup nahi bana. 💾 Download Backup dabayein.";
+}
+
+/* ---------- approvals engine (Phase 3) ---------- */
+function isOwner(){return role==="Owner / Head Doctor";}
+function grantMs(k){return Number(S.settings[k]||0);}
+function grantActive(k){return grantMs(k)>Date.now();}
+function grantLeftTxt(k){
+  const ms=grantMs(k)-Date.now();
+  if(ms<=0)return "band";
+  const m=Math.ceil(ms/60000);
+  return m>=60?Math.floor(m/60)+" ghante "+ (m%60)+" min":m+" minute";
+}
+function setGrant(k,mins){
+  if(!isOwner()){alert("Sirf Owner permission de sakta hai.");return;}
+  S.settings[k]=mins>0?Date.now()+mins*60000:0;
+  audit("Owner grant: "+k+" for "+mins+" min");
+  save();renderApprovals();
+  alert(mins>0?"✅ Permission di gayi: "+mins+" minute":"⛔ Permission band kar di gayi.");
+}
+function askOwner(type,title,detail,payload){
+  if(!S.approvals)S.approvals=[];
+  S.approvals.unshift({id:uid("AP"),time:nowStr(),iso:iso(),role:role,type,title,detail:detail||"",payload:payload||{},status:"pending"});
+  if(S.approvals.length>300)S.approvals.length=300;
+  audit("Approval requested: "+title);
+  save();renderApprovals();
+}
+function pendingApprovals(){return (S.approvals||[]).filter(a=>a.status==="pending");}
+function renderApprovals(){
+  const bar=document.getElementById("apprBar");
+  if(bar){
+    const n=pendingApprovals().length;
+    if(isOwner()&&n>0){bar.style.display="block";bar.textContent="🔔 "+n+" approval pending — yahan tap karein";}
+    else bar.style.display="none";
+  }
+  const list=document.getElementById("apprList");
+  if(list){
+    const ps=pendingApprovals();
+    list.innerHTML=ps.length?ps.map(a=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:9px;margin-bottom:8px;">
+      <div style="font-weight:800;font-size:.86rem;">${esc(a.title)}</div>
+      <div style="font-size:.76rem;color:#64748b;">${esc(a.time)} • ${esc(a.role)}</div>
+      ${a.detail?`<div style="font-size:.8rem;margin-top:4px;">${esc(a.detail)}</div>`:""}
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        ${a.type==="info"?`<button class="btn btn-o btn-sm" onclick="ackInfo('${a.id}')">👍 Dekh liya</button>`:`<button class="btn btn-s btn-sm" onclick="decideApproval('${a.id}',true)">✅ Accept</button>
+        <button class="btn btn-d btn-sm" onclick="decideApproval('${a.id}',false)">⛔ Reject</button>`}
+      </div></div>`).join(""):"<div style='font-size:.84rem;color:#64748b;'>Koi pending approval nahi.</div>";
+    const decided=(S.approvals||[]).filter(a=>a.status!=="pending").slice(0,8);
+    if(decided.length){
+      list.innerHTML+="<div style='margin-top:12px;font-weight:800;font-size:.8rem;'>Recent decisions</div>"+
+        decided.map(a=>`<div style="font-size:.76rem;color:#475569;padding:3px 0;border-bottom:1px dashed #e2e8f0;">${esc(a.time)} — ${esc(a.title)} — <b>${a.status==="approved"?"Approved":a.status==="seen"?"Seen":"Rejected"}</b></div>`).join("");
+    }
+    const g=document.getElementById("grantBox");
+    if(g&&isOwner()){
+      const rows=[["grantControlled","💊 Controlled medicines"],["grantUdhaar","📒 Naya udhaar customer"],["grantDelete","🗑️ Delete / edit purana record"],["grantExport","📤 Export data"]];
+      g.innerHTML=rows.map(([k,label])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #f1f5f9;">
+        <span style="font-size:.78rem;">${label}<br><span style="color:${grantActive(k)?"#059669":"#94a3b8"};font-size:.72rem;">${grantActive(k)?"Active — "+grantLeftTxt(k):"band"}</span></span>
+        <span style="display:flex;gap:4px;">
+          <button class="btn btn-o btn-sm" style="margin:0;" onclick="setGrant('${k}',60)">1h</button>
+          <button class="btn btn-o btn-sm" style="margin:0;" onclick="setGrant('${k}',240)">4h</button>
+          <button class="btn btn-d btn-sm" style="margin:0;" onclick="setGrant('${k}',0)">Off</button>
+        </span></div>`).join("");
+    }
+  }
+}
+function openApprovals(){document.getElementById("apprModal").style.display="block";renderApprovals();}
+async function decideApproval(id,ok){
+  if(!isOwner()){alert("Sirf Owner approve ya reject kar sakta hai.");return;}
+  const a=(S.approvals||[]).find(x=>x.id===id);if(!a)return;
+  if(!(await ownerPinOK((ok?"Approve":"Reject")+": "+a.title)))return;
+  a.status=ok?"approved":"rejected";
+  a.decided=nowStr();a.decidedBy=role;a.decidedAt=Date.now();
+  if(ok)applyApproval(a);
+  audit((ok?"Approved":"Rejected")+": "+a.title);
+  save();renderApprovals();refreshAll();
+  alert(ok?"✅ Approval di gayi.":"⛔ Reject kar diya gaya.");
+}
+function applyApproval(a){
+  try{
+    const p=a.payload||{},base=Number(a.decidedAt)||Date.now();
+    if(a.type==="delete"&&p.table)S[p.table]=(S[p.table]||[]).filter(x=>x.id!==p.id);
+    if(a.type==="editExpense"){const x=(S.expenses||[]).find(z=>z.id===p.id);if(x){x.title=p.title;x.amt=p.amt;}}
+    if(a.type==="controlled")S.settings.grantControlled=Math.max(grantMs("grantControlled"),base+30*60000);
+    if(a.type==="udhaar")S.settings.grantUdhaar=Math.max(grantMs("grantUdhaar"),base+30*60000);
+    if(a.type==="export")S.settings.grantExport=Math.max(grantMs("grantExport"),base+30*60000);
+    if(a.type==="pinreset"){const k=resetKey(p.role);if(k)S.settings[k]=Math.max(Number(S.settings[k]||0),base+30*60000);}
+  }catch(e){}
+}
+function reapplyApproved(){
+  const lim=Date.now()-10*60000;
+  (S.approvals||[]).forEach(a=>{if(a.status==="approved"&&Number(a.decidedAt||0)>lim)applyApproval(a);});
+}
+function mergeApprovals(a,b){
+  const m={};
+  [].concat(b&&typeof b==="object"?Object.values(b):[],a||[]).forEach(x=>{
+    if(!x||!x.id)return;
+    const o=m[x.id];
+    if(!o){m[x.id]=x;return;}
+    const od=o.status!=="pending",xd=x.status!=="pending";
+    if(xd&&!od)m[x.id]=x;
+    else if(xd&&od&&Number(x.decidedAt||0)>Number(o.decidedAt||0))m[x.id]=x;
+  });
+  return Object.values(m).sort((p,q)=>{const A=String(p.id),B=String(q.id);return A.length!==B.length?B.length-A.length:(A<B?1:-1);}).slice(0,300);
+}
+function mergeAudit(a,b){
+  const rem=b&&typeof b==="object"?Object.values(b):[];
+  const key=x=>(x.time||"")+"|"+(x.role||"")+"|"+(x.action||"");
+  const seen=new Set(rem.map(key));
+  return (a||[]).filter(x=>!seen.has(key(x))).concat(rem).slice(0,2000);
+}
+async function mergeRemoteApprovals(){
+  try{
+    const base=S.settings.fbUrl.replace(/\/+$/,"")+"/clinic_data/";
+    const q=S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):"";
+    const ra=await fetch(base+"approvals.json"+q);
+    if(ra.ok){const v=await ra.json();S.approvals=mergeApprovals(S.approvals,v);}
+    const rb=await fetch(base+"audit.json"+q);
+    if(rb.ok){const v=await rb.json();S.audit=mergeAudit(S.audit,v);}
+    reapplyApproved();
+  }catch(e){}
+}
+function pushInfo(title,detail){
+  if(!S.approvals)S.approvals=[];
+  S.approvals.unshift({id:uid("AP"),time:nowStr(),iso:iso(),role:"System",type:"info",title,detail:detail||"",payload:{},status:"pending"});
+}
+function ackInfo(id){
+  const a=(S.approvals||[]).find(x=>x.id===id);if(!a)return;
+  a.status="seen";a.decided=nowStr();a.decidedAt=Date.now();save();renderApprovals();
+}
+/* ---------- protected actions ---------- */
+function guardDelete(table,id,label){
+  if(isOwner())return true;
+  if(grantActive("grantDelete")){audit("Staff delete allowed by owner grant: "+label);return true;}
+  const rec=(S[table]||[]).find(x=>x.id===id);
+  const grace=Number(S.settings.graceMins||10)*60000;
+  const t0=rec&&rec.ts?Number(rec.ts):0;
+  if(t0&&Date.now()-t0<grace){audit("Staff deleted new record within grace: "+label);return true;}
+  askOwner("delete","Delete request: "+label,(role+" ne delete ki darkhwast bheji hai. Approve karne par record delete ho jayega."),{table,id});
+  alert("⛔ Owner approval ke baghair purana record delete nahi ho sakta.\n\nRequest Owner ko bhej di gayi hai. Owner approve karega to record delete ho jayega.");
+  return false;
+}
+const CONTROLLED=["tramadol","morphine","codeine","diazepam","alprazolam","lorazepam","clonazepam","phenobarb","pregabalin","gabapentin","ketamine","buprenorphine","nalbuphine","fentanyl","pethidine","midazolam","zolpidem","amphetamine","methylphenidate","testosterone","nandrolone","sildenafil","tadalafil"];
+function isControlled(m){
+  if(!m)return false;
+  const n=(m.name+" "+(m.salt||"")).toLowerCase();
+  if(CONTROLLED.some(k=>n.includes(k)))return true;
+  const sch=String(m.schedule||"").toUpperCase();
+  return sch==="H"||sch==="X"||sch==="H1"||sch==="CONTROLLED";
+}
+function controlledOK(label){
+  if(isOwner())return true;
+  if(grantActive("grantControlled")){audit("Controlled medicine allowed by grant: "+label);return true;}
+  askOwner("controlled","Controlled medicine: "+label,(role+" controlled/Schedule-H dawa istemal karna chahta hai. Approve karne par 30 minute ki ijazat milegi."),{});
+  alert("⛔ Yeh controlled / Schedule-H dawa hai. Owner approval ke baghair nahi di ja sakti.\n\nRequest Owner ko bhej di gayi hai.");
+  return false;
+}
+function udhaarOK(cust){
+  if(isOwner())return true;
+  const known=(S.khata||[]).some(k=>k.name.toLowerCase()===String(cust).toLowerCase());
+  if(known)return true;
+  if(grantActive("grantUdhaar")){audit("New udhaar customer allowed by grant: "+cust);return true;}
+  askOwner("udhaar","Naya udhaar customer: "+cust,(role+" naye customer ko udhaar dena chahta hai."),{});
+  alert("⛔ Naye customer ka udhaar Owner approval ke baghair nahi chalega.\n\nRequest bhej di gayi hai.");
+  return false;
+}
+function exportOK(what){
+  if(isOwner())return true;
+  if(grantActive("grantExport")){audit("Export allowed by grant: "+what);return true;}
+  askOwner("export","Export request: "+what,(role+" data export karna chahta hai."),{});
+  alert("⛔ Export ke liye Owner approval zaroori hai.\n\nRequest bhej di gayi hai. Approve hone par 30 minute tak export chalega.");
+  return false;
+}
+
+/* ---------- export engine (Phase 4) ---------- */
+function exGuard(what){return exportOK(what);}
+function csvCell(v){
+  const s=String(v??"").replace(/"/g,'""');
+  return /[",\n]/.test(s)?'"'+s+'"':s;
+}
+function downloadCsv(name,rows){
+  if(!rows||!rows.length){alert("Koi record nahi mila is range mein.");return;}
+  const csv=rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+  const b=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=name+"_"+iso()+".csv";a.click();
+  audit("Exported CSV: "+name);
+}
+function inRange(d,from,to){
+  const k=String(d||"").slice(0,10);
+  if(from&&k<from)return false;
+  if(to&&k>to)return false;
+  return true;
+}
+function getRange(){
+  const f=document.getElementById("exFrom"),tt=document.getElementById("exTo");
+  return {from:f?f.value:"",to:tt?tt.value:""};
+}
+function exportSalesCsv(){
+  if(!exGuard("Sales CSV"))return;
+  const {from,to}=getRange();
+  const rows=[["BillNo","Date","Customer","Phone","Mode","Subtotal","Discount","Net","Profit"]];
+  S.sales.filter(s=>inRange(s.iso,from,to)).forEach(s=>rows.push([s.billNo,s.date,s.cust,s.phone,s.mode,s.subtotal??s.net,s.discount??0,s.net,s.profit||0]));
+  downloadCsv("sales",rows);
+}
+function exportExpensesCsv(){
+  if(!exGuard("Expenses CSV"))return;
+  const {from,to}=getRange();
+  const rows=[["Date","Title","Amount"]];
+  S.expenses.filter(e=>inRange(e.iso,from,to)).forEach(e=>rows.push([e.date,e.title,e.amt]));
+  downloadCsv("expenses",rows);
+}
+function exportPatientsCsv(){
+  if(!exGuard("Patients CSV"))return;
+  const {from,to}=getRange();
+  const rows=[["MR#","Name","Age","Sex","Mobile","Village","CNIC","Category","Conditions","Allergies","LastVisit"]];
+  S.patients.filter(p=>!p.created||inRange(p.created,from,to)).forEach(p=>rows.push([p.mr,p.name,p.age,p.sex,p.phone,p.village,p.cnic,p.category,(p.conditions||[]).join("; "),p.allergies,p.lastVisit||p.created]));
+  downloadCsv("patients",rows);
+}
+function exportKhataCsv(){
+  if(!exGuard("Khata CSV"))return;
+  const rows=[["Customer","Phone","Balance","History"]];
+  S.khata.forEach(k=>rows.push([k.name,k.phone||"",k.balance,(k.history||[]).map(x=>x.date+" "+x.type+" "+x.amt).join(" | ")]));
+  downloadCsv("khata",rows);
+}
+function exportMedicinesCsv(){
+  if(!exGuard("Inventory CSV"))return;
+  const rows=[["Medicine","Salt","Schedule","Form","Batches","TotalUnits","Cost","MRP"]];
+  S.medicines.forEach(m=>{
+    const units=(m.batches||[]).reduce((a,b)=>a+(b.tabsPerStrip*b.stripsPerBox*b.boxes||0),0);
+    rows.push([m.name,m.salt,m.schedule,m.form||"",(m.batches||[]).length,units,m.batches&&m.batches[0]?m.batches[0].costTab:"",m.batches&&m.batches[0]?m.batches[0].mrpTab:""]);
+  });
+  downloadCsv("inventory",rows);
+}
+function exportPrescriptionsCsv(){
+  if(!exGuard("Prescriptions CSV"))return;
+  const rows=[["Date","Patient","Diagnosis","Notes","Medicines"]];
+  S.prescriptions.forEach(r=>rows.push([r.date,r.ptName||"",r.diagnosis||"",r.notes||"",(r.items||[]).map(i=>i.name+" "+i.dose).join(" | ")]));
+  downloadCsv("prescriptions",rows);
+}
+function exportAuditCsv(){
+  if(!exGuard("Audit CSV"))return;
+  const rows=[["Time","Role","Action"]];
+  (S.audit||[]).forEach(a=>rows.push([a.time,a.role,a.action]));
+  downloadCsv("audit_trail",rows);
+}
+function exportFullJson(){
+  if(!exGuard("Full JSON"))return;
+  const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="clinic_full_data_"+iso()+".json";a.click();
+  audit("Exported full JSON");
+}
+function exportAllCsv(){
+  if(!exGuard("Export all"))return;
+  exportPatientsCsv();exportSalesCsv();exportExpensesCsv();exportKhataCsv();exportMedicinesCsv();exportPrescriptionsCsv();exportAuditCsv();
+}
+/* ---------- expense edit ---------- */
+async function editExpense(i){
+  const e=S.expenses[i];if(!e)return;
+  if(!e.id)e.id=uid("EXP");
+  const t2=prompt("Expense ka title:",e.title);if(t2===null)return;
+  const a=parseFloat(prompt("Amount:",e.amt));if(!a||a<=0)return;
+  const oldTxt=e.title+" "+rs(e.amt),newTxt=t2.trim()+" "+rs(a);
+  if(isOwner()||grantActive("grantDelete")){
+    if(isOwner()&&S.settings.adminPinHash&&!(await ownerPinOK("Expense edit confirm")))return;
+    e.title=t2.trim();e.amt=a;
+    audit("Edited expense (was: "+oldTxt+" → now: "+newTxt+")");save();renderFinance();return;
+  }
+  askOwner("editExpense","Expense edit: "+oldTxt+" → "+newTxt,role+" expense badalna chahta hai. Approve karne par badlaav lag jayega.",{id:e.id,title:t2.trim(),amt:a});
+  alert("📨 Owner ko request bhej di gayi. Approve hone par expense khud badal jayega.");
+}
+
+/* ---------- PIN reset & owner recovery (Phase 6) ---------- */
+function resetKey(r){return r==="Manager / Supervisor"?"resetOk_m":r==="Counter Staff"?"resetOk_s":"";}
+function updateResetUI(){
+  const b=document.getElementById("setNewPinBtn");if(!b)return;
+  const k=resetKey(chosenRole);
+  const ok=!!k&&Number(S.settings[k]||0)>Date.now();
+  b.style.display=ok?"inline-block":"none";
+  const m=document.getElementById("lockInfo");
+  const pend=(S.approvals||[]).some(a=>a.type==="pinreset"&&a.status==="pending"&&a.payload&&a.payload.role===chosenRole);
+  if(m){m.textContent=ok?"✅ Owner ne ijazat de di — naya PIN set karein.":pend?"⏳ Owner ki approval ka intezar hai…":"";}
+}
+function forgotPin(){
+  if(chosenRole==="Owner / Head Doctor"){showOwnerRecovery();return;}
+  if((S.approvals||[]).some(a=>a.type==="pinreset"&&a.status==="pending"&&a.payload&&a.payload.role===chosenRole)){alert("Request pehle se Owner ko ja chuki hai. Intezar karein.");return;}
+  if(!S.settings.fbUrl){alert("Cloud sync on nahi hai. Owner se kahein ke apne login se aap ka PIN reset kare.");return;}
+  S.approvals=S.approvals||[];
+  S.approvals.unshift({id:uid("AP"),time:nowStr(),iso:iso(),role:chosenRole,type:"pinreset",title:"PIN reset request: "+chosenRole,
+    detail:chosenRole+" apna PIN bhool gaya hai. Approve karne par woh 30 minute ke andar naya PIN khud set kar sakega.",payload:{role:chosenRole},status:"pending"});
+  audit("PIN reset requested by "+chosenRole);save();updateResetUI();
+  alert("📨 Request Owner ko bhej di gayi.\n\nOwner approve karega to is screen par '🆕 Naya PIN set karein' ka button aa jayega.");
+}
+async function setNewPinFromReset(){
+  const k=resetKey(chosenRole);
+  if(!k||Number(S.settings[k]||0)<=Date.now()){alert("Ijazat khatam ho gayi. Dobara request bhejein.");updateResetUI();return;}
+  const p=await askNewPin("Apna naya PIN");if(!p)return;
+  const h=await sha(p);
+  if(chosenRole==="Manager / Supervisor")S.settings.managerPinHash=h;else S.settings.staffPinHash=h;
+  S.settings[k]=0;lockOk(chosenRole);
+  audit("PIN reset completed by "+chosenRole);pushInfo("Naya PIN set hua: "+chosenRole);
+  save();updateResetUI();
+  document.getElementById("lockErr").textContent="✅ Naya PIN set ho gaya. Ab login karein.";
+}
+async function ownerSetUserPin(which){
+  if(!isOwner()){alert("Sirf Owner.");return;}
+  if(!(await ownerPinOK("User ka PIN badalne ke liye Owner PIN")))return;
+  const label=which==="m"?"Manager":"Staff";
+  const p=await askNewPin(label+" ka naya PIN");if(!p)return;
+  S.settings[which==="m"?"managerPinHash":"staffPinHash"]=await sha(p);
+  S.settings[which==="m"?"resetOk_m":"resetOk_s"]=0;
+  audit("Owner reset "+label+" PIN");save();
+  alert("✅ "+label+" ka PIN badal gaya. Unhein naya PIN bata dein aur kahein ke login ke baad apna PIN rakhein.");
+}
+async function ownerAllowReset(which,on){
+  if(!isOwner()){alert("Sirf Owner.");return;}
+  if(!(await ownerPinOK("Reset ijazat dene ke liye Owner PIN")))return;
+  const k=which==="m"?"resetOk_m":"resetOk_s";
+  S.settings[k]=on?Date.now()+30*60000:0;
+  audit((on?"Allowed ":"Blocked ")+(which==="m"?"Manager":"Staff")+" PIN self-reset");save();
+  alert(on?"✅ 30 minute ke liye lock screen par '🆕 Naya PIN set karein' button khul gaya.":"🚫 Ijazat band.");
+}
+function genCode(){
+  const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(12));
+  return [0,4,8].map(s=>[...r.slice(s,s+4)].map(x=>a[x%a.length]).join("")).join("-");
+}
+const normCode=c=>String(c||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+function recModal(html){
+  let m=document.getElementById("recModal");
+  if(!m){m=document.createElement("div");m.id="recModal";
+    m.style.cssText="position:fixed;inset:0;z-index:10100;background:rgba(2,6,23,.92);padding:14px;overflow:auto;";
+    document.body.appendChild(m);}
+  m.innerHTML='<div style="max-width:520px;margin:16px auto;background:#fff;color:#0f172a;border-radius:14px;padding:16px;">'+html+'</div>';
+  m.style.display="block";
+}
+function closeRec(){const m=document.getElementById("recModal");if(m)m.style.display="none";}
+async function genRecoveryCodes(){
+  if(!isOwner()){alert("Sirf Owner.");return;}
+  if(!(await ownerPinOK("Recovery codes banane ke liye Owner PIN")))return;
+  if((S.settings.recoveryHashes||[]).length&&!confirm("Purane recovery codes cancel ho jayenge. Naye banayein?"))return;
+  const codes=Array.from({length:8},genCode);
+  S.settings.recoveryHashes=await Promise.all(codes.map(c=>sha(normCode(c))));
+  audit("Recovery codes regenerated");save();updateRecStatus();
+  window._recCodes=codes;
+  recModal('<h3 style="margin:0 0 8px;">🛟 Aap ke 8 Recovery Codes</h3>'+
+   '<p style="font-size:.84rem;color:#b91c1c;font-weight:700;">Yeh sirf IS WAQT dikhaye ja rahe hain. Abhi kaghaz par likh lein ya file save karein. Har code sirf ek dafa chalta hai.</p>'+
+   '<div style="font-family:monospace;font-size:1.05rem;line-height:2;background:#f1f5f9;border-radius:10px;padding:10px;text-align:center;">'+codes.map((c,i)=>(i+1)+". "+c).join("<br>")+'</div>'+
+   '<p style="font-size:.78rem;color:#475569;">Mashwara: kaghaz par likh kar ghar ki safe jagah rakhein, aur aik copy kisi bharosemand shakhs (jaise biwi/bhai) ko dein. Phone ya WhatsApp mein na rakhein.</p>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-s btn-sm" onclick="saveRecCodes()">💾 File save karein</button><button class="btn btn-o btn-sm" onclick="window._recCodes=null;closeRec()">✔ Likh liye, band karein</button></div>');
+}
+function saveRecCodes(){
+  const c=window._recCodes||[];
+  const txt="Dr. Ghulam Murtaza Clinic — Owner Recovery Codes\nBanaye gaye: "+nowStr()+"\nHar code sirf ek dafa chalta hai.\n\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n";
+  const b=new Blob([txt],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recovery_codes_"+iso()+".txt";a.click();
+}
+function idtMsg(m){
+  const map={OPERATION_NOT_ALLOWED:"Firebase Console → Authentication → Sign-in method → Email/Password ko Enable karein, phir dobara try karein.",
+   EMAIL_NOT_FOUND:"Is email ka recovery account nahi mila. Pehle Owner login se 'Recovery email set karein' karein.",
+   INVALID_PASSWORD:"Password ghalat hai.",INVALID_LOGIN_CREDENTIALS:"Email ya password ghalat hai.",
+   TOO_MANY_ATTEMPTS_TRY_LATER:"Bohat koshishen — thori der baad try karein.",INVALID_EMAIL:"Email sahih nahi.",
+   WEAK_PASSWORD:"Password kamzor hai.",API_KEY_INVALID:"Firebase API key sahih nahi.",USER_DISABLED:"Account band hai."};
+  const k=String(m||"").split(" ")[0];
+  return "❌ "+(map[k]||("Masla: "+(m||"network/internet check karein")));
+}
+async function idt(path,body){
+  const key=S.settings.fbApiKey;
+  if(!key)return {ok:false,msg:"API_KEY_INVALID"};
+  try{
+    const r=await fetch("https://identitytoolkit.googleapis.com/v1/"+path+"?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    return {ok:r.ok,j,msg:(j.error&&j.error.message)||""};
+  }catch(e){return {ok:false,msg:"NETWORK"};}
+}
+async function regRecoveryEmail(){
+  if(!isOwner()){alert("Sirf Owner.");return;}
+  if(!(await ownerPinOK("Recovery email set karne ke liye Owner PIN")))return;
+  const em=(prompt("Owner ka email (Gmail) jis par reset link aayega:",S.settings.recoveryEmail||"")||"").trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){alert("❌ Email sahih nahi.");return;}
+  const pw=genCode()+genCode()+"a1";
+  const r=await idt("accounts:signUp",{email:em,password:pw,returnSecureToken:false});
+  if(!r.ok&&!/^EMAIL_EXISTS/.test(r.msg)){alert(idtMsg(r.msg));return;}
+  S.settings.recoveryEmail=em;audit("Recovery email set: "+em);save();updateRecStatus();
+  const s=await idt("accounts:sendOobCode",{requestType:"PASSWORD_RESET",email:em});
+  alert(s.ok?"✅ Recovery email register ho gaya.\n\n"+em+" par Firebase ka email aaya hoga (Spam bhi dekhein). Us link se apna recovery password set kar lein aur kahin likh lein — recovery ke waqt yehi password chahiye hoga.":idtMsg(s.msg));
+}
+function updateRecStatus(){
+  const el=document.getElementById("recStatus");if(!el)return;
+  const n=(S.settings.recoveryHashes||[]).length,em=S.settings.recoveryEmail;
+  el.innerHTML="🔢 Recovery codes: <b>"+(n?n+" baqi":"abhi nahi bane")+"</b><br>📧 Recovery email: <b>"+(em?esc(em):"set nahi")+"</b>";
+}
+function showOwnerRecovery(){
+  recModal('<h3 style="margin:0 0 8px;">🔑 Owner PIN bhool gaye</h3>'+
+   '<p style="font-size:.8rem;color:#475569;margin:0 0 10px;">Neeche se koi aik tareeqa istemal karein. Aap ka data is se kabhi delete nahi hota.</p>'+
+   '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px;"><b>1️⃣ Recovery code</b>'+
+   '<input id="rcCode" placeholder="XXXX-XXXX-XXXX" style="margin:6px 0;text-transform:uppercase;">'+
+   '<input id="rcPinA" type="password" placeholder="Naya PIN" style="margin-bottom:6px;"><input id="rcPinB" type="password" placeholder="Naya PIN dobara" style="margin-bottom:6px;">'+
+   '<button class="btn btn-s btn-sm" onclick="recUseCode()">✅ Code se PIN reset</button></div>'+
+   '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px;"><b>2️⃣ Email link</b>'+
+   '<input id="rcEmail" type="email" placeholder="Registered email" style="margin:6px 0;" value="'+esc(S.settings.recoveryEmail||"")+'">'+
+   '<button class="btn btn-i btn-sm" onclick="recSendLink()">📧 Reset link bhejein</button>'+
+   '<p style="font-size:.76rem;color:#475569;margin:6px 0;">Link khol kar naya recovery password set karein, phir yahan woh password likhein:</p>'+
+   '<input id="rcEmailPw" type="password" placeholder="Email recovery password" style="margin-bottom:6px;">'+
+   '<input id="rcPinC" type="password" placeholder="Naya PIN" style="margin-bottom:6px;"><input id="rcPinD" type="password" placeholder="Naya PIN dobara" style="margin-bottom:6px;">'+
+   '<button class="btn btn-s btn-sm" onclick="recVerifyEmail()">✅ Verify karke PIN reset</button></div>'+
+   '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px;"><b>3️⃣ Aakhri rasta — Firebase Console</b>'+
+   '<p style="font-size:.78rem;color:#475569;margin:6px 0 0;">Apne Google account se console.firebase.google.com → Realtime Database → Data → clinic_data → settings → <b>adminPinHash</b> ko delete karein. 30 second baad app reload karein, Owner chunein aur Unlock dabayein — naya PIN set karne ka option aayega. (Yeh sirf project ka Google owner kar sakta hai.)</p></div>'+
+   '<button class="btn btn-o btn-sm" onclick="closeRec()">Band karein</button>');
+}
+async function finishOwnerReset(a,b,via){
+  if(!a||a.length<4){alert("❌ PIN kam az kam 4 characters.");return false;}
+  if(a!==b){alert("❌ Dono PIN match nahi hue.");return false;}
+  S.settings.adminPinHash=await sha(a);lockOk("Owner / Head Doctor");lockOk("rec");
+  audit("Owner PIN reset via "+via);pushInfo("Owner PIN reset hua ("+via+")","Agar yeh aap ne nahi kiya to foran recovery codes dobara banayein.");
+  save();closeRec();
+  document.getElementById("lockErr").textContent="✅ Naya Owner PIN set ho gaya. Ab login karein.";
+  return true;
+}
+async function recUseCode(){
+  const l=lockLeft("rec");if(l>0){alert("⛔ Bohat koshishen. "+Math.ceil(l/60000)+" minute baad try karein.");return;}
+  const code=normCode(document.getElementById("rcCode").value);
+  if(code.length<12){alert("❌ Code poora likhein.");return;}
+  const h=await sha(code);const list=S.settings.recoveryHashes||[];
+  const idx=list.indexOf(h);
+  if(idx<0){lockFail("rec");audit("Failed recovery code attempt");pushInfo("Ghalat recovery code koshish");save();alert("❌ Code ghalat hai ya pehle istemal ho chuka.");return;}
+  const ok=await finishOwnerReset(document.getElementById("rcPinA").value.trim(),document.getElementById("rcPinB").value.trim(),"recovery code");
+  if(ok){S.settings.recoveryHashes=list.filter((x,i)=>i!==idx);save();}
+}
+async function recSendLink(){
+  const em=document.getElementById("rcEmail").value.trim().toLowerCase();
+  if(!em||em!==(S.settings.recoveryEmail||"")){alert("❌ Yeh email recovery ke liye registered nahi.");return;}
+  const r=await idt("accounts:sendOobCode",{requestType:"PASSWORD_RESET",email:em});
+  alert(r.ok?"📧 Reset link "+em+" par bhej diya gaya (Spam bhi dekhein). Link se naya password set karein.":idtMsg(r.msg));
+  audit("Owner recovery link requested");save();
+}
+async function recVerifyEmail(){
+  const l=lockLeft("rec");if(l>0){alert("⛔ Bohat koshishen. "+Math.ceil(l/60000)+" minute baad try karein.");return;}
+  const em=document.getElementById("rcEmail").value.trim().toLowerCase();
+  const pw=document.getElementById("rcEmailPw").value;
+  if(!em||em!==(S.settings.recoveryEmail||"")){alert("❌ Yeh email recovery ke liye registered nahi.");return;}
+  const r=await idt("accounts:signInWithPassword",{email:em,password:pw,returnSecureToken:false});
+  if(!r.ok){lockFail("rec");audit("Failed email recovery verify");save();alert(idtMsg(r.msg));return;}
+  await finishOwnerReset(document.getElementById("rcPinC").value.trim(),document.getElementById("rcPinD").value.trim(),"email verification");
+}
 /* ---------- nav / theme ---------- */
 const TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-ai","🤖 AI Assistant"],["tab-manual","📖 Manual"]];
 function switchTab(id,btn){
@@ -778,6 +1391,7 @@ function switchTab(id,btn){
   document.getElementById(id).classList.add("active");
   if(btn)btn.classList.add("active");
   refreshAll();
+  if(id==="tab-sync"){backupReminder();updateRecStatus();}
 }
 function applyTheme(t){
   S.settings.theme=t;
@@ -823,21 +1437,53 @@ function pickRole(r){
     const b=document.getElementById(ids[k]);
     if(b)b.style.background=(k===r)?"#065f46":"#334155";
   });
+  try{updateResetUI();}catch(e){}
+}
+function lockState(k){try{return JSON.parse(localStorage.getItem("gm_fail_"+k)||"{}");}catch(e){return {};}}
+function lockLeft(k){const s=lockState(k);return Math.max(0,(s.until||0)-Date.now());}
+function lockFail(k){
+  const s=lockState(k);s.n=(s.n||0)+1;
+  if(s.n%5===0){const mins=Math.min(60,5*Math.pow(2,Math.floor(s.n/5)-1));s.until=Date.now()+mins*60000;}
+  try{localStorage.setItem("gm_fail_"+k,JSON.stringify(s));}catch(e){}
+  return s;
+}
+function lockOk(k){try{localStorage.removeItem("gm_fail_"+k);}catch(e){}}
+async function askNewPin(label){
+  const a=prompt(label+" (kam az kam 4 digits/harf):");if(a===null)return null;
+  if(a.trim().length<4){alert("❌ PIN kam az kam 4 characters ka ho.");return null;}
+  const b=prompt("Dobara wohi PIN likhein:");
+  if(b===null||b.trim()!==a.trim()){alert("❌ Dono PIN match nahi hue.");return null;}
+  return a.trim();
 }
 async function attemptUnlock(){
+  const err=document.getElementById("lockErr");
   const pin=document.getElementById("unlockPin").value.trim();
-  if(!pin){document.getElementById("lockErr").textContent="PIN likhein.";return;}
+  const left=lockLeft(chosenRole);
+  if(left>0){err.textContent="⛔ Bohat ghalat koshishen. "+Math.ceil(left/60000)+" minute baad dobara try karein.";return;}
+  const map={"Owner / Head Doctor":S.settings.adminPinHash,"Manager / Supervisor":S.settings.managerPinHash,"Counter Staff":S.settings.staffPinHash};
+  const want=map[chosenRole];
+  if(!want){
+    if(chosenRole==="Owner / Head Doctor"){
+      if(confirm("Owner PIN set nahi hai. Naya Owner PIN abhi set karein?")){
+        const np=await askNewPin("Naya Owner PIN");
+        if(np){S.settings.adminPinHash=await sha(np);audit("Owner PIN set (first setup/console reset)");pushInfo("Owner PIN naye sire se set kiya gaya","Agar yeh aap ne nahi kiya to foran PIN badlein aur Firebase rules check karein.");save();err.textContent="✅ PIN set ho gaya. Ab login karein.";}
+      }
+      return;
+    }
+    err.textContent="Is role ka PIN set nahi hai. 'PIN bhool gaye?' dabayein.";return;
+  }
+  if(!pin){err.textContent="PIN likhein.";return;}
   const h=await sha(pin);
-  if(S.settings.adminPinHash&&h===S.settings.adminPinHash){
-    role="Owner / Head Doctor";
-  }else if(S.settings.managerPinHash&&h===S.settings.managerPinHash){
-    role="Manager / Supervisor";
-  }else if(S.settings.staffPinHash&&h===S.settings.staffPinHash){
-    role="Counter Staff";
-  }else{
-    document.getElementById("lockErr").textContent="❌ Ghalat PIN. Dobara koshish karein.";
+  if(h!==want){
+    const s=lockFail(chosenRole);
+    audit("Failed login attempt: "+chosenRole+" (#"+s.n+")");
+    if(s.n%3===0)pushInfo("Ghalat PIN koshishen: "+chosenRole,s.n+" dafa ghalat PIN daala gaya.");
+    save();
+    err.textContent="❌ Ghalat PIN. Koshish "+s.n+(s.n%5===0?" — ab lock lag gaya.":"");
     return;
   }
+  lockOk(chosenRole);
+  role=chosenRole;
   authed=true;
   try{sessionStorage.setItem("clinic_session","1");sessionStorage.setItem("clinic_role",role);}catch(e){}
   closeLock();
@@ -895,7 +1541,7 @@ function callNext(){
 }
 function announce(t){
   if(!t||!S.settings.tvVoice||!("speechSynthesis" in window))return;
-  try{const u=new SpeechSynthesisUtterance("Token number "+t.num+", please proceed to the doctor's room.");u.rate=.9;speechSynthesis.speak(u);}catch(e){}
+  try{speak("Token number "+t.num+". "+t.name+", baraye meharbani doctor ke kamre mein tashreef layein.", "en");}catch(e){}
 }
 
 /* ---------- patients ---------- */
@@ -989,6 +1635,8 @@ function delPatient(){
   const id=document.getElementById("ptId").value;
   if(!id){alert("Pehle patient select karein.");return;}
   if(!confirm("Yeh patient aur uske tamam visits delete ho jayenge. Confirm?"))return;
+  const pn=(S.patients.find(p=>p.id===id)||{}).name||id;
+  if(!guardDelete("patients",id,"Patient: "+pn))return;
   S.patients=S.patients.filter(p=>p.id!==id);
   S.prescriptions=S.prescriptions.filter(r=>r.ptId!==id);
   audit("Deleted patient "+id);save();clearPatient();refreshAll();
@@ -1097,6 +1745,7 @@ function addRx(){
   const val=(document.getElementById("rxMed").value||"").trim();
   if(!val){alert("Medicine ka naam likhein ya list se chunein.");return;}
   const m=S.medicines.find(x=>x.name.toLowerCase()===val.toLowerCase());
+  if(isControlled(m||{name:val,salt:""})&&!controlledOK(val))return;
   if(m&&totalUnits(m)<=0){alert("Yeh medicine stock mein nahi hai. Bina stock ke bhi parcha likha ja sakta hai, lekin store bill nahi banega.");}
   rxItems.push({
     id:m?m.id:"CUSTOM",name:m?m.name:val,salt:m?m.salt:"Custom",
@@ -1457,6 +2106,11 @@ function completeSale(doPrint,doWa){
   const cust=document.getElementById("posCust").value.trim()||"Walk-In Customer";
   const phone=document.getElementById("posPhone").value.trim();
   const cost=cart.reduce((a,c)=>a+c.costUnit*c.qty,0);
+  for(const it of cart){
+    const mm=S.medicines.find(x=>x.id===it.medId);
+    if(isControlled(mm)&&!controlledOK(it.name))return;
+  }
+  if(mode==="Udhaar"&&!udhaarOK(cust))return;
   cart.forEach(it=>{
     const m=S.medicines.find(x=>x.id===it.medId);if(!m)return;
     let q=it.qty;
@@ -1671,30 +2325,75 @@ function importCsv(){
   save();toggleBox("bulkBox");refreshAll();
   alert("✅ "+n+" medicines stock mein shamil ho gayin.");
 }
+function setChartRange(r){S.settings.chartRange=r;save(true);renderChart();}
+function chartBuckets(range){
+  const N={ "7D":7,"30D":30,"12W":12,"12M":12,"6Y":6 }[range]||7;
+  const out=[];
+  const mk=(label,from,to)=>out.push({label,from,to,rev:0,prof:0,exp:0});
+  if(range==="7D"||range==="30D"){
+    for(let i=N-1;i>=0;i--){
+      const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+      const k=iso(d);
+      mk(d.toLocaleDateString("en-PK",{day:"numeric",month:"short"}),k,k);
+    }
+  }else if(range==="12W"){
+    for(let i=N-1;i>=0;i--){
+      const end=new Date();end.setHours(0,0,0,0);end.setDate(end.getDate()-i*7);
+      const st=new Date(end);st.setDate(st.getDate()-6);
+      mk(st.toLocaleDateString("en-PK",{day:"numeric",month:"short"}),iso(st),iso(end));
+    }
+  }else if(range==="12M"){
+    for(let i=N-1;i>=0;i--){
+      const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+      const y=d.getFullYear(),m=d.getMonth();
+      const last=new Date(y,m+1,0);
+      mk(d.toLocaleDateString("en-PK",{month:"short",year:"2-digit"}),iso(new Date(y,m,1)),iso(last));
+    }
+  }else{
+    for(let i=N-1;i>=0;i--){
+      const y=new Date().getFullYear()-i;
+      mk(String(y),y+"-01-01",y+"-12-31");
+    }
+  }
+  out.forEach(b=>{
+    S.sales.forEach(s=>{if(s.iso>=b.from&&s.iso<=b.to){b.rev+=s.net||0;b.prof+=s.profit||0;}});
+    S.expenses.forEach(x=>{if(x.iso>=b.from&&x.iso<=b.to)b.exp+=x.amt||0;});
+  });
+  return out;
+}
 function renderChart(){
   const box=document.getElementById("chartBox");if(!box)return;
-  const days=[];
-  for(let i=6;i>=0;i--){
-    const d=new Date(Date.now()-i*864e5);
-    const key=iso(d);
-    const sales=S.sales.filter(s=>s.iso===key);
-    days.push({label:d.toLocaleDateString("en-PK",{weekday:"short"}),
-      rev:sales.reduce((a,s)=>a+s.net,0),
-      prof:sales.reduce((a,s)=>a+(s.profit||0),0)});
-  }
-  const max=Math.max(1000,...days.map(d=>d.rev));
-  const W=680,H=170;
-  box.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:720px;">
-    ${days.map((d,i)=>{
-      const x=40+i*90;
-      const rh=Math.round(d.rev/max*95),ph=Math.round(Math.max(0,d.prof)/max*95);
-      return `<rect x="${x}" y="${125-rh}" width="26" height="${rh}" rx="4" fill="#059669"/>
-        <rect x="${x+30}" y="${125-ph}" width="26" height="${ph}" rx="4" fill="#d97706"/>
-        <text x="${x+28}" y="145" font-size="11" text-anchor="middle" fill="currentColor">${d.label}</text>
-        ${d.rev?`<text x="${x+13}" y="${120-rh}" font-size="9" text-anchor="middle" fill="currentColor">${d.rev}</text>`:""}`;
+  const range=S.settings.chartRange||"7D";
+  const data=chartBuckets(range);
+  const max=Math.max(1000,...data.map(d=>Math.max(d.rev,d.prof,d.exp)));
+  const n=data.length;
+  const W=Math.max(680,n*70),H=210,base=150,barH=110;
+  const gw=W/(n+1);
+  const tRev=data.reduce((a,d)=>a+d.rev,0),tProf=data.reduce((a,d)=>a+d.prof,0),tExp=data.reduce((a,d)=>a+d.exp,0);
+  const rng=[["7D","7 din"],["30D","1 mahina"],["12W","3 mahine"],["12M","1 saal"],["6Y","6 saal"]];
+  box.innerHTML=`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+    ${rng.map(([k,l])=>`<button class="btn ${range===k?'btn-s':'btn-o'} btn-sm" style="margin:0;" onclick="setChartRange('${k}')">${l}</button>`).join("")}
+    <button class="btn btn-o btn-sm" style="margin:0;" onclick="exportSalesCsv()">📤 Sales CSV</button>
+    <button class="btn btn-o btn-sm" style="margin:0;" onclick="exportExpensesCsv()">📤 Expenses CSV</button>
+  </div>
+  <div style="font-size:.8rem;margin-bottom:6px;">Revenue: <b style="color:#059669;">${rs(tRev)}</b> &nbsp; Profit: <b style="color:#d97706;">${rs(tProf)}</b> &nbsp; Expense: <b style="color:#dc2626;">${rs(tExp)}</b> &nbsp; Net: <b>${rs(tProf-tExp)}</b></div>
+  <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;">
+    ${data.map((d,i)=>{
+      const x=12+i*gw;
+      const rh=Math.round(d.rev/max*barH),ph=Math.round(Math.max(0,d.prof)/max*barH),eh=Math.round(d.exp/max*barH);
+      const w=Math.min(16,gw/3.2);
+      return `<rect x="${x}" y="${base-rh}" width="${w}" height="${rh}" rx="3" fill="#059669"/>
+        <rect x="${x+w+2}" y="${base-ph}" width="${w}" height="${ph}" rx="3" fill="#d97706"/>
+        <rect x="${x+2*w+4}" y="${base-eh}" width="${w}" height="${eh}" rx="3" fill="#dc2626"/>
+        <text x="${x+w}" y="${base+14}" font-size="9.5" text-anchor="middle" fill="currentColor">${d.label}</text>
+        ${d.rev?`<text x="${x+w*0.5}" y="${base-rh-4}" font-size="8.5" text-anchor="middle" fill="#059669">${Math.round(d.rev)}</text>`:""}
+        ${d.prof?`<text x="${x+w*1.5+2}" y="${base-ph-4}" font-size="8.5" text-anchor="middle" fill="#d97706">${Math.round(d.prof)}</text>`:""}
+        ${d.exp?`<text x="${x+w*2.5+4}" y="${base-eh-4}" font-size="8.5" text-anchor="middle" fill="#dc2626">${Math.round(d.exp)}</text>`:""}`;
     }).join("")}
-    <rect x="40" y="8" width="12" height="12" rx="2" fill="#059669"/><text x="58" y="18" font-size="11" fill="currentColor">Revenue</text>
-    <rect x="140" y="8" width="12" height="12" rx="2" fill="#d97706"/><text x="158" y="18" font-size="11" fill="currentColor">Profit</text>
+    <rect x="12" y="6" width="10" height="10" rx="2" fill="#059669"/><text x="26" y="15" font-size="10" fill="currentColor">Revenue</text>
+    <rect x="85" y="6" width="10" height="10" rx="2" fill="#d97706"/><text x="99" y="15" font-size="10" fill="currentColor">Profit</text>
+    <rect x="150" y="6" width="10" height="10" rx="2" fill="#dc2626"/><text x="164" y="15" font-size="10" fill="currentColor">Expense</text>
+    <line x1="8" y1="${base}" x2="${W-8}" y2="${base}" stroke="#cbd5e1"/>
   </svg>`;
 }
 
@@ -1721,7 +2420,8 @@ function renderFinance(){
     ||`<tr><td colspan="4" class="empty">Koi udhaar record nahi.</td></tr>`;
   document.getElementById("expBody").innerHTML=S.expenses.slice(0,40).map((e,i)=>`
     <tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td><b>${rs(e.amt)}</b></td>
-    <td><button class="btn btn-d btn-sm" onclick="delExpense(${i})">🗑️</button></td></tr>`).join("")
+    <td><button class="btn btn-i btn-sm" onclick="editExpense(${i})">✏️</button>
+    <button class="btn btn-d btn-sm" onclick="delExpense(${i})">🗑️</button></td></tr>`).join("")
     ||`<tr><td colspan="3" class="empty">Koi expense nahi.</td></tr>`;
   document.getElementById("salesBody").innerHTML=S.sales.slice(0,30).map(s=>`
     <tr><td><b>${esc(s.billNo)}</b><br><small>${esc(s.date)}</small></td><td>${esc(s.cust)}</td>
@@ -1741,7 +2441,10 @@ function addExpense(){
 }
 function delExpense(i){
   if(!confirm("Expense delete karein?"))return;
-  S.expenses.splice(i,1);save();renderFinance();
+  const e=S.expenses[i];
+  if(e&&!e.id)e.id=uid("EXP");
+  if(e&&!guardDelete("expenses",e.id,"Expense: "+rs(e.amt)+" "+(e.type||"")))return;
+  S.expenses.splice(i,1);audit("Deleted expense");save();renderFinance();
 }
 function receive(i){
   const k=S.khata[i];if(!k)return;
@@ -1760,7 +2463,10 @@ function khataHistory(i){
 }
 function delKhata(i){
   if(!confirm("Yeh khata account delete karein?"))return;
-  S.khata.splice(i,1);save();renderFinance();
+  const k=S.khata[i];
+  if(k&&!k.id)k.id=uid("KH");
+  if(k&&!guardDelete("khata",k.id,"Khata: "+k.name+" "+rs(k.balance)))return;
+  S.khata.splice(i,1);audit("Deleted khata account");save();renderFinance();
 }
 function remind(i){
   const k=S.khata[i];if(!k)return;
@@ -1778,8 +2484,10 @@ Shukriya!`;
   waSend(k.phone,msg);
 }
 function delSale(i){
-  if(role!=="Owner / Head Doctor"&&!confirm("Sirf owner bill delete kar sakta hai. Aap owner hain?"))return;
   if(!confirm("Bill delete karein? Stock wapas nahi hoga."))return;
+  const s=S.sales[i];
+  if(s&&!s.id)s.id=s.billNo||uid("SALE");
+  if(s&&!guardDelete("sales",s.id,"Sale: "+(s.billNo||"")+" "+rs(s.net)))return;
   S.sales.splice(i,1);audit("Deleted sale");save();renderFinance();
 }
 function exportCsv(){
@@ -1877,7 +2585,9 @@ async function testSync(){
   if(!S.settings.fbUrl){box.textContent="Pehle Firebase URL daalein.";return;}
   box.textContent="Testing…";
   try{
-    const r=await fetch(fbEndpoint()+"&shallow=true".replace("?auth","&auth"));
+    const base=S.settings.fbUrl.replace(/\/+$/,"")+"/clinic_data.json";
+    const u=S.settings.fbSecret?base+"?auth="+encodeURIComponent(S.settings.fbSecret)+"&shallow=true":base+"?shallow=true";
+    const r=await fetch(u);
     if(r.ok){
       const txt=await r.text();
       box.textContent="✅ Connection OK. Data "+(txt&&txt!=="null"?"maujood hai":"khali hai")+". Ab Push karein.";
@@ -1889,31 +2599,69 @@ async function testSync(){
   }catch(e){box.textContent="❌ Network error. Internet check karein.";}
 }
 function saveSync(){
-  S.settings.fbUrl=document.getElementById("cFbUrl").value.trim().replace(/\/+$/,"");
-  S.settings.fbSecret=document.getElementById("cFbSecret").value.trim();
-  save(true);
-  if(S.settings.fbUrl){
-    if(!S.settings.fbSecret&&!confirm("Secret khali hai. Agar Firebase rules public hain to patient data koi bhi parh sakta hai. Continue?")){return;}
-    pushCloud(true);
-  }
+  (async()=>{
+    const oldUrl=S.settings.fbUrl||"";
+    const newUrl=document.getElementById("cFbUrl").value.trim().replace(/\/+$/,"");
+    if(oldUrl&&newUrl!==oldUrl&&!S.settings.adminPinHash&&!confirm("Database URL badal rahi hai. Jari rakhein?"))return;
+    if(oldUrl&&newUrl!==oldUrl&&S.settings.adminPinHash){
+      if(!(await ownerPinOK("Firebase URL badalne ke liye Owner PIN")))return;
+      audit("Firebase URL changed by "+role+" (old: "+oldUrl+")");
+    }
+    S.settings.fbUrl=newUrl;
+    S.settings.fbSecret=document.getElementById("cFbSecret").value.trim();
+    save(true);
+    if(S.settings.fbUrl){
+      if(!S.settings.fbSecret&&!confirm("Secret khali hai. Agar Firebase rules public hain to patient data koi bhi parh sakta hai. Continue?")){return;}
+      await histSave(true);
+      pushCloud(true);
+    }
+  })();
 }
 function downloadBackup(){
-  const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(b);
-  a.download="clinic_backup_"+iso()+".json";a.click();
+  (async()=>{
+    if(isOwner()){if(!(await ownerPinOK("Backup file banane ke liye Owner PIN")))return;}
+    else if(!exportOK("Backup file"))return;
+    let pass=prompt("Backup file ka password set karein (kam az kam 4 harf/numbers).\n\nYeh password yaad rakhein — is ke baghair file restore nahi hogi.");
+    if(pass===null)return;
+    pass=pass.trim();
+    if(pass.length<4){alert("❌ Password kam az kam 4 characters ka hona chahiye.");return;}
+    const pass2=prompt("Dobara wohi password likhein:");
+    if(pass2!==pass){alert("❌ Dono password match nahi hue. Backup nahi bana.");return;}
+    try{
+      const env=await encryptBackup(S,pass);
+      const b=new Blob([JSON.stringify(env,null,2)],{type:"application/json"});
+      const a=document.createElement("a");a.href=URL.createObjectURL(b);
+      a.download="clinic_backup_locked_"+iso()+"_"+new Date().toTimeString().slice(0,5).replace(":","")+".json";a.click();
+      S.settings.lastBackup=new Date().toISOString();audit("Encrypted backup downloaded");save(true);
+      const box=document.getElementById("syncMsg");
+      if(box)box.textContent="✅ Backup file bani (password protected). Ise Google Drive ya WhatsApp par bhej dein.";
+    }catch(e){alert("❌ Backup banane mein masla: "+e.message);}
+  })();
 }
 function restoreBackup(ev){
   const f=ev.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=e=>{
+  r.onload=async e=>{
     try{
-      const p=JSON.parse(e.target.result);
-      if(!p||!p.settings)throw 0;
+      if(!isOwner()){alert("⛔ Restore sirf Owner ke login se ho sakta hai.");return;}
+      let p=JSON.parse(e.target.result);
+      if(p&&p.clinic_backup&&p.enc){
+        const pass=prompt("Yeh backup password protected hai.\nBackup ka password likhein:");
+        if(pass===null)return;
+        try{p=await decryptBackup(p,pass.trim());}
+        catch(err){alert("❌ Password ghalat hai ya file kharab hai.");return;}
+      }
+      if(!p||!p.settings)throw new Error("format");
+      if(!(await ownerPinOK("Data restore karne ke liye Owner PIN")))return;
+      const n=(p.patients||[]).length;
+      if(!confirm("Restore karne se mojooda data replace ho jayega.\nBackup mein "+n+" patients hain.\n\nJari rakhein?"))return;
       S=Object.assign(blank(),p);S.settings=Object.assign({...DEF},p.settings);
-      save();refreshAll();alert("✅ Backup restore ho gaya.");
+      audit("Backup restored by "+role);save();refreshAll();
+      alert("✅ Backup restore ho gaya. "+n+" patients wapas aa gaye.");
     }catch(err){alert("❌ Backup file sahih nahi hai.");}
   };
   r.readAsText(f);
+  ev.target.value="";
 }
 function resetData(){
   if(!confirm("Tamam test patients, prescriptions, sales, khata aur expenses delete ho jayenge. Medicines aur settings mehfooz rahenge. Continue?"))return;
@@ -2086,6 +2834,7 @@ async function loadWeather(){
 
 /* ---------- clock & refresh ---------- */
 function clock(){
+  try{
   const n=new Date();
   document.getElementById("hdrClock").textContent=n.toLocaleTimeString("en-PK",{hour12:false})+" PKT";
   document.getElementById("hdrDate").textContent=n.toLocaleDateString("en-PK",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -2093,8 +2842,12 @@ function clock(){
   if(tv)tv.textContent=n.toLocaleTimeString("en-PK",{hour12:false});
   const td=document.getElementById("tvDate");
   if(td)td.textContent=n.toLocaleDateString("en-PK",{day:"numeric",month:"short",year:"numeric"});
+  }catch(e){}
 }
 function refreshAll(){
+  try{renderApprovals()}catch(e){}
+  try{renderFaq()}catch(e){}
+  try{applyLang()}catch(e){}
   const s=S.settings;
   document.getElementById("crest").innerHTML=crest(48);
   document.getElementById("hdrName").textContent=s.clinicName;
@@ -2108,6 +2861,11 @@ function refreshAll(){
       <div style="font-weight:900;">#${String(t.num).padStart(2,"0")} ${t.status==="serving"?"🟢":""}</div>
       <div style="font-size:.78rem;font-weight:700;">${esc(t.name)}</div>
       <div style="font-size:.7rem;color:var(--muted);">${esc(t.time)}</div>
+      <div style="display:flex;gap:3px;margin-top:3px;" onclick="event.stopPropagation();">
+        <button class="btn btn-i btn-sm" style="margin:0;padding:2px 5px;font-size:.65rem;" onclick="event.stopPropagation();printToken(${i})">🖨️</button>
+        <button class="btn btn-o btn-sm" style="margin:0;padding:2px 5px;font-size:.65rem;" onclick="event.stopPropagation();editToken(${i})">✏️</button>
+        <button class="btn btn-d btn-sm" style="margin:0;padding:2px 5px;font-size:.65rem;" onclick="event.stopPropagation();delToken(${i})">🗑️</button>
+      </div>
     </div>`).join("")||`<div style="font-size:.82rem;color:var(--muted);padding:6px;">Queue khali hai — naya token issue karein.</div>`;
 
   renderPatientList();renderRx();renderPosCatalog();renderCart();renderInv();renderFinance();
@@ -2150,6 +2908,8 @@ document.addEventListener("DOMContentLoaded",()=>{
   clock();
   loadWeather();
   setInterval(loadWeather,900000);
+  setInterval(clock,1000);
+  setInterval(()=>{try{updateResetUI()}catch(e){}},4000);
   if(S.settings.fbUrl){pullCloud(false);setInterval(()=>pullCloud(false),30000);}
   ["mStrips","mTabs","mBoxes","mCostBox","mMrpBox"].forEach(id=>{
     const el=document.getElementById(id);
@@ -2187,5 +2947,6 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(new URLSearchParams(location.search).get("mode")==="tv")toggleTV(true);
 });
 </script>
+<button onclick="readPage()" title="Read aloud" style="position:fixed;right:12px;bottom:74px;z-index:9000;width:46px;height:46px;border-radius:50%;border:none;background:#065f46;color:#fff;font-size:1.2rem;box-shadow:0 4px 12px rgba(0,0,0,.3);">🔊</button>
 </body>
 </html>
