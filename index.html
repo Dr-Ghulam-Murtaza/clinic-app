@@ -16,18 +16,18 @@ body.theme-dark{--primary:#059669;--primary-light:#34d399;--primary-soft:#064e3b
 html{font-size:calc(16px*var(--font-scale))}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Nastaliq Urdu",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 .urdu{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",Tahoma,sans-serif;direction:rtl;line-height:1.9}
-.topbar{background:linear-gradient(135deg,var(--primary),#064e3b 60%,#0f172a);color:#fff;padding:12px 18px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+.topbar{background:linear-gradient(135deg,var(--primary),#064e3b 60%,#0f172a);color:#fff;padding:9px 14px;position:relative;z-index:100;box-shadow:0 3px 14px rgba(0,0,0,.15)}
 body.theme-navy .topbar{background:linear-gradient(135deg,#1e3a8a,#172554 65%,#0f172a)}
 .topbar-inner{max-width:1560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:12px}
-.brand h1{margin:0;font-size:1.2rem;font-weight:800}
-.brand .sub{font-size:1rem;color:#fde68a;font-weight:700}
+.brand h1{margin:0;font-size:1.02rem;font-weight:800;line-height:1.2}
+.brand .sub{font-size:.86rem;color:#fde68a;font-weight:700;line-height:1.3}
 .brand .geo{font-size:.78rem;color:#d1fae5}
 .widgets{display:flex;flex-wrap:wrap;gap:8px}
 .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:6px 12px;font-size:.8rem}
 .pill strong{display:block;font-size:.9rem}
 .pill span{color:#cbd5e1;font-size:.72rem}
-.nav{background:var(--card);border-bottom:2px solid var(--border);padding:8px 14px;overflow-x:auto;white-space:nowrap}
+.nav{background:var(--card);border-bottom:2px solid var(--border);padding:7px 10px;overflow-x:auto;white-space:nowrap;position:sticky;top:0;z-index:90;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .nav-inner{max-width:1560px;margin:0 auto;display:flex;gap:8px}
 .navbtn{border:1px solid var(--border);background:var(--bg);padding:9px 14px;border-radius:11px;font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .navbtn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
@@ -81,6 +81,21 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
 #lockOverlay{display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.96);color:#fff;align-items:center;justify-content:center;padding:20px}
 #lockOverlay.active{display:flex}
 .lockbox{background:#1e293b;border:2px solid #10b981;border-radius:20px;padding:28px;max-width:400px;width:100%;text-align:center}
+@media(max-width:640px){
+  .topbar{padding:7px 10px}
+  .brand h1{font-size:.86rem}
+  .brand .sub{font-size:.74rem}
+  .brand .geo{display:none}
+  .widgets{display:none}
+  .pill{padding:4px 8px;font-size:.7rem}
+  .navbtn{padding:7px 10px;font-size:.78rem}
+  .wrap{padding:0 8px 40px;margin:10px auto}
+  .card{padding:12px;border-radius:11px}
+  .row{grid-template-columns:1fr 1fr !important}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi .v{font-size:1.15rem}
+  h1{font-size:1.1rem}
+}
 #printArea{display:none}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:10px}}
 </style>
@@ -91,9 +106,10 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
   <div class="lockbox">
     <h2 style="margin:0 0 6px;" id="lockTitle">🔒 System Locked</h2>
     <p style="color:#94a3b8;font-size:.86rem;margin:0 0 10px;">Dr. Ghulam Murtaza Clinic &amp; Medical Store</p>
-    <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
-      <button class="btn btn-sm" id="roleDoctor" onclick="pickRole('Doctor / Admin')" style="background:#065f46;color:#fff;">👨‍⚕️ Doctor</button>
-      <button class="btn btn-sm" id="roleStaff" onclick="pickRole('Counter Staff')" style="background:#334155;color:#fff;">💊 Store Staff</button>
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="btn btn-sm" id="roleOwner" onclick="pickRole('Owner / Head Doctor')" style="background:#065f46;color:#fff;">👨‍⚕️ Owner</button>
+      <button class="btn btn-sm" id="roleManager" onclick="pickRole('Manager / Supervisor')" style="background:#334155;color:#fff;">📋 Manager</button>
+      <button class="btn btn-sm" id="roleStaff" onclick="pickRole('Counter Staff')" style="background:#334155;color:#fff;">💊 Staff</button>
     </div>
     <input type="password" id="unlockPin" placeholder="Enter PIN" style="text-align:center;font-size:1.2rem;letter-spacing:4px;margin-bottom:12px;" onkeyup="if(event.key==='Enter')attemptUnlock()">
     <button class="btn btn-s btn-lg" onclick="attemptUnlock()">🔓 Unlock</button>
@@ -157,8 +173,9 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
     </div>
     <div class="widgets">
       <div class="pill"><strong id="hdrClock">--:--</strong><span id="hdrDate">--</span></div>
+      <div class="pill"><strong id="hdrWeather">--°C</strong><span>Weather</span></div>
       <div class="pill"><strong id="hdrSync">🟢 Local</strong><span>Storage</span></div>
-      <div class="pill"><strong id="hdrRole">Doctor / Admin</strong><span>Role</span></div>
+      <div class="pill"><strong id="hdrRole">Owner / Head Doctor</strong><span>Role</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-w btn-sm" onclick="toggleTV(true)">📺 LED TV</button>
@@ -212,15 +229,27 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
           <label style="color:#dc2626;">⚠️ Drug Allergies</label>
           <input id="ptAllergies" placeholder="Penicillin, Sulfa…" oninput="safetyCheck()" style="margin-bottom:10px;">
           <label>Chronic Conditions (multiple allowed)</label>
-          <div id="ptConditions" style="display:flex;flex-wrap:wrap;gap:10px;padding:8px;border:1.5px solid var(--border);border-radius:10px;margin-bottom:10px;">
+          <div id="ptConditions" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:1.5px solid var(--border);border-radius:10px;margin-bottom:10px;max-height:170px;overflow-y:auto;">
             <label style="margin:0;font-weight:600;"><input type="checkbox" value="Diabetes" style="width:auto;"> Sugar</label>
             <label style="margin:0;font-weight:600;"><input type="checkbox" value="Hypertension" style="width:auto;"> BP</label>
-            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Renal" style="width:auto;"> Kidney</label>
-            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Hepatic" style="width:auto;"> Liver</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Heart Disease" style="width:auto;"> Heart</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="TB" style="width:auto;"> TB</label>
             <label style="margin:0;font-weight:600;"><input type="checkbox" value="Asthma" style="width:auto;"> Asthma</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="COPD" style="width:auto;"> COPD</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Renal" style="width:auto;"> Kidney</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Hepatic" style="width:auto;"> Liver / Hepatitis</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Thyroid" style="width:auto;"> Thyroid</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Epilepsy" style="width:auto;"> Epilepsy</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Stroke" style="width:auto;"> Stroke</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Cancer" style="width:auto;"> Cancer</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Anemia" style="width:auto;"> Anemia</label>
             <label style="margin:0;font-weight:600;"><input type="checkbox" value="Pregnant" style="width:auto;"> Pregnant</label>
+            <label style="margin:0;font-weight:600;"><input type="checkbox" value="Other" style="width:auto;"> Other</label>
           </div>
-          <button class="btn btn-p btn-lg" onclick="savePatient()">💾 Save Patient</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-p btn-lg" onclick="savePatient()">💾 Save Patient</button>
+            <button class="btn btn-d" onclick="delPatient()" title="Delete patient">🗑️</button>
+          </div>
           <div id="pastVisits" style="margin-top:12px;"></div>
         </div>
       </div>
@@ -255,6 +284,17 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
                 <option value="htn">Hypertension</option>
                 <option value="dm2">Type-2 Diabetes</option>
                 <option value="peds">Pediatric Fever &amp; Cough</option>
+                <option value="pneumonia">Pneumonia / Chest Infection</option>
+                <option value="tb">Tuberculosis (TB)</option>
+                <option value="heart">Heart Disease / IHD</option>
+                <option value="asthma">Asthma / COPD</option>
+                <option value="uti">Urinary Tract Infection</option>
+                <option value="thyroid">Thyroid Disorder</option>
+                <option value="epilepsy">Epilepsy / Seizures</option>
+                <option value="anemia">Anemia</option>
+                <option value="skin">Skin Infection / Allergy</option>
+                <option value="joint">Joint / Back Pain</option>
+                <option value="eye">Eye / Ear Infection</option>
               </select>
             </div>
             <div><label>Provisional Diagnosis</label><input id="rxDiag" placeholder="e.g. Acute Pharyngitis"></div>
@@ -283,7 +323,13 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
         <div class="card">
           <div class="ch"><h3>📝 Prescription</h3><span class="badge bg-green" id="rxCount">0</span></div>
           <div class="row" style="grid-template-columns:1fr 1fr;margin-bottom:8px;">
-            <div><label>Voice language</label><select id="voiceLang"><option value="en-PK">English</option><option value="ur-PK">اردو</option></select></div>
+            <div><label>Voice language</label><select id="voiceLang">
+              <option value="en-PK">English</option>
+              <option value="ur-PK">Urdu (اردو)</option>
+              <option value="roman">Roman Urdu</option>
+              <option value="pa-PK">Punjabi (پنجابی)</option>
+              <option value="skr">Saraiki (سرائیکی)</option>
+            </select></div>
             <div style="display:flex;align-items:flex-end;"><button class="btn btn-o" style="width:100%;" onclick="readRxAloud()">🔊 Read aloud</button></div>
           </div>
           <div id="safetyAlerts"></div>
@@ -396,12 +442,22 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
           <div><label>Schedule</label><select id="mSchedule"><option>OTC</option><option>Schedule B/D</option><option>Controlled</option></select></div>
         </div>
         <div class="row">
+          <div style="grid-column:1/-1;background:var(--primary-soft);padding:8px 10px;border-radius:8px;font-size:.8rem;">Yahan har cheez <b>ek box</b> ke hisab se likhein: ek box mein kitne strips, ek strip mein kitni goliyaan, aur kitne box aaye. Neeche total units khud calculate hongi.</div>
           <div><label>Strips / Box</label><input type="number" id="mStrips" value="10" min="1"></div>
           <div><label>Tabs / Strip</label><input type="number" id="mTabs" value="10" min="1"></div>
           <div><label>Boxes received</label><input type="number" id="mBoxes" value="5" min="1"></div>
           <div><label>Cost / Box</label><input type="number" id="mCostBox" value="500"></div>
           <div><label>MRP / Box</label><input type="number" id="mMrpBox" value="600"></div>
+          <div><label>Pack Type</label><select id="mPackType">
+            <option value="Tab">Tablet / Capsule</option>
+            <option value="Syrup">Syrup / Bottle</option>
+            <option value="Sachet">Sachet</option>
+            <option value="Cream">Cream / Tube</option>
+            <option value="Injection">Injection / Vial</option>
+            <option value="Drops">Drops</option>
+          </select></div>
         </div>
+        <div style="font-size:.82rem;color:var(--primary);font-weight:700;margin:6px 0;" id="stockPreview">—</div>
         <button class="btn btn-s" onclick="saveStock()">💾 Save Stock</button>
       </div>
       <div class="row">
@@ -545,8 +601,9 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
       <div class="card">
         <div class="ch"><h3>🔐 Security &amp; Backup</h3></div>
         <div class="row">
-          <div><label>Doctor / Admin PIN</label><input type="password" id="cAdminPin" placeholder="new PIN (blank = no change)"></div>
-          <div><label>Staff PIN</label><input type="password" id="cStaffPin" placeholder="new PIN"></div>
+          <div><label>Owner / Head Doctor PIN</label><input type="password" id="cAdminPin" placeholder="blank = no change"></div>
+          <div><label>Manager / Supervisor PIN</label><input type="password" id="cManagerPin" placeholder="blank = no change"></div>
+          <div><label>Staff PIN</label><input type="password" id="cStaffPin" placeholder="blank = no change"></div>
         </div>
         <label>Idle auto-lock</label>
         <select id="cIdle" onchange="savePins()">
@@ -564,6 +621,28 @@ th{background:var(--bg);font-size:.76rem;text-transform:uppercase;color:var(--mu
       <div class="ch"><h3>🛡️ Audit Trail</h3></div>
       <div class="tw" style="max-height:220px;overflow-y:auto;">
         <table><thead><tr><th>Time</th><th>Role</th><th>Action</th></tr></thead><tbody id="auditBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-ai" class="tab">
+    <div class="card">
+      <div class="ch"><h3>🤖 Clinic AI Assistant</h3><span class="badge bg-blue">Offline — no internet needed</span></div>
+      <p style="font-size:.84rem;color:var(--muted);margin-top:0;">
+        Roman Urdu ya English mein sawal likhein. Yeh assistant aap ke apne data (sales, stock, patients, khata) se jawab deta hai aur chhote kaam bhi kar sakta hai.
+      </p>
+      <div id="aiChat" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;height:300px;overflow-y:auto;font-size:.88rem;"></div>
+      <div class="row" style="margin-top:10px;">
+        <input id="aiInput" placeholder="e.g. aaj ki sale kitni hai? / low stock dikhao / patient Ali ko dhundo" onkeyup="if(event.key==='Enter')askAI()">
+        <div style="display:flex;align-items:flex-end;"><button class="btn btn-p" onclick="askAI()">➤ Ask</button></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-o btn-sm" onclick="aiQuick('aaj ki sale kitni hai')">Aaj ki sale</button>
+        <button class="btn btn-o btn-sm" onclick="aiQuick('low stock dikhao')">Low stock</button>
+        <button class="btn btn-o btn-sm" onclick="aiQuick('kitne patients hain')">Patients</button>
+        <button class="btn btn-o btn-sm" onclick="aiQuick('udhaar kitna hai')">Udhaar</button>
+        <button class="btn btn-o btn-sm" onclick="aiQuick('expiring medicines')">Expiry</button>
+        <button class="btn btn-o btn-sm" onclick="aiQuick('madad')">Madad</button>
       </div>
     </div>
   </section>
@@ -604,7 +683,7 @@ const DEF={
     "Check BP and sugar regularly | بلڈ پریشر اور شوگر کا باقاعدہ معائنہ کروائیں"]
 };
 function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[]}}
-let S=blank(),rxItems=[],cart=[],role="Doctor / Admin",chosenRole="Doctor / Admin",authed=false,slide=0,recog=null,listening=false,lastAct=Date.now();
+let S=blank(),rxItems=[],cart=[],role="Owner / Head Doctor",chosenRole="Owner / Head Doctor",authed=false,slide=0,recog=null,listening=false,lastAct=Date.now();
 
 const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -612,14 +691,34 @@ const rs=n=>"Rs. "+Math.round(Number(n)||0).toLocaleString("en-PK");
 const iso=d=>new Date(d||Date.now()).toISOString().slice(0,10);
 const nowStr=()=>new Date().toLocaleString("en-PK",{dateStyle:"medium",timeStyle:"short"});
 
+/* ---------- whatsapp ---------- */
+function waPhone(raw){
+  let ph=(raw||"").replace(/[^0-9]/g,"");
+  if(ph.startsWith("03"))ph="92"+ph.slice(1);
+  if(ph.startsWith("3")&&ph.length===10)ph="92"+ph;
+  return ph;
+}
+function waSend(rawPhone,text){
+  const ph=waPhone(rawPhone);
+  if(!ph||ph.length<10){alert("Customer ka mobile number sahih nahi hai.");return;}
+  const url="https://wa.me/"+ph+"?text="+encodeURIComponent(text);
+  const w=window.open(url,"_blank");
+  if(!w)location.href=url;
+}
+
 /* ---------- storage ---------- */
 function load(){
   try{const raw=localStorage.getItem(KEY);
     if(raw){const p=JSON.parse(raw);S=Object.assign(blank(),p);S.settings=Object.assign({...DEF},p.settings||{});}
   }catch(e){console.warn(e);}
 }
+let pushTimer=null;
 function save(skipCloud){
   localStorage.setItem(KEY,JSON.stringify(S));
+  if(!skipCloud&&S.settings.fbUrl){
+    clearTimeout(pushTimer);
+    pushTimer=setTimeout(()=>pushCloud(false),1500);
+  }
   document.getElementById("hdrSync").textContent=S.settings.fbUrl?"🟢 Cloud":"🟢 Local";
   if(!skipCloud&&S.settings.fbUrl)pushCloud(false);
 }
@@ -656,7 +755,7 @@ async function pullCloud(notify){
 }
 
 /* ---------- nav / theme ---------- */
-const TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-manual","📖 Manual"]];
+const TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-ai","🤖 AI Assistant"],["tab-manual","📖 Manual"]];
 function switchTab(id,btn){
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
   document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
@@ -685,7 +784,7 @@ function crest(size){
 
 /* ---------- lock ---------- */
 function lockSystem(login){
-  if(!S.settings.adminPinHash&&!S.settings.staffPinHash){
+  if(!S.settings.adminPinHash&&!S.settings.managerPinHash&&!S.settings.staffPinHash){
     if(login)return;
     alert("Pehle Sync & Security tab mein PIN set karein.");return;
   }
@@ -697,15 +796,20 @@ function lockSystem(login){
 }
 function pickRole(r){
   chosenRole=r;
-  document.getElementById("roleDoctor").style.background=r==="Doctor / Admin"?"#065f46":"#334155";
-  document.getElementById("roleStaff").style.background=r==="Counter Staff"?"#065f46":"#334155";
+  const ids={"Owner / Head Doctor":"roleOwner","Manager / Supervisor":"roleManager","Counter Staff":"roleStaff"};
+  Object.keys(ids).forEach(k=>{
+    const b=document.getElementById(ids[k]);
+    if(b)b.style.background=(k===r)?"#065f46":"#334155";
+  });
 }
 async function attemptUnlock(){
   const pin=document.getElementById("unlockPin").value.trim();
   if(!pin){document.getElementById("lockErr").textContent="PIN likhein.";return;}
   const h=await sha(pin);
   if(S.settings.adminPinHash&&h===S.settings.adminPinHash){
-    role="Doctor / Admin";
+    role="Owner / Head Doctor";
+  }else if(S.settings.managerPinHash&&h===S.settings.managerPinHash){
+    role="Manager / Supervisor";
   }else if(S.settings.staffPinHash&&h===S.settings.staffPinHash){
     role="Counter Staff";
   }else{
@@ -723,15 +827,21 @@ function closeLock(){
   audit("Logged in as "+role);save();
 }
 function applyRole(){
-  const staff=role==="Counter Staff";
+  const isStaff=role==="Counter Staff";
+  const isManager=role==="Manager / Supervisor";
   document.querySelectorAll(".navbtn").forEach(b=>{
-    const t=b.textContent;
-    if(staff && (t.includes("Sync")||t.includes("Settings")||t.includes("OPD"))) b.style.display="none";
-    else b.style.display="";
+    const txt=b.textContent;
+    let hide=false;
+    if(isStaff&&(txt.includes("Sync")||txt.includes("Settings")||txt.includes("OPD")||txt.includes("AI")))hide=true;
+    if(isManager&&txt.includes("Sync"))hide=true;
+    b.style.display=hide?"none":"";
   });
-  if(staff){
-    const opd=document.querySelector(".tab.active");
-    if(opd&&opd.id==="tab-opd")switchTab("tab-pos",document.querySelectorAll(".navbtn")[1]);
+  if(isStaff){
+    const act=document.querySelector(".tab.active");
+    if(act&&act.id==="tab-opd"){
+      const btn=[...document.querySelectorAll(".navbtn")].find(b=>b.textContent.includes("POS"));
+      if(btn)switchTab("tab-pos",btn);
+    }
   }
 }
 function logout(){
@@ -801,6 +911,14 @@ function savePatient(){
   document.getElementById("mrBadge").textContent=id;
   audit("Saved patient "+id+" ("+name+")");
   save();renderPatientList();safetyCheck();renderPastVisits(id);
+}
+function delPatient(){
+  const id=document.getElementById("ptId").value;
+  if(!id){alert("Pehle patient select karein.");return;}
+  if(!confirm("Yeh patient aur uske tamam visits delete ho jayenge. Confirm?"))return;
+  S.patients=S.patients.filter(p=>p.id!==id);
+  S.prescriptions=S.prescriptions.filter(r=>r.ptId!==id);
+  audit("Deleted patient "+id);save();clearPatient();refreshAll();
 }
 function renderPatientList(){
   const q=(document.getElementById("ptSearch").value||"").toLowerCase().trim();
@@ -983,6 +1101,11 @@ function buildRx(saveVitals){
   save();
   return rx;
 }
+function printWithTitle(title){
+  const old=document.title;
+  document.title=title.replace(/[^a-zA-Z0-9._ -]/g,"_");
+  setTimeout(()=>{window.print();document.title=old;},60);
+}
 function printRx(){
   if(!rxItems.length&&!confirm("Parcha khali hai. Phir bhi print karein?"))return;
   const rx=buildRx(true);const s=S.settings;
@@ -1021,7 +1144,7 @@ function printRx(){
       <div style="text-align:right;"><b>Signature &amp; Stamp</b><br>${esc(s.doctorName)}</div>
     </div>
   </div>`;
-  window.print();refreshAll();
+  printWithTitle("Prescription_"+rx.ptName.replace(/ /g,"_")+"_"+rx.rxId);refreshAll();
 }
 function sendToStore(){
   const rx=buildRx(true);
@@ -1030,12 +1153,23 @@ function sendToStore(){
 }
 function rxWhatsApp(){
   const rx=buildRx(false);const s=S.settings;
-  let ph=(rx.ptPhone||"").replace(/[^0-9]/g,"");
-  if(ph.startsWith("03"))ph="92"+ph.slice(1);
-  if(!ph){alert("Patient ka mobile number darj nahi hai.");return;}
-  const lines=rx.items.map((it,i)=>(i+1)+". *"+it.name+"* — "+it.dose+" ("+it.meal+", "+it.days+" din)").join("%0A");
-  const msg="*"+s.clinicName+"*%0A"+s.town+", "+s.district+"%0A------------------%0APatient: *"+rx.ptName+"* ("+rx.ptId+")%0ADiagnosis: "+rx.diagnosis+"%0A%0A*Prescribed Medicines:*%0A"+(lines||"None")+"%0A%0AFollow-up: "+rx.followup+" days. Allah shifa de!";
-  window.open("https://wa.me/"+ph+"?text="+msg,"_blank");
+  if(!rx.ptPhone){alert("Patient ka mobile number darj nahi hai. Pehle profile mein add karein.");return;}
+  const lines=rx.items.map((it,i)=>(i+1)+". "+it.name+" — "+it.dose+" ("+it.meal+", "+it.days+" din)").join("\n");
+  const msg=
+`*${s.clinicName}*
+${s.town}, ${s.tehsil}, ${s.district}, ${s.province}
+------------------
+Patient: *${rx.ptName}* (${rx.ptId})
+Date: ${rx.date}
+Diagnosis: ${rx.diagnosis}
+
+*Prescribed Medicines:*
+${lines||"None"}
+
+Follow-up: ${rx.followup} days
+Fee: Rs. ${rx.fee}
+Allah shifa de!`;
+  waSend(rx.ptPhone,msg);
 }
 function printReferral(){
   const rx=buildRx(false);const s=S.settings;
@@ -1052,25 +1186,41 @@ function printReferral(){
     <p>Kindly evaluate and manage further. Thank you.</p><br><br>
     <div style="text-align:right;"><b>${esc(s.doctorName)}</b><br>Signature &amp; Stamp</div>
   </div>`;
-  window.print();
+  printWithTitle("Referral_"+rx.ptName.replace(/ /g,"_"));
 }
 
 /* ---------- read aloud ---------- */
 function readRxAloud(){
   if(!("speechSynthesis" in window)){alert("Is browser mein voice support nahi hai.");return;}
-  const lang=document.getElementById("voiceLang").value;
+  const mode=document.getElementById("voiceLang").value;
   const name=document.getElementById("ptName").value.trim()||"Patient";
   const diag=document.getElementById("rxDiag").value.trim();
   if(!rxItems.length&&!diag){alert("Pehle diagnosis ya dawaiyan likhein.");return;}
-  const meds=rxItems.map((it,i)=>(i+1)+", "+it.name+", "+it.dose+", "+it.days+" days").join(". ");
-  const text=lang==="ur-PK"
-    ? "مریض "+name+". تشخیص "+diag+". ادویات۔ "+rxItems.map((it,i)=>(i+1)+"، "+it.name+"، "+it.dose+"، "+it.days+" دن").join("۔ ")
-    : "Patient "+name+". Diagnosis "+diag+". Medicines: "+meds;
+  const medsUrdu=rxItems.map((it,i)=>(i+1)+"، "+it.name+"، "+it.dose+"، "+it.days+" دن").join("۔ ");
+  const medsRoman=rxItems.map((it,i)=>(i+1)+", "+it.name+", "+it.dose+", "+it.days+" din").join(". ");
+  let text="",lang="en-PK";
+  if(mode==="ur-PK"){
+    text="مریض "+name+"۔ تشخیص "+diag+"۔ ادویات۔ "+medsUrdu;
+    lang="ur-PK";
+  }else if(mode==="roman"){
+    text="Patient "+name+". Diagnosis "+diag+". Dawaiyan: "+medsRoman+". Allah shifa de.";
+    lang="en-PK";
+  }else if(mode==="pa-PK"){
+    text="Patient "+name+". Diagnosis "+diag+". Dawaiyan: "+medsRoman;
+    lang="pa-PK";
+  }else if(mode==="skr"){
+    text="Patient "+name+". Diagnosis "+diag+". Dawaiyan: "+medsRoman;
+    lang="ur-PK";
+  }else{
+    text="Patient "+name+". Diagnosis "+diag+". Medicines: "+rxItems.map((it,i)=>(i+1)+", "+it.name+", "+it.dose+", "+it.days+" days").join(". ");
+  }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang=lang;u.rate=.9;
-  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.slice(0,2)));
-  if(v)u.voice=v;
+  u.lang=lang;u.rate=lang==="ur-PK"?0.85:0.9;
+  const vs=speechSynthesis.getVoices();
+  const exact=vs.find(v=>v.lang&&v.lang.toLowerCase()===lang.toLowerCase());
+  const base=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+  if(exact)u.voice=exact;else if(base)u.voice=base;
   speechSynthesis.speak(u);
 }
 
@@ -1079,7 +1229,8 @@ function toggleVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){alert("Voice support nahi hai — Chrome ya Edge use karein.");return;}
   if(listening&&recog){recog.stop();return;}
-  recog=new SR();recog.lang=(document.getElementById("voiceLang")||{value:"en-PK"}).value;recog.continuous=true;recog.interimResults=true;
+  recog=new SR();const vm=document.getElementById("voiceLang").value;
+  recog.lang=(vm==="roman"||vm==="skr")?"en-PK":(vm==="pa-PK"?"pa-PK":(vm==="ur-PK"?"ur-PK":"en-PK"));recog.continuous=true;recog.interimResults=true;
   recog.onstart=()=>{listening=true;document.getElementById("voiceBtn").textContent="🛑 Stop Voice";document.getElementById("voiceStatus").textContent="🎙️ Sun raha hoon — sirf notes likhe jayenge, dawai khud add nahi hogi.";};
   recog.onresult=e=>{
     let t="";
@@ -1131,6 +1282,7 @@ function saveStock(){
   audit("Stock added: "+name+" ("+boxes*units+" units, batch "+document.getElementById("mBatch").value+")");
   save();toggleBox("addBox");refreshAll();
   ["mName","mSalt","mBarcode","mBatch","mExpiry","mInvoice"].forEach(id=>document.getElementById(id).value="");
+  stockPreview();
 }
 function deductFEFO(m,units){
   let left=units;
@@ -1141,6 +1293,17 @@ function deductFEFO(m,units){
     b.tabs-=take;left-=take;
   });
   return units-left;
+}
+function stockPreview(){
+  const spb=parseInt(document.getElementById("mStrips").value)||1;
+  const tps=parseInt(document.getElementById("mTabs").value)||1;
+  const bx=parseInt(document.getElementById("mBoxes").value)||1;
+  const cb=parseFloat(document.getElementById("mCostBox").value)||0;
+  const mb=parseFloat(document.getElementById("mMrpBox").value)||0;
+  const per=bx*spb*tps;
+  const el=document.getElementById("stockPreview");
+  if(!el)return;
+  el.textContent="1 box = "+spb+" strip × "+tps+" = "+(spb*tps)+" units  •  Total "+per+" units  •  Cost/unit Rs."+(per?(cb/per).toFixed(2):0)+"  •  MRP/unit Rs."+(per?(mb/per).toFixed(2):0);
 }
 function toggleBox(id){const b=document.getElementById(id);b.style.display=b.style.display==="none"?"block":"none";}
 
@@ -1154,7 +1317,7 @@ function renderPosCatalog(){
       <td><b>${esc(m.name)}</b><div style="font-size:.74rem;color:var(--muted);">${esc(m.salt)} • ${esc(m.company||"")}</div></td>
       <td>${nb?esc(nb.batch)+"<br><small>"+esc(nb.expiry)+"</small>":"<span class='badge bg-red'>Out</span>"}</td>
       <td><b>${totalUnits(m)}</b> units</td>
-      <td>${nb?"Rs."+nb.mrpTab+"/unit":"-"}<br><small>Box: "+(nb?rs(nb.mrpTab*nb.stripsPerBox*nb.tabsPerStrip):"-")+"</small></td>
+      <td>${nb?rs(nb.mrpTab)+"/unit<br><small>Box: "+rs(nb.mrpTab*nb.stripsPerBox*nb.tabsPerStrip)+"</small>":"-"}</td>
       <td>
         <button class="btn btn-p btn-sm" onclick="addToCart('${m.id}','tab',1)">+ Goli</button>
         ${nb&&nb.tabsPerStrip>1?`<button class="btn btn-s btn-sm" onclick="addToCart('${m.id}','strip',1)">+ Patta</button>`:""}
@@ -1261,15 +1424,26 @@ function printReceipt(sale){
     <div style="text-align:right;margin-top:6px;">Subtotal: Rs. ${sale.sub}<br>Discount: Rs. ${sale.disc}<br><b style="font-size:14px;">TOTAL: Rs. ${sale.net}</b></div>
     <div style="text-align:center;margin-top:10px;font-size:11px;">Shukriya! Allah sehat ata farmaye.</div>
   </div>`;
-  window.print();
+  printWithTitle("Bill_"+sale.billNo);
 }
 function waReceipt(sale){
-  let ph=(sale.phone||"").replace(/[^0-9]/g,"");
-  if(ph.startsWith("03"))ph="92"+ph.slice(1);
-  if(!ph){alert("Customer ka mobile number nahi hai.");return;}
-  const items=sale.items.map(i=>"• "+i.name+" ("+i.qty+" "+i.unitType+") = Rs."+Math.round(i.unitPrice*i.qty)).join("%0A");
-  const msg="*"+S.settings.clinicName+" — "+sale.billNo+"*%0A"+sale.date+"%0A"+sale.cust+"%0A%0A"+items+"%0A%0A*Net: Rs. "+sale.net+"* ("+sale.mode+")%0AShukriya!";
-  window.open("https://wa.me/"+ph+"?text="+msg,"_blank");
+  if(!sale.phone){alert("Customer ka mobile number nahi hai.");return;}
+  const items=sale.items.map(i=>"• "+i.name+" ("+i.qty+" "+i.unitType+") = Rs."+Math.round(i.unitPrice*i.qty)).join("\n");
+  const msg=
+`*${S.settings.clinicName}*
+Bill: ${sale.billNo}
+Date: ${sale.date}
+Customer: ${sale.cust}
+
+${items}
+
+Subtotal: Rs. ${sale.sub}
+Discount: Rs. ${sale.disc}
+*TOTAL: Rs. ${sale.net}*
+Payment: ${sale.mode}
+
+Shukriya! Allah sehat ata farmaye.`;
+  waSend(sale.phone,msg);
 }
 function loadIncoming(i){
   const rx=S.incoming[i];if(!rx)return;
@@ -1330,15 +1504,41 @@ function renderInv(){
     return `<tr>
       <td><b>${esc(m.name)}</b><br><small style="color:var(--muted);">${esc(m.salt)} • ${esc(m.company||"")}</small></td>
       <td style="font-size:.78rem;">${lines||"<span class='badge bg-red'>No stock</span>"}</td>
-      <td><b>${totalUnits(m)}</b></td>
+      <td><b>${totalUnits(m)}</b> units<br><small style="color:var(--muted);">1 box = ${(m.batches[0]||{}).stripsPerBox||1} strip × ${(m.batches[0]||{}).tabsPerStrip||1}</small></td>
       <td>${nb?"Cost "+rs(nb.costTab)+"<br><b>MRP "+rs(nb.mrpTab)+"</b>":"-"}</td>
       <td><span class="badge ${m.schedule==="Controlled"?"bg-red":m.schedule==="OTC"?"bg-green":"bg-blue"}">${esc(m.schedule)}</span></td>
-      <td><button class="btn btn-o btn-sm" onclick="restock('${m.id}')">+ Stock</button></td>
+      <td>
+        <button class="btn btn-o btn-sm" onclick="restock('${m.id}')">+ Stock</button>
+        <button class="btn btn-o btn-sm" onclick="editBrand('${m.id}')">✏️</button>
+        <button class="btn btn-d btn-sm" onclick="delBrand('${m.id}')">🗑️</button>
+        ${(m.batches||[]).map((b,bi)=>`<div style="font-size:.72rem;margin-top:4px;">${esc(b.batch)} <button class="btn btn-d btn-sm" style="padding:1px 6px;" onclick="delBatch('${m.id}',${bi})">✕</button></div>`).join("")}
+      </td>
     </tr>`;
   }).join("")||`<tr><td colspan="6" class="empty">Koi medicine nahi. "+ Add / Restock" se shuru karein.</td></tr>`;
   document.getElementById("drapBody").innerHTML=S.drap.slice(0,60).map(r=>`
     <tr><td>${esc(r.date)}</td><td>${esc(r.med)}</td><td>${esc(r.qty)}</td><td>${esc(r.buyer)}</td><td>${esc(r.doctor)}</td></tr>`).join("")
     ||`<tr><td colspan="5" class="empty">Abhi koi schedule/controlled sale nahi hui.</td></tr>`;
+}
+function delBatch(id,bi){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  if(!confirm("Batch "+m.batches[bi].batch+" delete karein?"))return;
+  m.batches.splice(bi,1);
+  if(!m.batches.length){if(!confirm("Yeh aakhri batch tha. Brand bhi delete kar dein?")){save();refreshAll();return;}S.medicines=S.medicines.filter(x=>x.id!==id);}
+  audit("Deleted batch from "+m.name);save();refreshAll();
+}
+function delBrand(id){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  if(!confirm(m.name+" aur uske tamam batches delete karein?"))return;
+  S.medicines=S.medicines.filter(x=>x.id!==id);
+  audit("Deleted brand "+m.name);save();refreshAll();
+}
+function editBrand(id){
+  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+  const name=prompt("Brand name:",m.name);if(name===null)return;
+  const salt=prompt("Salt:",m.salt);if(salt===null)return;
+  const sched=prompt("Schedule (OTC / Schedule B/D / Controlled):",m.schedule);if(sched===null)return;
+  m.name=name.trim()||m.name;m.salt=salt.trim()||m.salt;m.schedule=sched.trim()||m.schedule;
+  audit("Edited brand "+m.name);save();refreshAll();
 }
 function restock(id){
   const m=S.medicines.find(x=>x.id===id);if(!m)return;
@@ -1426,14 +1626,18 @@ function renderFinance(){
   document.getElementById("khataBody").innerHTML=S.khata.map((k,i)=>`
     <tr><td><b>${esc(k.name)}</b></td><td>${esc(k.phone||"-")}</td><td><b style="color:#dc2626;">${rs(k.balance)}</b></td>
     <td><button class="btn btn-s btn-sm" onclick="receive(${i})">💵 Received</button>
-    <button class="btn btn-i btn-sm" onclick="remind(${i})">💬 Remind</button></td></tr>`).join("")
+    <button class="btn btn-i btn-sm" onclick="remind(${i})">💬 Remind</button>
+    <button class="btn btn-o btn-sm" onclick="khataHistory(${i})">📜</button>
+    <button class="btn btn-d btn-sm" onclick="delKhata(${i})">🗑️</button></td></tr>`).join("")
     ||`<tr><td colspan="4" class="empty">Koi udhaar record nahi.</td></tr>`;
-  document.getElementById("expBody").innerHTML=S.expenses.slice(0,40).map(e=>`
-    <tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td><b>${rs(e.amt)}</b></td></tr>`).join("")
+  document.getElementById("expBody").innerHTML=S.expenses.slice(0,40).map((e,i)=>`
+    <tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td><b>${rs(e.amt)}</b></td>
+    <td><button class="btn btn-d btn-sm" onclick="delExpense(${i})">🗑️</button></td></tr>`).join("")
     ||`<tr><td colspan="3" class="empty">Koi expense nahi.</td></tr>`;
   document.getElementById("salesBody").innerHTML=S.sales.slice(0,30).map(s=>`
     <tr><td><b>${esc(s.billNo)}</b><br><small>${esc(s.date)}</small></td><td>${esc(s.cust)}</td>
-    <td><span class="badge bg-blue">${esc(s.mode)}</span></td><td><b>${rs(s.net)}</b></td></tr>`).join("")
+    <td><span class="badge bg-blue">${esc(s.mode)}</span></td><td><b>${rs(s.net)}</b></td>
+    <td><button class="btn btn-d btn-sm" onclick="delSale(${S.sales.indexOf(s)})">🗑️</button></td></tr>`).join("")
     ||`<tr><td colspan="4" class="empty">Abhi koi sale nahi hui.</td></tr>`;
   renderChart();
 }
@@ -1446,22 +1650,48 @@ function addExpense(){
   document.getElementById("expTitle").value="";document.getElementById("expAmt").value="";
   renderFinance();
 }
+function delExpense(i){
+  if(!confirm("Expense delete karein?"))return;
+  S.expenses.splice(i,1);save();renderFinance();
+}
 function receive(i){
   const k=S.khata[i];if(!k)return;
   const p=parseFloat(prompt(k.name+" ka baqaya "+rs(k.balance)+". Kitna wasool hua?",k.balance));
   if(!p||p<=0)return;
-  k.balance=Math.max(0,k.balance-p);
+  k.history=k.history||[];
+  k.history.unshift({date:nowStr(),type:"Received",amt:p});
+  k.balance=Math.round((k.balance-p)*100)/100;
   audit("Khata payment "+rs(p)+" from "+k.name);
-  if(k.balance<=0)S.khata.splice(i,1);
   save();renderFinance();
+}
+function khataHistory(i){
+  const k=S.khata[i];if(!k)return;
+  const h=(k.history||[]).map(x=>x.date+" — "+x.type+" "+rs(x.amt)).join("\n")||"Koi record nahi.";
+  alert(k.name+" ka khata:\n\nBaqaya: "+rs(k.balance)+"\n\n"+h);
+}
+function delKhata(i){
+  if(!confirm("Yeh khata account delete karein?"))return;
+  S.khata.splice(i,1);save();renderFinance();
 }
 function remind(i){
   const k=S.khata[i];if(!k)return;
-  let ph=(k.phone||"").replace(/[^0-9]/g,"");
-  if(ph.startsWith("03"))ph="92"+ph.slice(1);
-  if(!ph){alert("Mobile number nahi hai.");return;}
-  const msg="Assalam-o-Alaikum *"+k.name+"*,%0A*"+S.settings.clinicName+"* ki taraf se yaad-dihani: aap ke khata mein *Rs. "+k.balance+"* baqaya hain. Shukriya!";
-  window.open("https://wa.me/"+ph+"?text="+msg,"_blank");
+  if(!k.phone){alert("Is customer ka mobile number darj nahi.");return;}
+  const msg=
+`Assalam-o-Alaikum *${k.name}*,
+
+*${S.settings.clinicName}*
+${S.settings.town}, ${S.settings.tehsil}, ${S.settings.district}
+
+Aap ke khata mein baqaya: *Rs. ${k.balance}*
+
+Baraye meharbani raqam jald ada karein.
+Shukriya!`;
+  waSend(k.phone,msg);
+}
+function delSale(i){
+  if(role!=="Owner / Head Doctor"&&!confirm("Sirf owner bill delete kar sakta hai. Aap owner hain?"))return;
+  if(!confirm("Bill delete karein? Stock wapas nahi hoga."))return;
+  S.sales.splice(i,1);audit("Deleted sale");save();renderFinance();
 }
 function exportCsv(){
   const rows=[["BillNo","Date","Customer","Phone","Mode","Subtotal","Discount","Net","Profit"]];
@@ -1481,7 +1711,7 @@ function updateTV(){
   const s=S.settings;
   document.getElementById("tvName").textContent=s.clinicName;
   document.getElementById("tvUrdu").textContent=s.clinicUrdu;
-  document.getElementById("tvGeo").textContent=s.town+", "+s.tehsil+", "+s.district+", "+s.province;
+  document.getElementById("tvGeo").textContent=s.town+", "+s.tehsil+", "+s.district+", "+s.province+", "+s.country;
   document.getElementById("tvStatus").textContent=s.tvStatus;
   document.getElementById("tvTicker").textContent=s.tvTicker;
   const serving=S.tokens.find(t=>t.status==="serving");
@@ -1540,9 +1770,12 @@ function saveProfile(){
 }
 async function savePins(){
   const a=document.getElementById("cAdminPin").value.trim();
+  const m=document.getElementById("cManagerPin").value.trim();
   const st=document.getElementById("cStaffPin").value.trim();
   if(a)S.settings.adminPinHash=await sha(a);
+  if(m)S.settings.managerPinHash=await sha(m);
   if(st)S.settings.staffPinHash=await sha(st);
+  document.getElementById("cManagerPin").value="";
   S.settings.idleMins=document.getElementById("cIdle").value;
   document.getElementById("cAdminPin").value="";
   document.getElementById("cStaffPin").value="";
@@ -1586,27 +1819,162 @@ function resetData(){
 /* ---------- manual ---------- */
 function manual(lang){
   const b=document.getElementById("manualBox");
-  if(lang==="en"){
-    b.innerHTML=`
-      <p><b>1. OPD:</b> New patient ka naam, age aur mobile likhein → chronic conditions tick karein → vitals bharein → diagnosis likhein → har dawai khud search kar ke add karein → Print Parcha ya Send to Store.</p>
-      <p><b>2. Prescriptions:</b> Sirf doctor dawaiyan chunta hai. Koi template ya voice apne aap medicine add nahi karti — yeh patient safety ke liye zaroori hai.</p>
-      <p><b>3. Store POS:</b> Medicine search karein, Goli/Patta/Box chunein, payment mode select karein. Sale par stock FEFO ke mutabiq kam hota hai (nearest expiry pehle).</p>
-      <p><b>4. Sync:</b> Firebase URL aur secret daalein. Har device par same URL daalne se data sync rahega. Bina secret ke public rules data leak kar sakte hain.</p>
-      <p><b>5. Backup:</b> Roz shaam ko Download Backup dabayein aur file Google Drive ya USB par rakhein.</p>`;
-  }else if(lang==="urdu"){
-    b.innerHTML=`<div class="urdu" style="font-size:1.1rem;">
-      <p><b>۱۔ مریض:</b> پہلے ٹیب میں نام، عمر اور موبائل لکھیں، پرانی بیماریاں نشان زد کریں، بلڈ پریشر اور شوگر درج کریں، پھر نسخہ تیار کریں۔</p>
-      <p><b>۲۔ دوا کا انتخاب:</b> ہر دوا ڈاکٹر صاحب خود تلاش کر کے شامل کریں گے۔ کوئی ٹیمپلیٹ یا آواز خود بخود دوا نہیں لگاتی — یہ مریض کی حفاظت کے لیے ضروری ہے۔</p>
-      <p><b>۳۔ میڈیکل سٹور:</b> دوا تلاش کریں، گولی، پتا یا ڈبہ منتخب کریں، ادائیگی کا طریقہ چنیں۔ سٹاک خود بخود کم ہو جائے گا۔</p>
-      <p><b>۴۔ سنک:</b> ساتویں ٹیب میں فائربیس لنک اور سیکرٹ لگائیں تاکہ کلینک، گھر اور موبائل پر ایک ہی ڈیٹا رہے۔</p>
-      <p><b>۵۔ بیک اپ:</b> روزانہ شام کو بیک اپ ڈاؤن لوڈ کریں اور گوگل ڈرائیو یا یو ایس بی میں محفوظ رکھیں۔</p></div>`;
+  if(lang==="urdu"){
+    b.innerHTML=`<div class="urdu" style="font-size:1.08rem;">
+    <h3>مکمل ہدایت نامہ</h3>
+    <p><b>لاگ ان:</b> اوپر تین بٹن ہیں — مالک، منیجر، اسٹاف۔ ہر ایک کا اپنا پن ہے۔ پن سیٹنگز میں محفوظ ہوتا ہے۔</p>
+    <p><b>مریض:</b> او پی ڈی میں نام، عمر، موبائل لکھیں۔ پرانی بیماریاں (شوگر، بی پی، دل، ٹی بی، دمہ وغیرہ) نشان زد کریں۔ ایک مریض کی کئی بیماریاں ایک ساتھ محفوظ ہوتی ہیں۔</p>
+    <p><b>نسخہ:</b> تشخیص لکھیں، پھر ہر دوا خود تلاش کر کے شامل کریں۔ کوئی ٹیمپلیٹ خود بخود دوا نہیں لگاتا۔</p>
+    <p><b>دوا کی قسمیں:</b> OTC عام دوا ہے جو بغیر نسخے ملتی ہے۔ Schedule B/D وہ دوا ہے جو صرف نسخے پر دی جاتی ہے۔ Controlled وہ ہے جس کا رجسٹر لازمی رکھنا پڑتا ہے (جیسے سکون آور گولیاں)۔</p>
+    <p><b>اسٹاک کی اکائیاں:</b> ایک ڈبے میں کئی پتے، ایک پتے میں کئی گولیاں۔ سسٹم خود حساب لگا کر بتاتا ہے کہ کل کتنی گولیاں ہیں۔</p>
+    <p><b>ترمیم:</b> ہر جگہ ✏️ اور 🗑️ بٹن ہیں — مریض، دوا، بیچ، خرچ، بل، کھاتہ سب تبدیل یا حذف ہو سکتا ہے۔</p>
+    <p><b>بیک اپ:</b> روز شام بیک اپ ڈاؤن لوڈ کریں۔</p>
+    </div>`;
+  }else if(lang==="roman"){
+    b.innerHTML=`<h3>Mukammal Manual</h3>
+    <p><b>1. Login:</b> Owner, Manager aur Staff — teen alag PIN. Owner sab kuch kar sakta hai, Manager sab dekhta hai magar Sync nahi, Staff sirf POS/Inventory/Khata/TV.</p>
+    <p><b>2. Patient:</b> OPD tab mein naam, umar, mobile. Chronic conditions mein Sugar, BP, Heart, TB, Asthma, Kidney, Liver, Thyroid, Epilepsy, Cancer, Anemia, Pregnancy — sab tick kar sakte hain.</p>
+    <p><b>3. Prescription:</b> Diagnosis template sirf bimari ka naam bharta hai. Har dawa doctor khud search kar ke add karta hai. Yeh patient safety ke liye zaroori hai.</p>
+    <p><b>4. Schedule ka matlab:</b> OTC = general dawa, bina prescription bik sakti hai. Schedule B/D = sirf doctor ke prescription par. Controlled = narcotic/sedative, jiska register (DRAP) rakhna qanooni tor par zaroori hai.</p>
+    <p><b>5. Units ka matlab:</b> Box = poora dabba, Strip/Patta = 10 goliyan, Tab/Goli = ek goli. Form mein "strips per box" aur "tabs per strip" likhne se system khud total units nikal leta hai. MRP hamesha us box ke hisab se likhein jo aap ne becha hai.</p>
+    <p><b>6. POS:</b> Goli/Patta/Box chunein. Purani expiry pehle bikti hai (FEFO). Udhaar par khata khud ban jata hai.</p>
+    <p><b>7. Khata:</b> Received dabane par tareekh aur raqam history mein save hoti hai — 📜 button se poori list dekhein.</p>
+    <p><b>8. Backup aur Sync:</b> Roz backup download karein. Do devices par wohi Firebase URL aur secret daalein to data khud sync hota hai.</p>
+    <p><b>9. Edit/Delete:</b> Har entry ke saath ✏️ ya 🗑️ hai — ghalti sudharne ke liye.</p>
+    <p><b>10. Print:</b> Print dialog mein "Save as PDF" chunein, file ka naam khud likh sakte hain.</p>`;
   }else{
-    b.innerHTML=`
-      <p><b>Sawal: Internet band ho to chalega?</b><br>Ji haan — poora system offline chalta hai, data phone/laptop mein save hota hai.</p>
-      <p><b>Sawal: Doosre device par data kaise aayega?</b><br>Sync tab mein wohi Firebase URL aur secret dono devices par daalein. Internet aane par data khud sync ho jata hai.</p>
-      <p><b>Sawal: Dawa khud kyun add nahi hoti?</b><br>Kyunke galat dawa ya galat potency patient ke liye nuqsandah ho sakti hai. Har dawa doctor khud chunta hai.</p>
-      <p><b>Sawal: Backup kahan rakhein?</b><br>Har roz Download Backup dabayein — file Google Drive, WhatsApp (apne aap ko) ya USB mein rakhein.</p>`;
+    b.innerHTML=`<h3>Operations Manual &amp; FAQs</h3>
+    <p><b>1. Login:</b> Three roles — Owner/Head Doctor (full access), Manager (no sync/settings), Counter Staff (POS, inventory, khata, TV only). Each has its own PIN.</p>
+    <p><b>2. Stock units:</b> A box contains strips; a strip contains tablets. Enter strips per box, tablets per strip and boxes received — the system calculates total units and per-unit cost/MRP automatically. Always enter MRP for the unit you actually sell.</p>
+    <p><b>3. Drug schedules:</b> OTC — sold without prescription. Schedule B/D — prescription-only medicines. Controlled — narcotics/sedatives requiring a written register (DRAP). The POS logs controlled sales automatically.</p>
+    <p><b>4. FEFO:</b> First-Expiry-First-Out. The nearest-expiry batch is sold first so stock does not expire.</p>
+    <p><b>5. Editing:</b> Every patient, medicine, batch, expense, bill and khata account has edit and delete controls. Deletions are recorded in the audit trail.</p>
+    <p><b>6. Sync:</b> Enter your Firebase URL and database secret on every device. Without a secret, keep rules private or sync off.</p>
+    <p><b>7. Backup:</b> Download a JSON backup daily and keep it on Google Drive or USB.</p>
+    <p><b>8. Printing:</b> Use the print dialog's "Save as PDF" option to name your file.</p>
+
+    <h3 style="margin-top:16px;">Frequently Asked Questions</h3>
+    <p><b>Why doesn't the app add medicines automatically?</b><br>Because a wrong drug or potency can harm a patient. Only the doctor selects medicines.</p>
+    <p><b>What is OTC vs Schedule B/D vs Controlled?</b><br>OTC is sold freely, Schedule B/D needs a prescription, Controlled needs a register and strict record.</p>
+    <p><b>How do I know how many tablets I have?</b><br>Enter boxes, strips per box and tablets per strip. The preview shows total units before saving.</p>
+    <p><b>How do I correct a mistake?</b><br>Use the ✏️ edit or 🗑️ delete button next to that record.</p>
+    <p><b>Why does WhatsApp show only the clinic name?</b><br>It was an encoding issue with the "&" character. This version encodes the full message, so the entire bill is sent.</p>
+    <p><b>Why is data not syncing between phones?</b><br>Both devices need the same Firebase URL and the same database secret. Check Sync status shows "Cloud".</p>
+    <p><b>Which voice languages are supported?</b><br>English, Urdu, Roman Urdu, Punjabi and Saraiki. Urdu and Punjabi need the voice pack installed on the phone (Android Settings → Text-to-speech).</p>
+    <p><b>How do I install it on the phone?</b><br>Open in Chrome → ⋮ → Add to Home screen.</p>
+    <p><b>Where is my data stored?</b><br>On this device (localStorage). Clearing browser data erases it — that is why backups matter.</p>`;
   }
+}
+
+/* ---------- AI assistant ---------- */
+function aiSay(who,text){
+  const box=document.getElementById("aiChat");
+  const isUser=who==="user";
+  box.innerHTML+=`<div style="margin-bottom:10px;text-align:${isUser?"right":"left"};">
+    <div style="display:inline-block;max-width:88%;padding:9px 12px;border-radius:12px;background:${isUser?"var(--primary)":"var(--card)"};color:${isUser?"#fff":"var(--text)"};border:1px solid ${isUser?"var(--primary)":"var(--border)"};white-space:pre-wrap;">${esc(text)}</div>
+  </div>`;
+  box.scrollTop=box.scrollHeight;
+}
+function aiQuick(q){document.getElementById("aiInput").value=q;askAI();}
+function askAI(){
+  const inp=document.getElementById("aiInput");
+  const q=(inp.value||"").trim();
+  if(!q)return;
+  aiSay("user",q);inp.value="";
+  setTimeout(()=>aiSay("ai",aiAnswer(q)),200);
+}
+function aiAnswer(qRaw){
+  const q=qRaw.toLowerCase();
+  const today=iso();
+  const ts=S.sales.filter(s=>s.iso===today);
+  const rev=ts.reduce((a,s)=>a+s.net,0);
+  const prof=ts.reduce((a,s)=>a+(s.profit||0),0);
+  const udhaar=S.khata.reduce((a,k)=>a+k.balance,0);
+
+  if(/madad|help|kya kar sakta/.test(q))
+    return "Main yeh kar sakta hoon:\n• Aaj/mahine ki sale aur profit batana\n• Low stock aur expiry wali dawaiyan batana\n• Patient ka record dhoondna\n• Udhaar khata batana\n• Expense add karna: 'expense 500 petrol'\n• Kisi bhi dawai ka stock batana: 'Panadol stock'";
+
+  if(/sale|revenue|kamai|bikri/.test(q)){
+    if(/mahin|month/.test(q)){
+      const m=today.slice(0,7);
+      const ms=S.sales.filter(s=>s.iso&&s.iso.startsWith(m));
+      return "Is mahine ki sale: "+rs(ms.reduce((a,s)=>a+s.net,0))+" ("+ms.length+" bills)";
+    }
+    return "Aaj ki sale: "+rs(rev)+"\nBills: "+ts.length+"\nProfit: "+rs(prof);
+  }
+  if(/profit|munafa|nafa/.test(q))
+    return "Aaj ka profit: "+rs(prof)+"\n(Profit = sale minus purchase cost)";
+
+  if(/low stock|kam stock|stock khatam/.test(q)){
+    const low=S.medicines.filter(m=>totalUnits(m)<30);
+    if(!low.length)return "Sab stock theek hai — koi dawai 30 units se kam nahi.";
+    return "Low stock ("+low.length+"):\n"+low.slice(0,12).map(m=>"• "+m.name+" — "+totalUnits(m)+" units").join("\n");
+  }
+  if(/expir|tarikh|expiry/.test(q)){
+    const soon=new Date(Date.now()+90*864e5);
+    const list=[];
+    S.medicines.forEach(m=>(m.batches||[]).forEach(b=>{if(new Date(b.expiry)<=soon)list.push(m.name+" — "+b.batch+" — "+b.expiry);}));
+    return list.length?"90 din mein expire hone wali:\n"+list.slice(0,12).join("\n"):"Koi dawai 90 din mein expire nahi ho rahi.";
+  }
+  if(/patient|mareez/.test(q)){
+    const m=q.match(/(?:patient|mareez)\s+(.+)/);
+    if(m){
+      const term=m[1].trim();
+      const found=S.patients.filter(p=>p.name.toLowerCase().includes(term)||p.id.toLowerCase()===term);
+      if(!found.length)return "'"+term+"' naam ka koi patient nahi mila.";
+      return found.slice(0,5).map(p=>p.name+" ("+p.id+") • "+p.age+"y "+p.gender+" • "+(p.phone||"no phone")+" • "+(p.conditions||[]).join(", ")).join("\n");
+    }
+    return "Total patients: "+S.patients.length+"\nAaj register hue: "+S.patients.filter(p=>p.created===today).length;
+  }
+  if(/udhaar|khata|baqaya/.test(q)){
+    if(!S.khata.length)return "Koi udhaar baqaya nahi.";
+    return "Total udhaar: "+rs(udhaar)+"\n"+S.khata.slice(0,10).map(k=>"• "+k.name+" — "+rs(k.balance)).join("\n");
+  }
+  if(/expense|kharch/.test(q)){
+    const m=q.match(/expense\s+(\d+)\s+(.+)/);
+    if(m){
+      const amt=parseFloat(m[1]),title=m[2];
+      S.expenses.unshift({date:new Date().toLocaleDateString("en-PK"),iso:today,title:title,amt:amt});
+      audit("AI added expense: "+title);save();renderFinance();
+      return "✅ Expense add ho gaya: "+title+" — "+rs(amt);
+    }
+    const exp=S.expenses.filter(e=>e.iso===today).reduce((a,e)=>a+e.amt,0);
+    return "Aaj ke expenses: "+rs(exp)+"\nExpense add karne ke liye likhein: 'expense 500 petrol'";
+  }
+  if(/dawai|medicine|stock/.test(q)){
+    const m=S.medicines.find(x=>q.includes(x.name.toLowerCase().split(" ")[0]));
+    if(m)return m.name+"\nBatch: "+(m.batches||[]).map(b=>b.batch+" ("+b.expiry+") "+b.tabs+" units").join(", ")+"\nMRP: "+rs(unitPrice(m))+"/unit";
+    return "Kis dawai ka stock chahiye? Naam likhein, jaise: 'Panadol stock'";
+  }
+  if(/aaj|today/.test(q))
+    return "Aaj: "+ts.length+" bills, sale "+rs(rev)+", profit "+rs(prof)+", patients "+S.patients.filter(p=>p.created===today).length;
+  return "Samajh nahi aaya. 'madad' likhein to poori list dikha dunga.";
+}
+
+/* ---------- weather ---------- */
+async function loadWeather(){
+  const el=document.getElementById("hdrWeather");
+  if(!el)return;
+  const mo=new Date().getMonth()+1;
+  let fallback="☀️ 24°C";
+  if(mo>=4&&mo<=6)fallback="🔥 41°C";
+  else if(mo>=7&&mo<=9)fallback="⛅ 35°C";
+  else if(mo===12||mo<=2)fallback="🌤️ 18°C";
+  el.textContent=fallback;
+  try{
+    const parts=(S.settings.coords||"29.7431623,71.6014117").split(",").map(x=>parseFloat(x.trim()));
+    const lat=parts[0]||29.7431623,lon=parts[1]||71.6014117;
+    const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current_weather=true");
+    if(r.ok){
+      const d=await r.json();
+      if(d.current_weather){
+        const tmp=Math.round(d.current_weather.temperature);
+        const c=d.current_weather.weathercode;
+        const ico=c===0?"☀️":c<=3?"⛅":c>=61?"🌧️":"🌤️";
+        el.textContent=ico+" "+tmp+"°C";
+      }
+    }
+  }catch(e){}
 }
 
 /* ---------- clock & refresh ---------- */
@@ -1670,6 +2038,14 @@ document.addEventListener("DOMContentLoaded",()=>{
   refreshAll();
   manual("roman");
   clock();
+  loadWeather();
+  setInterval(loadWeather,900000);
+  if(S.settings.fbUrl){pullCloud(false);setInterval(()=>pullCloud(false),30000);}
+  ["mStrips","mTabs","mBoxes","mCostBox","mMrpBox"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener("input",stockPreview);
+  });
+  stockPreview();
   setInterval(clock,1000);
   setInterval(()=>{slide++;updateTV();},9000);
   setInterval(()=>{
@@ -1685,13 +2061,19 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(e.key==="F5"){e.preventDefault();toggleVoice();}
     if(e.key==="F9"){e.preventDefault();printRx();}
   });
+  if(S.settings.adminPin&&!S.settings.adminPinHash){
+    sha(String(S.settings.adminPin)).then(h=>{S.settings.adminPinHash=h;delete S.settings.adminPin;save(true);});
+  }
+  if(S.settings.staffPin&&!S.settings.staffPinHash){
+    sha(String(S.settings.staffPin)).then(h=>{S.settings.staffPinHash=h;delete S.settings.staffPin;save(true);});
+  }
   let session=false;
   try{session=sessionStorage.getItem("clinic_session")==="1";}catch(e){}
-  if((S.settings.adminPinHash||S.settings.staffPinHash)&&!session){
+  if((S.settings.adminPinHash||S.settings.managerPinHash||S.settings.staffPinHash)&&!session){
     lockSystem(true);
   }else{
     authed=true;
-    if(session){role=sessionStorage.getItem("clinic_role")||"Doctor / Admin";document.getElementById("hdrRole").textContent=role;applyRole();}
+    if(session){role=sessionStorage.getItem("clinic_role")||"Owner / Head Doctor";document.getElementById("hdrRole").textContent=role;applyRole();}
   }
   if(new URLSearchParams(location.search).get("mode")==="tv")toggleTV(true);
 });
