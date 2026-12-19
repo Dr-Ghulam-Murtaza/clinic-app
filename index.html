@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#065f46">
 <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GM Clinic">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Dr. Ghulam Murtaza Clinic &amp; Medical Store</title>
@@ -241,6 +244,7 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <button class="btn btn-w btn-sm" onclick="toggleTV(true)">📺 LED TV</button>
  <button class="btn btn-sm appr-top" id="apprTopBtn" onclick="openApprovals()" style="display:none;" title="Owner approvals"><span class="dot"></span><span id="apprTopTxt">Approvals</span></button>
  <button class="btn btn-g btn-sm" id="switchUserBtn" onclick="switchUser()" title="User badlein">🔄 Switch User</button>
+ <button class="btn btn-w btn-sm" id="installBtn" onclick="installApp()" title="App install karein">📲 Install</button>
  <button class="btn btn-g btn-sm" onclick="cycleTheme()">🎨 Theme</button>
  <button class="btn btn-g btn-sm" onclick="cycleFont()">🔤 Font</button>
  <button class="btn btn-g btn-sm" onclick="lockSystem()">🔒 Lock</button>
@@ -316,6 +320,7 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <label style="margin:0;font-weight:600;"><input type="checkbox" value="Pregnant" style="width:auto;"> Pregnant</label>
  <label style="margin:0;font-weight:600;"><input type="checkbox" value="Other" style="width:auto;"> Other</label>
  </div>
+ <input id="ptCondCustom" placeholder="✍️ Doosri chronic conditions khud likhein (comma se alag), e.g. Gout, Psoriasis" oninput="safetyCheck()" style="margin-bottom:10px;">
  <div style="margin:10px 0;padding:10px;background:var(--bg);border-radius:10px;">
  <div style="font-weight:800;font-size:.82rem;color:var(--primary);margin-bottom:6px;">📸 Clinical Photos &amp; Documents (date/time stamped) <span id="photoCount" style="font-weight:600;color:var(--muted);"></span></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -377,7 +382,9 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  </div>
  <div><label>Provisional Diagnosis</label><input id="rxDiag" placeholder="e.g. Acute Pharyngitis"></div>
  </div>
- <label>Clinical Notes (speak or type)</label>
+ <label style="margin-top:8px;">✍️ Manual Diagnosis (doctor khud likhein)</label>
+ <textarea id="rxDiagManual" rows="2" placeholder="Apni diagnosis khud likhein — template ke saath ya uske baghair"></textarea>
+ <label style="margin-top:8px;">Clinical Notes (speak or type)</label>
  <textarea id="rxNotes" rows="2" placeholder="Fever since 2 days, sore throat…"></textarea>
  <div id="voiceStatus" style="font-size:.76rem;color:var(--primary);margin-top:4px;"></div>
 
@@ -459,7 +466,12 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <div class="g2">
  <div class="card">
  <div class="ch"><h3>🔍 Search or Scan Medicine</h3><span class="badge bg-blue">FEFO — nearest expiry first</span></div>
- <input id="posSearch" placeholder="Barcode or medicine name / salt…" oninput="renderPosCatalog()" onkeyup="posBarcode(event)" style="margin-bottom:10px;">
+ <input id="posSearch" placeholder="Barcode (USB scanner) ya medicine name / salt…" oninput="renderPosCatalog()" onkeyup="posBarcode(event)" style="margin-bottom:8px;">
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+ <button class="btn btn-p btn-sm" onclick="posScanStart()">📷 Barcode Scan (camera)</button>
+ <button class="btn btn-i btn-sm" onclick="posSmartScan()">🧠 Smart Scan (photo → OCR)</button>
+ <select id="posScanUnit" onchange="S.settings.scanUnit=this.value;save(true)" style="width:auto;padding:5px;font-size:.78rem;"><option value="box">Scan = 1 Box</option><option value="strip">Scan = 1 Patta</option><option value="tab">Scan = 1 Goli</option></select>
+ </div>
  <div id="altBox" style="display:none;margin-bottom:10px;"></div>
  <div class="tw" style="max-height:440px;overflow-y:auto;">
  <table><thead><tr><th>Medicine</th><th>Batch / Exp</th><th>Stock</th><th>Price</th><th>Action</th></tr></thead>
@@ -505,6 +517,7 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <div style="display:flex;gap:8px;flex-wrap:wrap;">
  <button class="btn btn-i btn-sm" onclick="speakLowStockAlert()">🔊 Announce Low Stock</button>
  <button class="btn btn-p btn-sm" onclick="toggleBox('addBox')">➕ Add / Restock</button>
+ <button class="btn btn-s btn-sm" onclick="openInvoiceScan()">🧾 Smart Invoice Scan (OCR)</button>
  <button class="btn btn-o btn-sm" onclick="toggleBox('bulkBox')">📄 Bulk Import</button>
  </div></div>
  <div id="bulkBox" style="display:none;background:var(--bg);padding:14px;border-radius:12px;margin-bottom:14px;">
@@ -517,7 +530,7 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <div><label>Brand *</label><input id="mName" placeholder="Augmentin 625mg Tab"></div>
  <div><label>Generic Salt *</label><input id="mSalt" placeholder="Co-Amoxiclav 625mg"></div>
  <div><label>Company</label><input id="mCompany" placeholder="GSK"></div>
- <div><label>Barcode</label><input id="mBarcode" placeholder="Scan or type"></div>
+ <div><label>Barcode</label><div style="display:flex;gap:4px;"><input id="mBarcode" placeholder="Scan or type"><button type="button" class="btn btn-o btn-sm" onclick="scanInto('mBarcode')" title="Camera se scan">📷</button></div></div>
  </div>
  <div class="row">
  <div><label>Batch *</label><input id="mBatch" placeholder="B-2026-88"></div>
@@ -543,6 +556,7 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <option value="Drops">Drops</option>
  </select></div>
  </div>
+ <button class="btn btn-i btn-sm" type="button" onclick="ocrBoxFill()">🧠 Box/Strip photo → Batch, Expiry, MRP autofill</button>
  <div style="font-size:.82rem;color:var(--primary);font-weight:700;margin:6px 0;" id="stockPreview">—</div>
  <button class="btn btn-s" onclick="saveStock()">💾 Save Stock</button>
  </div>
@@ -1006,7 +1020,7 @@ const DEF={
  "Complete your antibiotic course | اینٹی بائیوٹک کا کورس ادھورا نہ چھوڑیں",
  "Check BP and sugar regularly | بلڈ پریشر اور شوگر کا باقاعدہ معائنہ کروائیں"]
 };
-function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[],approvals:[]}}
+function blank(){return{settings:{...DEF},medicines:[],patients:[],prescriptions:[],incoming:[],tokens:[],sales:[],khata:[],expenses:[],drap:[],audit:[],approvals:[],invLog:[]}}
 let S=blank(),rxItems=[],cart=[],role="Owner / Head Doctor",chosenRole="Owner / Head Doctor",authed=false,slide=0,recog=null,listening=false,lastAct=Date.now();
 
 const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
@@ -1033,7 +1047,7 @@ function waSend(rawPhone,text){
 /* ---------- storage ---------- */
 const toArr=x=>Array.isArray(x)?x:(x&&typeof x==="object"?Object.values(x):[]);
 function normalizeState(){
- ["medicines","patients","prescriptions","incoming","tokens","sales","khata","expenses","drap","audit","approvals"].forEach(k=>{S[k]=toArr(S[k]).filter(x=>x!=null);});
+ ["medicines","patients","prescriptions","incoming","tokens","sales","khata","expenses","drap","audit","approvals","invLog"].forEach(k=>{S[k]=toArr(S[k]).filter(x=>x!=null);});
  S.incoming.concat(S.prescriptions).forEach(r=>{r.items=toArr(r.items);});
  S.sales.forEach(s=>{if(s.items!==undefined)s.items=toArr(s.items);});
  S.medicines.forEach(m=>{m.batches=toArr(m.batches);});
@@ -2452,6 +2466,9 @@ function setLang(l){S.settings.lang=l;audit("Language set to "+l);save(true);app
 
 /* ---------- FAQs (64) ---------- */
 const FAQ=[
+ ["App Chrome mein install kaise karein?","Chrome mein link kholein, 3-dot menu → Install app / Add to Home screen, ya upar 📲 Install button dabayein. Link https:// wala hona chahiye."],
+ ["Barcode scan se bill kaise banayein?","Store POS → 📷 Barcode Scan. Dawai ke dabbe ka barcode camera ke saamne rakhein, bill mein khud add ho jati hai. Naya barcode ho to app poochti hai kis dawai se jorna hai."],
+ ["Invoice scan se stock kaise bharein?","Inventory → 🧾 Smart Invoice Scan. Invoice ki photo ya PDF dein, rows check karein (laal rows theek karni hongi), phir Import dabayein."],
  ["Naya patient kaise banayein?","OPD tab mein naam, umar, mobile likhein aur 💾 Save Patient dabayein."],
  ["Purane patient ko kaise dhoondein?","🔍 Patient Search mein naam ya mobile number likhein."],
  ["Token kaise issue hota hai?","➕ New Token dabayein — token number khud barhta hai."],
@@ -2705,6 +2722,7 @@ function clearPatient(){
  syncGenderUI();
  document.getElementById("ptCategory").value="General";
  document.querySelectorAll("#ptConditions input").forEach(c=>c.checked=false);
+ {const cu=document.getElementById("ptCondCustom");if(cu)cu.value="";}
  document.getElementById("mrBadge").textContent="MR-"+(1001+S.patients.length);
  document.getElementById("redBanner").innerHTML="";
  document.getElementById("pastVisits").innerHTML="";
@@ -2714,7 +2732,7 @@ function savePatient(){
  if(!name){alert("Patient ka naam zaroori hai.");return;}
  if(!document.getElementById("ptGender").value){alert("Gender chunein (Male / Female / Trans-Other).");return;}
  let id=document.getElementById("ptId").value;
- const conditions=[...document.querySelectorAll("#ptConditions input:checked")].map(c=>c.value);
+ const conditions=getConditions();
  if(!id)id="MR-"+(1001+S.patients.length);
  const oldPt=S.patients.find(p=>p.id===id)||{};
  const obj={
@@ -2822,6 +2840,7 @@ function selectPatient(id){
  document.getElementById("ptCategory").value=p.category||"General";
  document.getElementById("ptAllergies").value=p.allergies||"";
  document.querySelectorAll("#ptConditions input").forEach(c=>{c.checked=(p.conditions||[]).includes(c.value);});
+ {const stdV=[...document.querySelectorAll("#ptConditions input")].map(c=>String(c.value).toLowerCase());const cu=document.getElementById("ptCondCustom");if(cu)cu.value=toArr(p.conditions).filter(c=>!stdV.includes(String(c).toLowerCase())).join(", ");}
  document.getElementById("rxFee").value=(p.category==="Veteran"||p.category==="Mustahiq")?0:S.settings.fee;
  safetyCheck();renderPastVisits(p.id);drawGraph(p);renderPhotos();
 }
@@ -2842,6 +2861,7 @@ function renderPastVisits(id){
 function repeatRx(id){
  const old=S.prescriptions.find(r=>r.rxId===id);if(!old)return;
  document.getElementById("rxDiag").value=old.diagnosis;
+ {const dm=document.getElementById("rxDiagManual");if(dm)dm.value="";}
  rxItems=JSON.parse(JSON.stringify(toArr(old.items)));
  renderRx();
 }
@@ -2931,7 +2951,7 @@ function renderRx(){
 }
 function safetyCheck(){
  const al=(document.getElementById("ptAllergies").value||"").toLowerCase();
- const conds=[...document.querySelectorAll("#ptConditions input:checked")].map(c=>c.value);
+ const conds=getConditions();
  const salts=rxItems.map(i=>(i.salt+" "+i.name).toLowerCase());
  const banner=document.getElementById("redBanner");
  banner.innerHTML=((al&&al!=="none")||conds.length)?`<div class="alert a-danger">🚨 <b>ALERT:</b> ${al&&al!=="none"?"Allergy: <u>"+esc(al.toUpperCase())+"</u>":""} ${conds.length?"| Conditions: <u>"+conds.map(esc).join(", ")+"</u>":""}</div>`:"";
@@ -2974,7 +2994,7 @@ function buildRx(saveVitals){
  ptGender:document.getElementById("ptGender").value||"-",
  ptPhone:document.getElementById("ptPhone").value||"",
  vitals:vitals,
- diagnosis:document.getElementById("rxDiag").value||"General OPD",
+ diagnosis:getDiag()||"General OPD",
  notes:document.getElementById("rxNotes").value||"",
  items:JSON.parse(JSON.stringify(rxItems)),
  fee:parseFloat(document.getElementById("rxFee").value)||0,
@@ -3079,7 +3099,7 @@ function readRxAloud(){
  unlockAudio();
  const mode=(document.getElementById("voiceLang")||{}).value||S.settings.voiceLangAnn||"bilingual_ur_en";
  const name=document.getElementById("ptName").value.trim()||"Patient";
- const diag=document.getElementById("rxDiag").value.trim();
+ const diag=getDiag();
  if(!rxItems.length&&!diag){alert("Pehle diagnosis ya dawaiyan likhein.");return;}
  const medsUrdu=rxItems.map((it,i)=>(i+1)+"۔ "+it.name+"، "+it.dose+"، "+it.days+" دن۔").join(" ");
  const medsRoman=rxItems.map((it,i)=>(i+1)+", "+it.name+", "+it.dose+", "+it.days+" din").join(". ");
@@ -3204,6 +3224,7 @@ function renderPosCatalog(){
 function posBarcode(e){
  if(e.key!=="Enter")return;
  const q=document.getElementById("posSearch").value.trim();
+ if(!q)return;
  const m=S.medicines.find(x=>x.barcode===q);
  if(m){addToCart(m.id,"tab",1);document.getElementById("posSearch").value="";renderPosCatalog();}
 }
@@ -3900,7 +3921,7 @@ async function rsExecute(mode){
  const who=role;
  if(mode==="light"||mode==="all"){
  ["patients","prescriptions","incoming","tokens","sales","khata","expenses","drap"].forEach(k=>S[k]=[]);
- if(mode==="all"){S.medicines=[];S.approvals=[];S.audit=[];}
+ if(mode==="all"){S.medicines=[];S.approvals=[];S.audit=[];S.invLog=[];}
  rxItems=[];cart=[];
  audit("DATA RESET ("+mode+") by "+who);
  save();try{clearPatient();}catch(e){}refreshAll();closeRec();
@@ -4171,11 +4192,653 @@ function switchUser(){
   lockSystem(true);
 }
 setInterval(updateApprTopBtn,1000);
+function getConditions(){
+ const std=[...document.querySelectorAll("#ptConditions input:checked")].map(c=>c.value);
+ const el=document.getElementById("ptCondCustom");
+ const cust=el?String(el.value||"").split(/[,\n;،]+/).map(x=>x.trim()).filter(Boolean):[];
+ const seen=new Set(),out=[];
+ std.concat(cust).forEach(c=>{const k=String(c).toLowerCase();if(!seen.has(k)){seen.add(k);out.push(String(c).slice(0,60));}});
+ return out;
+}
+function getDiag(){
+ const a=((document.getElementById("rxDiag")||{}).value||"").trim(),b=((document.getElementById("rxDiagManual")||{}).value||"").trim();
+ const out=[];[a,b].filter(Boolean).forEach(x=>{if(!out.some(y=>y.toLowerCase()===x.toLowerCase()))out.push(x);});
+ return out.join(" — ");
+}
+let _deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();_deferredInstall=e;});
+window.addEventListener("appinstalled",()=>{_deferredInstall=null;const b=document.getElementById("installBtn");if(b)b.style.display="none";});
+async function installApp(){
+ if(_deferredInstall){
+ _deferredInstall.prompt();
+ try{await _deferredInstall.userChoice;}catch(e){}
+ _deferredInstall=null;return;
+ }
+ alert("App install karne ke liye:\n\n1) Link ko seedha Chrome mein kholein (WhatsApp/Facebook ke andar nahi).\n2) Chrome ke 3-dot menu mein 'Install app' ya 'Add to Home screen' dabayein.\n3) Option na aaye to page ko 1 dafa refresh karein aur 1 minute app chalne dein, phir dobara menu dekhein.\n4) Link https:// se shuru hona chahiye (GitHub Pages).");
+}
+/* ---------- Smart Scan: barcode, OCR, invoice ---------- */
+const CDN={
+ tess:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+ zxing:"https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js",
+ pdf:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+ pdfWorker:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+};
+const _loaded={};
+function loadScript(src){
+ if(_loaded[src])return _loaded[src];
+ _loaded[src]=new Promise((res,rej)=>{
+ const s=document.createElement("script");s.src=src;s.async=true;
+ s.onload=()=>res();
+ s.onerror=()=>{delete _loaded[src];rej(new Error("Internet se component load nahi hua. Net check karke dobara try karein."));};
+ document.head.appendChild(s);
+ });
+ return _loaded[src];
+}
+function bigModal(html){
+ let m=document.getElementById("bigModal");
+ if(!m){m=document.createElement("div");m.id="bigModal";m.style.cssText="position:fixed;inset:0;z-index:10150;background:rgba(2,6,23,.9);padding:10px;overflow:auto;";document.body.appendChild(m);}
+ m.innerHTML='<div style="max-width:1150px;margin:10px auto;background:var(--card,#fff);color:var(--text,#0f172a);border-radius:14px;padding:14px;">'+html+'</div>';
+ m.style.display="block";
+}
+function closeBig(){const m=document.getElementById("bigModal");if(m)m.style.display="none";}
+function setProg(t){const e=document.getElementById("smartProg");if(e)e.textContent=t;}
+
+/* ---- text / name matching (pure) ---- */
+const GENERIC_WORDS=new Set(["tab","tabs","tablet","tablets","cap","caps","capsule","capsules","syp","syrup","susp","suspension","inj","injection","drops","drop","cream","oint","ointment","gel","lotion","sachet","mg","ml","gm","g","mcg","iu","the","and","for","of","s","by","with"]);
+function normTxt(s){
+ return String(s||"").toLowerCase().replace(/[^a-z0-9.\u0600-\u06ff ]+/g," ").replace(/(\d)\s+(mg|mcg|gm|g|ml|iu)\b/g,"$1$2").replace(/\s+/g," ").trim();
+}
+function nameTokens(s){return normTxt(s).split(" ").map(t=>t.replace(/^\.+|\.+$/g,"")).filter(t=>t&&!GENERIC_WORDS.has(t));}
+function lev(a,b){
+ if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+ let prev=Array.from({length:n+1},(_,i)=>i);
+ for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}
+ return prev[n];
+}
+function simRatio(a,b){const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:1;}
+function tokMatch(x,y){return x===y||(x.length>=5&&y.length>=5&&lev(x,y)<=1)||(x.length>=4&&y.length>=4&&!/\d/.test(x+y)&&simRatio(x,y)>=0.8);}
+function nameScore(a,b){
+ const ta=nameTokens(a),tb=nameTokens(b);
+ if(!ta.length||!tb.length)return 0;
+ let hit=0;ta.forEach(x=>{if(tb.some(y=>tokMatch(x,y)))hit++;});
+ let sc=2*hit/(ta.length+tb.length);
+ const da=ta.filter(t=>/\d/.test(t)),db=tb.filter(t=>/\d/.test(t));
+ if(da.length&&db.length&&!da.some(x=>db.some(y=>x===y)))sc*=0.6;
+ return sc;
+}
+function bestMedMatches(name,limit){
+ return S.medicines.map(m=>({med:m,score:+nameScore(name,m.name).toFixed(2)})).filter(x=>x.score>=0.4).sort((a,b)=>b.score-a.score).slice(0,limit||5);
+}
+function matchTextToMedicines(text){
+ const toks=normTxt(text).split(" ").map(t=>t.replace(/^\.+|\.+$/g,"")).filter(Boolean);
+ const has=x=>toks.some(t=>tokMatch(x,t));
+ const textHasStrength=/\d+(mg|mcg|g|ml|iu)/.test(normTxt(text));
+ const out=[];
+ S.medicines.forEach(m=>{
+ const mt=nameTokens(m.name);if(!mt.length)return;
+ const alpha=mt.filter(t=>!/\d/.test(t)&&t.length>=4);
+ let sc=mt.filter(has).length/mt.length;
+ if(alpha.length&&!alpha.some(has))sc=0;
+ const st=mt.filter(t=>/\d/.test(t));
+ if(sc>0&&st.length&&!st.some(has)&&textHasStrength)sc*=0.7;
+ const stk=nameTokens(m.salt||"").filter(t=>!/\d/.test(t)&&t.length>=5);
+ if(stk.length){const hs=stk.filter(has).length/stk.length;sc=Math.max(sc,0.6*hs);}
+ if(sc>=0.5)out.push({med:m,score:+sc.toFixed(2)});
+ });
+ return out.sort((a,b)=>b.score-a.score).slice(0,8);
+}
+function findByBarcode(code){
+ const c=String(code||"").trim();if(!c)return null;
+ const nc=c.replace(/\D/g,"").replace(/^0+/,"");
+ return S.medicines.find(m=>m.barcode&&(m.barcode===c||(nc.length>=6&&String(m.barcode).replace(/\D/g,"").replace(/^0+/,"")===nc)))||null;
+}
+
+/* ---- expiry / invoice parsing (pure) ---- */
+const MONS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function expiryCandidates(line){
+ const c=[],cy=new Date().getFullYear();
+ const push=(m,mo,y)=>{y=+y;if(y<100)y+=2000;mo=+mo;if(!(mo>=1&&mo<=12))return;if(y<cy-1||y>cy+9)return;c.push({y:y,mo:mo,idx:m.index,len:m[0].length});};
+ let m,re;
+ re=/\b(20\d{2})[\/\-.](0?[1-9]|1[0-2])(?:[\/\-.]\d{1,2})?\b/g;while((m=re.exec(line)))push(m,m[2],m[1]);
+ re=/\b(?:\d{1,2}[\/\-])?(0?[1-9]|1[0-2])[\/\-]((?:20)?\d{2})\b/g;while((m=re.exec(line)))push(m,m[1],m[2]);
+ re=/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*[\s\-\/.,]*((?:20)?\d{2})\b/gi;while((m=re.exec(line)))push(m,MONS[m[1].toLowerCase()],m[2]);
+ return c;
+}
+function monthEnd(y,mo){return y+"-"+String(mo).padStart(2,"0")+"-"+String(new Date(y,mo,0).getDate()).padStart(2,"0");}
+function pickExpiry(line){
+ const c=expiryCandidates(line);if(!c.length)return null;
+ let best=c[0];c.forEach(x=>{if(x.y*12+x.mo>best.y*12+best.mo)best=x;});
+ let cleaned=line.split("");
+ c.forEach(x=>{for(let k=x.idx;k<x.idx+x.len&&k<cleaned.length;k++)cleaned[k]=" ";});
+ return {iso:monthEnd(best.y,best.mo),cleaned:cleaned.join("")};
+}
+function parseExpiry(str){
+ const s=String(str||"").trim();if(!s)return "";
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const p=pickExpiry(s);return p?p.iso:"";
+}
+function fixNum(t){
+ t=String(t).replace(/^(rs\.?|pkr)/i,"");
+ if(/^[\dOolI,.\-]+$/.test(t)&&/\d/.test(t))t=t.replace(/[Oo]/g,"0").replace(/[lI]/g,"1");
+ return t;
+}
+function isNumTok(t){return /^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(t);}
+function isUnitLike(t){return /^\d+(\.\d+)?(mg|mcg|ml|gm|g|iu|%|s|'s|’s|tab|tabs|cap|caps)(\/\d*(\.\d+)?(mg|mcg|ml|gm|g|iu))?$/i.test(t)||/^\d+[x×]\d+([x×]\d+)?$/i.test(t);}
+function isBatchTok(t){
+ t=t.replace(/[,;:]+$/,"");
+ return /^[A-Za-z0-9][A-Za-z0-9\-\/]{2,13}$/.test(t)&&/\d/.test(t)&&!isUnitLike(t)&&!/^\d+\.\d+$/.test(t)&&!/^[A-Za-z]\d{1,2}$/.test(t);
+}
+function packFromName(name){
+ const n=String(name||"").toLowerCase();
+ if(/\b(syp|syrup|susp|suspension|inj|injection|drops?|cream|oint|ointment|gel|lotion|sachet|spray|inhaler|vial|amp|ampoule|bottle|tube)\b/.test(n))return {spb:1,tps:1};
+ let m=n.match(/(\d+)\s*[x×]\s*(\d+)/);if(m)return {spb:+m[1],tps:+m[2]};
+ m=n.match(/(\d+)\s*['’`]?\s*s\b/);if(m)return {spb:1,tps:+m[1]};
+ return null;
+}
+const HDR_KEYS=[["product",/^(product|item|description|particulars|medicine|drug|name)s?$/i],["batch",/^(batch|b\.?no\.?|lot|batchno)$/i],["exp",/^(exp\.?|expiry|expire|exp\.?date)$/i],["qty",/^(qty|quantity|pcs|packs?)$/i],["bonus",/^(bonus|bns|free)$/i],["rate",/^(rate|tp|t\.p\.?|price|cost|unitprice)$/i],["mrp",/^(mrp|retail|rp|r\.p\.?)$/i],["disc",/^(disc|discount|dis)\.?$/i],["tax",/^(gst|tax|stax|s\.tax|wht)$/i],["amount",/^(amount|net|total|value|amt)$/i]];
+const NUMCOLS=["qty","bonus","rate","mrp","disc","tax","amount"];
+function detectHeader(lines){
+ for(let i=0;i<lines.length;i++){
+ const toks=lines[i].replace(/[|:]/g," ").split(/\s+/).filter(Boolean);
+ const keys=[];
+ toks.forEach(t=>{const tt=t.replace(/[^A-Za-z.]/g,"");if(!tt)return;const h=HDR_KEYS.find(x=>x[1].test(tt));if(h&&keys[keys.length-1]!==h[0])keys.push(h[0]);});
+ const u=new Set(keys);
+ if(u.size>=4&&(u.has("qty")||u.has("rate")||u.has("amount"))&&(u.has("product")||u.has("batch")))return {idx:i,cols:keys.filter(k=>NUMCOLS.includes(k))};
+ }
+ return null;
+}
+const SKIP_LINE=/(\bntn\b|\bstrn\b|licen[cs]e|\bphone\b|\btel\b|\bfax\b|address|\bpage\s*\d|grand\s*total|net\s*(payable|amount|total)|invoice\s*total|total\s*amount|amount\s*payable|^total\b|sub\s*total)/i;
+function parseInvLine(raw,cols,loose){
+ let line=String(raw).replace(/[|]/g," ").replace(/\s+/g," ").trim();
+ if(line.length<6||SKIP_LINE.test(line))return null;
+ const ex=pickExpiry(line);
+ const rest=(ex?ex.cleaned:line).replace(/\s+/g," ").trim();
+ let toks=rest.split(" ");
+ if(toks.length>1&&/^\d{1,3}[.)]?$/.test(toks[0])&&/[A-Za-z]/.test(toks[1]))toks.shift();
+ let bi=-1;
+ for(let i=1;i<toks.length&&bi<0;i++){const t=toks[i];if(isBatchTok(t)&&/[A-Za-z]/.test(t))bi=i;}
+ if(bi<0)for(let i=2;i<toks.length&&bi<0;i++){const t=toks[i].replace(/[,;:]+$/,"");if(/^\d{5,9}$/.test(t)&&/[A-Za-z]{3,}/.test(toks.slice(0,i).join(" ")))bi=i;}
+ let nameEnd=bi>0?bi:toks.length;
+ if(bi<0){for(let i=1;i<toks.length;i++){const f=fixNum(toks[i]);if(isNumTok(f)&&!isUnitLike(toks[i])&&!(toks[i+1]&&/^(mg|mcg|ml|gm|g|iu)$/i.test(toks[i+1]))){nameEnd=i;break;}}}
+ const name=toks.slice(0,nameEnd).join(" ").replace(/[|,;:]+$/,"").trim();
+ if(!/[A-Za-z]{3,}/.test(name))return null;
+ if(!loose&&!ex&&bi<0)return null;
+ const nums=[];
+ for(let i=nameEnd;i<toks.length;i++){
+ if(i===bi)continue;
+ const f=fixNum(toks[i].replace(/[,;]+$/,""));
+ if(isNumTok(f))nums.push({v:parseFloat(f.replace(/,/g,"")),dec:/\./.test(f)});
+ }
+ if(!nums.length)return null;
+ if(loose&&nums.length<2)return null;
+ const flags=[];let qty=0,bonus=0,rate=0,mrp=0,amount=0,disc=0;
+ if(cols&&cols.length){
+ nums.forEach((n,i)=>{const k=cols[i];if(!k)return;if(k==="qty")qty=n.v;else if(k==="bonus")bonus=n.v;else if(k==="rate")rate=n.v;else if(k==="mrp")mrp=n.v;else if(k==="amount")amount=n.v;else if(k==="disc")disc=n.v;});
+ if(nums.length!==cols.length)flags.push("Columns match nahi huay ("+nums.length+" numbers, "+cols.length+" columns) — values check karein");
+ }else{
+ const ints=nums.filter(n=>!n.dec),decs=nums.filter(n=>n.dec);
+ qty=ints.length?ints[0].v:0;rate=decs.length?decs[0].v:0;
+ flags.push("Header nahi mila — qty/rate ka andaza hai, MRP khud likhein");
+ }
+ if(!ex)flags.push("Expiry nahi mili");
+ if(bi<0)flags.push("Batch nahi mila");
+ return {raw:line,name:name,batch:bi>0?toks[bi].replace(/[,;:]+$/,""):"",expiry:ex?ex.iso:"",qty:qty,bonus:bonus,rate:rate,mrp:mrp,disc:disc,amount:amount,flags:flags};
+}
+function parseInvoice(text){
+ const lines=String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ const hdr=detectHeader(lines);
+ const start=hdr?hdr.idx+1:0;
+ let rows=[];
+ for(let i=start;i<lines.length;i++){const r=parseInvLine(lines[i],hdr&&hdr.cols,false);if(r)rows.push(r);}
+ if(!rows.length)for(let i=start;i<lines.length;i++){const r=parseInvLine(lines[i],hdr&&hdr.cols,true);if(r)rows.push(r);}
+ let total=0;
+ lines.forEach(l=>{
+ if(/(grand\s*total|net\s*(payable|amount|total)|invoice\s*total|total\s*amount|amount\s*payable)/i.test(l)){
+ const nm=(l.match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>parseFloat(x.replace(/,/g,""))).filter(x=>x>0);
+ if(nm.length)total=Math.max(total,nm[nm.length-1]);
+ }
+ });
+ let invNo="";
+ for(const l of lines){const m=l.match(/(?:invoice|inv|bill)\s*(?:no\.?|number|#)?\s*[:#\-]?\s*([A-Za-z0-9][A-Za-z0-9\-\/]{2,})/i);if(m&&/\d/.test(m[1])){invNo=m[1];break;}}
+ let date="";
+ for(const l of lines){const m=l.match(/date\s*[:\-]?\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/i);if(m){let y=+m[3];if(y<100)y+=2000;date=y+"-"+String(+m[2]).padStart(2,"0")+"-"+String(+m[1]).padStart(2,"0");break;}}
+ let supplier="";
+ for(const l of lines.slice(0,6)){if(/[A-Za-z]{5,}/.test(l)&&!/(invoice|bill|date|\bno\b|page|ntn|strn)/i.test(l)){supplier=l.replace(/\s{2,}.*$/,"").slice(0,60);break;}}
+ return {rows:rows,total:total,invNo:invNo,date:date,supplier:supplier,hasHeader:!!hdr};
+}
+function parseBoxText(text){
+ const t=String(text||"");
+ let batch="";
+ let m=t.match(/(?:B\.?\s*No\.?|Batch(?:\s*No\.?)?|Lot|B#)\s*[:.\-]?\s*([A-Za-z0-9][A-Za-z0-9\-\/]{2,13})/i);
+ if(m&&/\d/.test(m[1]))batch=m[1];
+ let expiry="";
+ m=t.match(/(?:Exp(?:iry)?\.?(?:\s*Date)?|E\.?D\.?)\s*[:.\-]?\s*([^\n]{0,24})/i);
+ if(m)expiry=parseExpiry(m[1]);
+ if(!expiry)expiry=parseExpiry(t);
+ let mrp=0;
+ m=t.match(/(?:M\.?\s?R\.?\s?P\.?|Retail\s*Price)\s*[:.\-]?\s*(?:Rs\.?|PKR)?\s*([0-9]{2,6}(?:\.[0-9]{1,2})?)/i);
+ if(m)mrp=parseFloat(m[1]);
+ return {batch:batch,expiry:expiry,mrp:mrp,matches:matchTextToMedicines(t)};
+}
+
+/* ---- image / pdf / OCR ---- */
+async function prepImage(file,maxW){
+ const url=URL.createObjectURL(file);
+ const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Image khul nahi saki"));i.src=url;});
+ let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+ let sc=Math.min(1,(maxW||2200)/w);if(w<1100)sc=Math.min(2,1400/w);
+ const cv=document.createElement("canvas");cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+ const cx=cv.getContext("2d");cx.drawImage(img,0,0,cv.width,cv.height);
+ try{
+ const id=cx.getImageData(0,0,cv.width,cv.height),d=id.data,hist=new Array(256).fill(0);
+ for(let i=0;i<d.length;i+=4){const g=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);d[i]=d[i+1]=d[i+2]=g;hist[g]++;}
+ const tot=cv.width*cv.height;let acc=0,lo=0,hi=255;
+ for(let i=0;i<256;i++){acc+=hist[i];if(acc>=tot*0.01){lo=i;break;}}
+ acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=tot*0.01){hi=i;break;}}
+ const span=Math.max(40,hi-lo);
+ for(let i=0;i<d.length;i+=4){let v=(d[i]-lo)*255/span;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v;}
+ cx.putImageData(id,0,0);
+ }catch(e){}
+ URL.revokeObjectURL(url);
+ return cv;
+}
+let _ocrWorker=null;
+async function ocrCanvas(cv,psm){
+ await loadScript(CDN.tess);
+ if(!_ocrWorker){
+ setProg("⬇️ OCR engine pehli dafa download ho raha hai (internet chahiye, 1–2 minute)…");
+ _ocrWorker=await Tesseract.createWorker("eng",1,{logger:m=>{if(m&&m.status==="recognizing text")setProg("🔎 Padh raha hoon… "+Math.round((m.progress||0)*100)+"%");}});
+ }
+ await _ocrWorker.setParameters({tessedit_pageseg_mode:String(psm||6),preserve_interword_spaces:"1"});
+ const r=await _ocrWorker.recognize(cv);
+ return (r&&r.data&&r.data.text)||"";
+}
+async function pdfToText(file,psm){
+ await loadScript(CDN.pdf);
+ pdfjsLib.GlobalWorkerOptions.workerSrc=CDN.pdfWorker;
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ let out="";
+ for(let p=1;p<=Math.min(doc.numPages,8);p++){
+ setProg("📄 PDF page "+p+"/"+doc.numPages+" padh raha hoon…");
+ const pg=await doc.getPage(p);
+ const tc=await pg.getTextContent();
+ const rowsY={};
+ tc.items.forEach(it=>{if(!it.str||!it.str.trim())return;const y=Math.round(it.transform[5]/3);(rowsY[y]=rowsY[y]||[]).push({x:it.transform[4],s:it.str});});
+ let pageText=Object.keys(rowsY).map(Number).sort((a,b)=>b-a).map(y=>rowsY[y].sort((a,b)=>a.x-b.x).map(o=>o.s).join("  ")).join("\n");
+ if(pageText.replace(/\s/g,"").length<40){
+ const vp=pg.getViewport({scale:2.2});
+ const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+ await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+ pageText=await ocrCanvas(cv,psm||6);
+ }
+ out+=pageText+"\n";
+ }
+ return out;
+}
+async function fileToText(file,psm){
+ const isPdf=/pdf/i.test(file.type||"")||/\.pdf$/i.test(file.name||"");
+ if(isPdf)return pdfToText(file,psm);
+ setProg("🖼️ Image saaf ho rahi hai…");
+ const cv=await prepImage(file,2200);
+ return ocrCanvas(cv,psm);
+}
+
+/* ---- camera barcode scanner ---- */
+const SC={stream:null,timer:0,det:null,reader:null,cb:null,last:"",lastAt:0,active:false,keep:false};
+function scanModalEl(){
+ let m=document.getElementById("scanModal");
+ if(!m){
+ m=document.createElement("div");m.id="scanModal";
+ m.style.cssText="display:none;position:fixed;inset:0;z-index:10300;background:#000;color:#fff;flex-direction:column;";
+ m.innerHTML='<div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;"><b id="scanTitle">Scan</b><div style="display:flex;gap:6px;"><button class="btn btn-o btn-sm" style="color:#fff;border-color:#64748b;" onclick="scanTorch()">🔦</button><button class="btn btn-d btn-sm" onclick="closeScanner()">✖ Close</button></div></div>'+
+ '<div style="position:relative;flex:1;min-height:0;"><video id="scanVideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;"></video><div style="position:absolute;left:8%;right:8%;top:36%;height:28%;border:3px solid #34d399;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;"></div></div>'+
+ '<div style="padding:8px 12px;background:#0f172a;"><div id="scanStatus" style="font-size:.84rem;margin-bottom:6px;">Barcode ko hare frame ke andar rakhein…</div><div style="display:flex;gap:6px;"><input id="scanManual" placeholder="Ya barcode khud likhein" style="flex:1;" onkeyup="if(event.key===\'Enter\')scanManualGo()"><button class="btn btn-s btn-sm" onclick="scanManualGo()">OK</button></div></div>';
+ document.body.appendChild(m);
+ }
+ return m;
+}
+function scanBeep(ok){
+ try{
+ unlockAudio();const ctx=getAudioCtx();
+ if(ctx){const t=ctx.currentTime+0.01;if(ok)playTone(ctx,1318,t,0.12,0.4,"sine",0);else playTone(ctx,300,t,0.28,0.4,"square",0);}
+ if(navigator.vibrate)navigator.vibrate(ok?40:[80,60,80]);
+ }catch(e){}
+}
+function scanStatus(t){const e=document.getElementById("scanStatus");if(e)e.textContent=t;}
+async function openScanner(cb,opts){
+ opts=opts||{};
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("Is browser mein camera available nahi (HTTPS link zaroori hai). Barcode khud likh kar bhi daal sakte hain.");return;}
+ closeScanner();
+ const m=scanModalEl();m.style.display="flex";
+ document.getElementById("scanTitle").textContent=opts.title||"Barcode Scan";
+ SC.cb=cb;SC.keep=!!opts.keep;SC.active=true;SC.last="";SC.lastAt=0;
+ scanStatus("Camera khul raha hai…");
+ const video=document.getElementById("scanVideo");
+ try{
+ const supported=("BarcodeDetector" in window);
+ if(supported){
+ SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+ video.srcObject=SC.stream;await video.play();
+ let fm=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","code_93","itf","codabar","qr_code","data_matrix"];
+ try{const sf=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sf.includes(f));}catch(e){}
+ SC.det=new BarcodeDetector({formats:fm});
+ scanStatus("Barcode ko hare frame ke andar rakhein…");
+ const tick=async()=>{
+ if(!SC.active)return;
+ try{const codes=await SC.det.detect(video);if(codes&&codes.length)onScanCode(codes[0].rawValue);}catch(e){}
+ SC.timer=setTimeout(tick,160);
+ };
+ tick();
+ }else{
+ await loadScript(CDN.zxing);
+ SC.reader=new ZXing.BrowserMultiFormatReader();
+ scanStatus("Barcode ko hare frame ke andar rakhein…");
+ SC.reader.decodeFromVideoDevice(undefined,"scanVideo",(res)=>{if(res&&SC.active)onScanCode(res.getText());});
+ }
+ }catch(e){
+ closeScanner();
+ alert("Camera shuru nahi hua: "+(e&&e.message||e)+"\n\nCamera ki permission allow karein, ya barcode khud likhein.");
+ }
+}
+function onScanCode(code){
+ code=String(code||"").trim();if(!code)return;
+ const now=Date.now();
+ if(code===SC.last&&now-SC.lastAt<1800)return;
+ SC.last=code;SC.lastAt=now;
+ const cb=SC.cb;
+ if(!SC.keep)closeScanner();
+ try{if(cb)cb(code);}catch(e){console.error(e);}
+ SC.lastAt=Date.now();
+}
+function scanManualGo(){const i=document.getElementById("scanManual");if(i&&i.value.trim()){onScanCode(i.value.trim());i.value="";}}
+function scanTorch(){
+ try{const tr=SC.stream&&SC.stream.getVideoTracks()[0];if(!tr)return;SC.torchOn=!SC.torchOn;tr.applyConstraints({advanced:[{torch:SC.torchOn}]}).catch(()=>alert("Is phone par torch support nahi."));}catch(e){}
+}
+function closeScanner(){
+ SC.active=false;clearTimeout(SC.timer);
+ try{if(SC.reader){SC.reader.reset();SC.reader=null;}}catch(e){}
+ try{if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null;}}catch(e){}
+ const v=document.getElementById("scanVideo");if(v){try{v.srcObject=null;}catch(e){}}
+ const m=document.getElementById("scanModal");if(m)m.style.display="none";
+}
+function scanInto(id){openScanner(code=>{const e=document.getElementById(id);if(e)e.value=code;},{title:"Barcode scan"});}
+
+/* ---- POS: scan & smart scan ---- */
+function scanUnit(){const e=document.getElementById("posScanUnit");return (e&&e.value)||S.settings.scanUnit||"box";}
+function posScanStart(){openScanner(posScanned,{keep:true,title:"POS — barcode scan (bill mein khud add hoga)"});}
+function posAddByMed(m,qty){
+ const nb=nearestBatch(m);
+ if(!nb){scanBeep(false);scanStatus("⛔ "+m.name+" ka stock khatam hai");return false;}
+ let u=scanUnit();
+ if(u==="strip"&&!(nb.tabsPerStrip>1))u="tab";
+ if(u==="box"&&!(nb.stripsPerBox*nb.tabsPerStrip>1))u="tab";
+ addToCart(m.id,u,qty||1);
+ return true;
+}
+function posScanned(code){
+ const m=findByBarcode(code);
+ if(m){
+ if(posAddByMed(m,1)){scanBeep(true);scanStatus("✅ Add hui: "+m.name);}
+ return;
+ }
+ scanBeep(false);
+ const nm=prompt("Yeh barcode ("+code+") inventory mein nahi hai.\nKis dawai se jorna hai? Dawai ka naam likhein (ya Cancel):","");
+ if(!nm)return;
+ const c=bestMedMatches(nm,1)[0];
+ if(!c){alert("Is naam ki koi dawai nahi mili. Pehle Inventory mein add karein.");return;}
+ if(!confirm("Barcode "+code+" ko '"+c.med.name+"' se jorein?"))return;
+ c.med.barcode=code;audit("Barcode linked: "+code+" → "+c.med.name);save();
+ if(posAddByMed(c.med,1)){scanBeep(true);scanStatus("✅ Barcode jur gaya aur add hui: "+c.med.name);}
+}
+function posSmartScan(){
+ bigModal('<div class="ch"><h3>🧠 Smart Scan — dawai ki photo se bill</h3><button class="btn btn-o btn-sm" onclick="closeBig()">✖ Close</button></div>'+
+ '<p style="font-size:.84rem;color:var(--muted);">Dawai ke dabbe/patte ya chhape hue parche ki saaf photo lein. App naam padh kar inventory se milati hai; aap tasdeeq kar ke bill mein daalte hain.</p>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;"><label class="btn btn-p" style="cursor:pointer;margin:0;">📷 Camera<input type="file" accept="image/*" capture="environment" style="display:none" onchange="posOcrFile(this)"></label>'+
+ '<label class="btn btn-i" style="cursor:pointer;margin:0;">🖼️ Gallery<input type="file" accept="image/*" style="display:none" onchange="posOcrFile(this)"></label></div>'+
+ '<div id="smartProg" style="font-size:.84rem;color:var(--primary);font-weight:700;margin:10px 0;"></div><div id="posCands"></div>');
+}
+let _posCands=[];
+async function posOcrFile(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ setProg("⏳ Shuru…");
+ try{
+ const text=await fileToText(f,11);
+ setProg("✅ Padh liya.");
+ _posCands=matchTextToMedicines(text);
+ const box=document.getElementById("posCands");if(!box)return;
+ const raw='<details style="margin-top:8px;"><summary style="cursor:pointer;font-size:.8rem;">OCR ne yeh text padha</summary><pre style="white-space:pre-wrap;font-size:.74rem;background:var(--bg);padding:8px;border-radius:8px;">'+esc(text)+'</pre></details>';
+ if(!_posCands.length){box.innerHTML='<div class="alert a-warn">Koi dawai inventory se match nahi hui. Dobara saaf photo lein, ya naam se search karein.</div>'+raw;return;}
+ box.innerHTML='<div class="tw"><table><thead><tr><th></th><th>Dawai</th><th>Match</th><th>Stock</th><th>Qty</th></tr></thead><tbody>'+_posCands.map((c,i)=>'<tr><td><input type="checkbox" id="pc'+i+'" '+(c.score>=0.8?'checked':'')+' style="width:auto;"></td><td><b>'+esc(c.med.name)+'</b><div style="font-size:.72rem;color:var(--muted);">'+esc(c.med.salt)+'</div></td><td><span class="badge '+(c.score>=0.8?'bg-green':'bg-amber')+'">'+Math.round(c.score*100)+'%</span></td><td>'+totalUnits(c.med)+'</td><td><input type="number" id="pq'+i+'" value="1" min="1" style="width:70px;"></td></tr>').join('')+'</tbody></table></div>'+
+ '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="font-size:.8rem;">Unit:</span><select id="pcUnit" style="width:auto;"><option value="box">Box</option><option value="strip">Patta</option><option value="tab">Goli</option></select><button class="btn btn-s" onclick="posAddCands()">➕ Selected ko bill mein daalein</button></div>'+raw;
+ const u=document.getElementById("pcUnit");if(u)u.value=scanUnit();
+ }catch(e){setProg("❌ "+(e&&e.message||e));}
+ inp.value="";
+}
+function posAddCands(){
+ const u=(document.getElementById("pcUnit")||{}).value||"box";let n=0;
+ _posCands.forEach((c,i)=>{
+ const cb=document.getElementById("pc"+i);if(!cb||!cb.checked)return;
+ const q=Math.max(1,parseInt((document.getElementById("pq"+i)||{}).value)||1);
+ const nb=nearestBatch(c.med);if(!nb)return;
+ let uu=u;if(uu==="strip"&&!(nb.tabsPerStrip>1))uu="tab";if(uu==="box"&&!(nb.stripsPerBox*nb.tabsPerStrip>1))uu="tab";
+ addToCart(c.med.id,uu,q);n++;
+ });
+ audit("Smart scan added "+n+" item(s) to bill");
+ closeBig();if(!n)alert("Koi item select nahi thi ya stock nahi tha.");
+}
+
+/* ---- Inventory: box/strip OCR autofill ---- */
+function ocrBoxFill(){
+ bigModal('<div class="ch"><h3>🧠 Box / Strip scan — batch, expiry, MRP autofill</h3><button class="btn btn-o btn-sm" onclick="closeBig()">✖ Close</button></div>'+
+ '<p style="font-size:.84rem;color:var(--muted);">Dabbe ke us hisse ki saaf, seedhi photo lein jahan Batch, Exp aur MRP chhapa hai.</p>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;"><label class="btn btn-p" style="cursor:pointer;margin:0;">📷 Camera<input type="file" accept="image/*" capture="environment" style="display:none" onchange="boxOcrFile(this)"></label>'+
+ '<label class="btn btn-i" style="cursor:pointer;margin:0;">🖼️ Gallery<input type="file" accept="image/*" style="display:none" onchange="boxOcrFile(this)"></label></div>'+
+ '<div id="smartProg" style="font-size:.84rem;color:var(--primary);font-weight:700;margin:10px 0;"></div><div id="boxRes"></div>');
+}
+let _boxRes=null;
+async function boxOcrFile(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ setProg("⏳ Shuru…");
+ try{
+ const text=await fileToText(f,11);
+ setProg("✅ Padh liya — neeche check karein.");
+ _boxRes=parseBoxText(text);
+ const r=_boxRes,top=r.matches[0];
+ const box=document.getElementById("boxRes");if(!box)return;
+ box.innerHTML='<div class="row"><div><label>Dawai (inventory se)</label><input id="bxName" value="'+esc(top&&top.score>=0.8?top.med.name:"")+'" placeholder="khud likhein"></div><div><label>Batch</label><input id="bxBatch" value="'+esc(r.batch)+'"></div><div><label>Expiry</label><input type="date" id="bxExp" value="'+esc(r.expiry)+'"></div><div><label>MRP (box/pack)</label><input type="number" id="bxMrp" value="'+(r.mrp||"")+'"></div></div>'+
+ (r.matches.length?'<div style="font-size:.78rem;margin:4px 0;">Mumkin dawaiyan: '+r.matches.slice(0,4).map(c=>'<a href="#" onclick="document.getElementById(\'bxName\').value=\''+esc(c.med.name).replace(/'/g,"\\'")+'\';return false;">'+esc(c.med.name)+' ('+Math.round(c.score*100)+'%)</a>').join(' • ')+'</div>':'')+
+ '<button class="btn btn-s" onclick="boxApply()">✅ Add-stock form mein bharein</button><details style="margin-top:8px;"><summary style="cursor:pointer;font-size:.8rem;">OCR text</summary><pre style="white-space:pre-wrap;font-size:.74rem;background:var(--bg);padding:8px;border-radius:8px;">'+esc(text)+'</pre></details>';
+ }catch(e){setProg("❌ "+(e&&e.message||e));}
+ inp.value="";
+}
+function boxApply(){
+ const g=id=>(document.getElementById(id)||{}).value||"";
+ const nm=g("bxName").trim(),med=nm?S.medicines.find(m=>m.name.toLowerCase()===nm.toLowerCase()):null;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==""&&v!==undefined)e.value=v;};
+ if(med){set("mName",med.name);set("mSalt",med.salt);set("mCompany",med.company||"");set("mBarcode",med.barcode||"");set("mSchedule",med.schedule||"OTC");}
+ else if(nm)set("mName",nm);
+ set("mBatch",g("bxBatch").trim());set("mExpiry",g("bxExp"));
+ if(parseFloat(g("bxMrp"))>0)set("mMrpBox",g("bxMrp"));
+ try{stockPreview();}catch(e){}
+ closeBig();
+ const ab=document.getElementById("addBox");if(ab){ab.style.display="block";ab.scrollIntoView&&ab.scrollIntoView({behavior:"smooth"});}
+}
+
+/* ---- Inventory: smart invoice scan ---- */
+let ivBase=[],ivRows=[],ivTotal=0;
+function openInvoiceScan(){
+ ivBase=[];ivRows=[];ivTotal=0;
+ bigModal('<div class="ch"><h3>🧾 Smart Invoice Scan — stock khud bharein</h3><button class="btn btn-o btn-sm" onclick="closeBig()">✖ Close</button></div>'+
+ '<div class="alert a-warn" style="font-size:.8rem;">OCR kabhi 100% sahi nahi hota. Isi liye har row neeche dikhai jati hai; ghalti wali rows (laal) import nahi hotin, peeli rows par khaas dhyan dein. Digital PDF invoice sab se sahi padha jata hai.</div>'+
+ '<div class="row"><div><label>Supplier</label><input id="ivSupplier"></div><div><label>Invoice No</label><input id="ivNo"></div><div><label>Invoice date</label><input type="date" id="ivDate"></div>'+
+ '<div><label>Invoice ki Qty kis unit mein hai?</label><select id="ivUnit" onchange="ivBuild(true)"><option value="pack">Box / Pack</option><option value="strip">Patta (strip)</option><option value="unit">Goli / Bottle / Unit</option></select></div></div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><label class="btn btn-p btn-sm" style="cursor:pointer;margin:0;">📷 Camera<input type="file" accept="image/*" capture="environment" style="display:none" onchange="ivFiles(this)"></label>'+
+ '<label class="btn btn-i btn-sm" style="cursor:pointer;margin:0;">🖼️ Image / PDF files (kai ho sakti hain)<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="ivFiles(this)"></label></div>'+
+ '<div id="smartProg" style="font-size:.84rem;color:var(--primary);font-weight:700;margin:4px 0;"></div>'+
+ '<details open><summary style="cursor:pointer;font-weight:700;font-size:.86rem;">📝 Invoice ka text (OCR ya khud paste) — ghalti ho to yahan theek karein</summary><textarea id="ivText" rows="6" style="font-family:monospace;font-size:.76rem;margin-top:6px;" placeholder="Invoice ka text yahan aayega. Aap WhatsApp/PDF se copy karke bhi paste kar sakte hain."></textarea><button class="btn btn-s btn-sm" style="margin-top:6px;" onclick="ivParse()">🔍 Parse / Dobara parse</button></details>'+
+ '<div id="ivGrid" style="margin-top:10px;"></div>');
+}
+async function ivFiles(inp){
+ const files=[...(inp.files||[])];if(!files.length)return;
+ let all="";
+ try{
+ for(let i=0;i<files.length;i++){
+ setProg("📥 File "+(i+1)+"/"+files.length+" — "+files[i].name);
+ all+=(await fileToText(files[i],6))+"\n";
+ }
+ const ta=document.getElementById("ivText");if(ta)ta.value=((ta.value?ta.value+"\n":"")+all).trim();
+ setProg("✅ Padh liya. Neeche rows check karein.");
+ ivParse();
+ }catch(e){setProg("❌ "+(e&&e.message||e));}
+ inp.value="";
+}
+function ivParse(){
+ const ta=document.getElementById("ivText");if(!ta)return;
+ const p=parseInvoice(ta.value);
+ const setIf=(id,v)=>{const e=document.getElementById(id);if(e&&!e.value&&v)e.value=v;};
+ setIf("ivSupplier",p.supplier);setIf("ivNo",p.invNo);setIf("ivDate",p.date);
+ ivBase=p.rows;ivTotal=p.total;
+ ivBuild(false);
+ const g=document.getElementById("ivGrid");
+ if(g&&!p.rows.length)g.innerHTML='<div class="alert a-warn">Koi product line nahi mili. Text check karein, ya neeche "➕ Row" se khud add karein.</div><button class="btn btn-o btn-sm" onclick="ivAddRow()">➕ Row</button>';
+}
+function ivUnitVal(){return (document.getElementById("ivUnit")||{}).value||"pack";}
+function ivBuild(fromUnit){
+ if(fromUnit&&ivRows.some(r=>r.edited)&&!confirm("Unit badalne se aap ki edits ud jayengi. Jari rakhein?"))return;
+ const u=ivUnitVal();
+ ivRows=ivBase.map(b=>ivMakeRow(b,u));
+ renderIvGrid();
+}
+function ivMakeRow(b,unit){
+ const cand=bestMedMatches(b.name,5),top=cand[0];
+ const link=top&&top.score>=0.75?top.med.id:"";
+ const med=link?S.medicines.find(x=>x.id===link):null;
+ const pk=packFromName(b.name),eb=med&&med.batches&&med.batches[0];
+ let spb=1,tps=1,known=false;
+ if(unit==="unit"){known=true;}
+ else if(unit==="strip"){tps=(eb&&eb.tabsPerStrip)||(pk&&pk.tps)||1;known=!!((eb&&eb.tabsPerStrip)||(pk&&pk.tps));}
+ else if(eb){spb=eb.stripsPerBox||1;tps=eb.tabsPerStrip||1;known=true;}
+ else if(pk){spb=pk.spb;tps=pk.tps;known=true;}
+ const qty=Number(b.qty)||0,bonus=Number(b.bonus)||0,rate=Number(b.rate)||0,boxes=qty+bonus;
+ const costBox=(bonus>0&&boxes>0&&rate>0)?+(rate*qty/boxes).toFixed(2):rate;
+ const fl=(b.flags||[]).slice();if(bonus>0)fl.push("Bonus shamil: "+qty+" + "+bonus+" free — cost average ki gayi");
+ return {on:true,name:b.name||"",salt:med?med.salt:"",company:med?(med.company||""):"",batch:b.batch||"",expiry:b.expiry||"",boxes:boxes,spb:spb,tps:tps,costBox:costBox,mrpBox:Number(b.mrp)||0,
+ schedule:med?med.schedule:(isControlled({name:b.name,salt:""})?"Controlled":"OTC"),link:link,cands:cand.map(c=>({id:c.med.id,name:c.med.name,score:c.score})),packKnown:known,flags:fl,raw:b.raw||"",qty:qty,bonus:bonus,rate:rate,amount:Number(b.amount)||0,edited:false};
+}
+function ivAddRow(){
+ const b={name:"",batch:"",expiry:"",qty:1,bonus:0,rate:0,mrp:0,raw:"(manual row)",flags:[]};
+ ivBase.push(b);ivRows.push(ivMakeRow(b,ivUnitVal()));ivRows[ivRows.length-1].edited=true;renderIvGrid();
+}
+function ivDel(i){ivRows.splice(i,1);ivBase.splice(i,1);renderIvGrid();}
+function ivValidate(r,i){
+ const errs=[],warns=[],today=iso();
+ if(!r.link&&String(r.name).trim().length<2)errs.push("Naam likhein");
+ if(!String(r.batch).trim())errs.push("Batch likhein");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(r.expiry||""))errs.push("Expiry likhein");
+ else if(r.expiry<=today)errs.push("Expiry guzar chuki");
+ else if(r.expiry<iso(Date.now()+90*864e5))warns.push("Expiry 90 din se kam");
+ if(!(r.boxes>0))errs.push("Qty 0 hai");
+ if(!(r.spb>=1&&r.tps>=1))errs.push("Pack size ghalat");
+ if(!(r.costBox>0))errs.push("Cost likhein");
+ if(!(r.mrpBox>0))errs.push("MRP likhein");
+ else if(r.costBox>0&&r.mrpBox<r.costBox)errs.push("MRP cost se kam hai");
+ if(!r.packKnown)warns.push("Pack size ka pata nahi — strips/box aur tabs/strip check karein");
+ if(r.amount>0&&r.qty>0&&r.rate>0){const e=r.qty*r.rate;if(Math.abs(e-r.amount)/r.amount>0.12)warns.push("Amount Rs."+r.amount+" aur qty×rate Rs."+Math.round(e)+" match nahi — OCR ya discount check karein");}
+ const med=r.link?S.medicines.find(x=>x.id===r.link):null;
+ if(med&&med.batches&&med.batches.length){const lb=med.batches[med.batches.length-1],u=(r.spb*r.tps)||1,old=Number(lb.costTab||0)*u;if(old>0&&r.costBox>0&&(r.costBox/old>1.6||r.costBox/old<0.6))warns.push("Pichli cost (Rs."+Math.round(old)+") se bohat farq");}
+ ivRows.forEach((o,j)=>{if(j!==i&&o.on&&r.on&&String(o.batch).toLowerCase()===String(r.batch).toLowerCase()&&r.batch&&((o.link&&o.link===r.link)||(!o.link&&!r.link&&String(o.name).toLowerCase()===String(r.name).toLowerCase())))warns.push("Isi invoice mein wohi batch dobara");});
+ (r.flags||[]).forEach(f=>warns.push(f));
+ return {errs:errs,warns:warns};
+}
+function ivStatusHtml(r,i){
+ const v=ivValidate(r,i);
+ if(!r.on)return '<span style="color:var(--muted);">Skip</span>';
+ return (v.errs.length?'<div style="color:#dc2626;font-weight:700;">⛔ '+v.errs.map(esc).join(" • ")+'</div>':'<div style="color:#059669;font-weight:700;">✅ Theek</div>')+(v.warns.length?'<div style="color:#b45309;font-size:.72rem;">⚠️ '+v.warns.map(esc).join("<br>⚠️ ")+'</div>':'');
+}
+function renderIvGrid(){
+ const g=document.getElementById("ivGrid");if(!g)return;
+ if(!ivRows.length){g.innerHTML="";return;}
+ const num=(i,k,w,st)=>'<input type="number" step="'+(st||1)+'" value="'+(r_val(i,k))+'" style="width:'+w+'px;padding:4px;" onchange="ivSet('+i+',\''+k+'\',this.value)">';
+ g.innerHTML='<div class="tw"><table style="font-size:.78rem;"><thead><tr><th></th><th>Product / Match</th><th>Batch</th><th>Expiry</th><th>Boxes</th><th>Strip/Box</th><th>Tab/Strip</th><th>Cost/Box</th><th>MRP/Box</th><th>Status</th><th></th></tr></thead><tbody>'+
+ ivRows.map((r,i)=>'<tr id="ivr'+i+'"><td><input type="checkbox" '+(r.on?'checked':'')+' style="width:auto;" onchange="ivSet('+i+',\'on\',this.checked)"></td>'+
+ '<td style="min-width:190px;"><input value="'+esc(r.name)+'" style="padding:4px;" onchange="ivSet('+i+',\'name\',this.value)">'+
+ '<select style="padding:3px;font-size:.72rem;margin-top:3px;" onchange="ivLink('+i+',this.value)"><option value="">➕ Naya product</option>'+r.cands.map(c=>'<option value="'+esc(c.id)+'"'+(r.link===c.id?' selected':'')+'>🔗 '+esc(c.name)+' ('+Math.round(c.score*100)+'%)</option>').join('')+'</select>'+
+ (r.link?'':'<input value="'+esc(r.salt)+'" placeholder="Salt (optional)" style="padding:4px;margin-top:3px;font-size:.72rem;" onchange="ivSet('+i+',\'salt\',this.value)">')+
+ '<div style="font-size:.64rem;color:var(--muted);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+esc(r.raw)+'">'+esc(r.raw)+'</div></td>'+
+ '<td><input value="'+esc(r.batch)+'" style="width:90px;padding:4px;" onchange="ivSet('+i+',\'batch\',this.value)"></td>'+
+ '<td><input type="date" value="'+esc(r.expiry)+'" style="width:128px;padding:4px;" onchange="ivSet('+i+',\'expiry\',this.value)"></td>'+
+ '<td>'+num(i,'boxes',60)+'</td><td>'+num(i,'spb',55)+'</td><td>'+num(i,'tps',55)+'</td><td>'+num(i,'costBox',80,'0.01')+'</td><td>'+num(i,'mrpBox',80,'0.01')+'</td>'+
+ '<td id="ivst'+i+'" style="min-width:160px;">'+ivStatusHtml(r,i)+'</td><td><button class="btn btn-d btn-sm" onclick="ivDel('+i+')">✖</button></td></tr>').join('')+
+ '</tbody></table></div>'+
+ '<div id="ivTot" style="margin:8px 0;font-size:.82rem;"></div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-o btn-sm" onclick="ivAddRow()">➕ Row</button><button class="btn btn-s" onclick="ivImport()">📥 Selected rows stock mein daalein</button></div>';
+ ivTotals();
+}
+function r_val(i,k){const v=ivRows[i][k];return v===0||v?v:"";}
+function ivTotals(){
+ const el=document.getElementById("ivTot");if(!el)return;
+ let n=0,bad=0,cost=0;
+ ivRows.forEach((r,i)=>{if(!r.on)return;n++;if(ivValidate(r,i).errs.length)bad++;cost+=(r.boxes||0)*(r.costBox||0);});
+ let t='Selected: <b>'+n+'</b> rows • Kul cost (boxes×cost): <b>'+rs(cost)+'</b> • Ghalti wali rows: <b style="color:'+(bad?'#dc2626':'#059669')+'">'+bad+'</b>';
+ if(ivTotal>0)t+=' • Invoice total: <b>'+rs(ivTotal)+'</b>'+(Math.abs(ivTotal-cost)/ivTotal>0.1?' <span style="color:#b45309;">⚠️ farq hai (tax/discount ya koi row miss?)</span>':' <span style="color:#059669;">✅ lagbhag barabar</span>');
+ el.innerHTML=t;
+}
+function ivSet(i,k,v){
+ const r=ivRows[i];if(!r)return;
+ if(k==="on")r[k]=!!v;
+ else if(["boxes","spb","tps","costBox","mrpBox"].includes(k))r[k]=parseFloat(v)||0;
+ else r[k]=String(v).trim();
+ if(k==="expiry"&&v)r.expiry=parseExpiry(v)||v;
+ if(k==="name"){const c=bestMedMatches(r.name,5);r.cands=c.map(x=>({id:x.med.id,name:x.med.name,score:x.score}));}
+ r.edited=true;
+ const st=document.getElementById("ivst"+i);if(st)st.innerHTML=ivStatusHtml(r,i);
+ ivTotals();
+}
+function ivLink(i,id){
+ const r=ivRows[i];if(!r)return;
+ r.link=id;r.edited=true;
+ const med=id?S.medicines.find(x=>x.id===id):null;
+ if(med){r.salt=med.salt;r.company=med.company||"";r.schedule=med.schedule||"OTC";const eb=med.batches&&med.batches[0];if(eb&&ivUnitVal()==="pack"){r.spb=eb.stripsPerBox||1;r.tps=eb.tabsPerStrip||1;r.packKnown=true;}}
+ renderIvGrid();
+}
+function ivImport(){
+ if(!invGate("invoiceImport","all","Invoice se stock import"))return;
+ const rows=ivRows.map((r,i)=>({r:r,i:i})).filter(x=>x.r.on);
+ if(!rows.length){alert("Koi row select nahi.");return;}
+ const bad=rows.filter(x=>ivValidate(x.r,x.i).errs.length);
+ if(bad.length){alert("⛔ "+bad.length+" row(s) mein ghalti hai (laal). Pehle theek karein ya un ka tick hata dein.\n\nRow number: "+bad.map(x=>x.i+1).join(", "));return;}
+ const supplier=((document.getElementById("ivSupplier")||{}).value||"").trim();
+ const invNo=((document.getElementById("ivNo")||{}).value||"").trim();
+ const date=((document.getElementById("ivDate")||{}).value||iso());
+ if(invNo&&(S.invLog||[]).some(l=>String(l.invNo).toLowerCase()===invNo.toLowerCase()&&String(l.supplier).toLowerCase()===supplier.toLowerCase())){
+ if(!confirm("⚠️ Is supplier ka invoice "+invNo+" pehle import ho chuka hai. Dobara daalne se stock double ho jayega. Phir bhi jari rakhein?"))return;
+ }
+ let units=0,cost=0;
+ rows.forEach(x=>{units+=x.r.boxes*x.r.spb*x.r.tps;cost+=x.r.boxes*x.r.costBox;});
+ if(!confirm("Import: "+rows.length+" products\nKul units: "+units+"\nKul cost: "+rs(cost)+"\n\nStock mein daalein?"))return;
+ rows.forEach(x=>{
+ const r=x.r,u=r.spb*r.tps,tabs=r.boxes*u;
+ let m=r.link?S.medicines.find(z=>z.id===r.link):S.medicines.find(z=>z.name.toLowerCase()===r.name.trim().toLowerCase());
+ if(!m){m={id:uid("M"),name:r.name.trim(),salt:r.salt||("Unspecified – "+r.name.trim()),company:r.company||"Standard",barcode:"",schedule:r.schedule||"OTC",batches:[]};S.medicines.push(m);}
+ const eb=(m.batches||[]).find(b=>String(b.batch).toLowerCase()===r.batch.trim().toLowerCase()&&b.expiry===r.expiry);
+ const costTab=+(r.costBox/u).toFixed(4),mrpTab=+(r.mrpBox/u).toFixed(4);
+ if(eb){eb.tabs=Number(eb.tabs||0)+tabs;eb.costTab=costTab;eb.mrpTab=mrpTab;eb.invoice=invNo||eb.invoice;}
+ else m.batches.push({batch:r.batch.trim(),expiry:r.expiry,tabs:tabs,costTab:costTab,mrpTab:mrpTab,stripsPerBox:r.spb,tabsPerStrip:r.tps,invoice:invNo||"Scanned invoice"});
+ });
+ S.invLog=S.invLog||[];
+ S.invLog.unshift({id:uid("IV"),supplier:supplier,invNo:invNo,date:date,total:Math.round(cost),rows:rows.length,units:units,ts:Date.now(),by:role});
+ if(S.invLog.length>300)S.invLog.length=300;
+ audit("Invoice imported: "+(supplier||"?")+" "+invNo+" — "+rows.length+" products, "+units+" units, "+rs(cost));
+ save();refreshAll();closeBig();
+ alert("✅ "+rows.length+" products ("+units+" units) stock mein shamil ho gaye.");
+}
+
 /* ---------- init ---------- */
 document.addEventListener("DOMContentLoaded",()=>{
- if("serviceWorker" in navigator){
- navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(e=>console.warn("SW",e));
  }
+ try{if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches){const ib=document.getElementById("installBtn");if(ib)ib.style.display="none";}}catch(e){}
  load();
  document.body.classList.remove("theme-navy","theme-dark");
  if(S.settings.theme==="navy")document.body.classList.add("theme-navy");
