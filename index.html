@@ -876,6 +876,11 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  </section>
 
  <section id="tab-sync" class="tab">
+ <div class="card" style="border-color:var(--primary);">
+ <div class="ch"><h3>☁️ Cloud Login (Email / Password)</h3><span class="badge bg-amber" id="cloudBadge">Login nahi</span></div>
+ <div id="cloudStatus" style="font-size:.84rem;margin-bottom:8px;"></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-s btn-sm" onclick="cloudLoginModal()">🔐 Login</button><button class="btn btn-i btn-sm" onclick="pullCloud(true)">⬇️ Abhi Pull</button><button class="btn btn-o btn-sm" onclick="cloudLogout()">🚪 Cloud Logout</button><button class="btn btn-w btn-sm" onclick="openInvites()">🎟️ Invite codes (devices)</button><button class="btn btn-o btn-sm" onclick="openMagicLink()">🔗 Email wala 1-click link</button></div>
+ </div>
  <div class="g2">
  <div class="card">
  <div class="ch"><h3>☁️ Multi-Device Sync</h3></div>
@@ -976,6 +981,10 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
 <div id="printArea"></div>
 <script>
 "use strict";
+const CLOUD={url:"https://dr-ghulam-murtaza-clinic-a9a19-default-rtdb.asia-southeast1.firebasedatabase.app",node:"clinic_live",hist:"history_live"};
+const DATA_EPOCH="v7-live";
+const CA={idToken:"",exp:0,refreshToken:"",email:"",uid:"",mode:"",role:"",deny:0,auto:false,pulled:false,es:null,esTimer:0,pullT:0};
+try{const _sv=JSON.parse(localStorage.getItem("gm_cloud_auth")||"{}");if(_sv.refreshToken){CA.refreshToken=_sv.refreshToken;CA.email=_sv.email||"";CA.uid=_sv.uid||"";CA.mode=_sv.mode||"email";CA.role=_sv.role||"";}}catch(e){}
 const KEY="gmclinic_v4";
 const DEF={
  clinicName:"Dr. Ghulam Murtaza Clinic & Medical Store",
@@ -987,7 +996,7 @@ const DEF={
  province:"Multan Division, Punjab",country:"Pakistan",
  coords:"29.7431623,71.6014117",houseCoords:"29.7427781,71.6011881",zoom:100,
  theme:"emerald",fontScale:"1",crest:2,
- fbUrl:"",fbSecret:"",
+ fbUrl:CLOUD.url,fbSecret:"",
  adminPinHash:"",managerPinHash:"",staffPinHash:"",idleMins:"0",
  lastBackup:"",lastHist:0,fbApiKey:"AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",recoveryEmail:"",recoveryHashes:[],resetOk_m:0,resetOk_s:0,lang:"en",chartRange:"7D",approvalsOn:true,approvalValidMins:5,hdrFont:120,
  grantControlled:0,grantUdhaar:0,grantDelete:0,grantExport:0,graceMins:10,
@@ -1074,7 +1083,7 @@ function save(skipCloud){
  pushTimer=setTimeout(()=>pushCloud(false),1500);
  }
  const hs=document.getElementById("hdrSync");
- if(hs)hs.textContent=S.settings.fbUrl?"🟢 Cloud":"🟢 Local";
+ if(hs)hs.textContent=cloudLabel();
 }
 function audit(action){
  S.audit.unshift({time:nowStr(),role:role,action:action});
@@ -1086,13 +1095,15 @@ async function sha(t){
 }
 
 /* ---------- cloud ---------- */
-function fbEndpoint(){
- const u=S.settings.fbUrl.replace(/\/+$/,"")+"/clinic_data.json";
- return S.settings.fbSecret?u+"?auth="+encodeURIComponent(S.settings.fbSecret):u;
-}
+function fbAuth(){return CA.idToken||S.settings.fbSecret||"";}
+function fbQ(first){const a=fbAuth();return a?(first||"?")+"auth="+encodeURIComponent(a):"";}
+function fbEndpoint(){return S.settings.fbUrl.replace(/\/+$/,"")+"/"+CLOUD.node+".json"+fbQ("?");}
 async function pushCloud(notify){
- if(!S.settings.fbUrl)return;
+ if(!S.settings.fbUrl){pushPending=false;return;}
+ if(!cloudReady()){pushPending=false;if(notify)document.getElementById("syncMsg").textContent="🔐 Pehle Cloud Login karein.";return;}
+ if(!CA.pulled){pushPending=false;if(notify)document.getElementById("syncMsg").textContent="⏳ Pehle cloud se data pull hone dein (Pull Now), phir push hoga.";return;}
  try{
+ await ensureToken();
  await mergeRemoteApprovals();
  const r=await fetch(fbEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
  if(notify)document.getElementById("syncMsg").textContent=r.ok?"✅ Pushed at "+new Date().toLocaleTimeString()+" — "+r.status:"❌ Push failed ("+r.status+"). Firebase rules ya secret check karein.";
@@ -1101,11 +1112,12 @@ async function pushCloud(notify){
  finally{pushPending=false;}
 }
 async function pullCloud(notify){
- if(!S.settings.fbUrl)return;
+ if(!S.settings.fbUrl||!cloudReady())return;
  if(!notify&&pushPending)return;
  try{
+ await ensureToken();
  const r=await fetch(fbEndpoint());
- if(r.ok){const d=await r.json();
+ if(r.ok){const d=await r.json();CA.pulled=true;CA.deny=0;
  if(d&&d.settings){
   const prevPendingIds=new Set(pendingApprovals().map(a=>a.id));
   d.approvals=mergeApprovals(S.approvals,d.approvals);
@@ -1116,7 +1128,9 @@ async function pullCloud(notify){
   const brandNew=pendingApprovals().filter(a=>!prevPendingIds.has(a.id));
   if(brandNew.length)triggerOwnerApprovalAlert(brandNew);
   if(notify)document.getElementById("syncMsg").textContent="✅ Pulled at "+new Date().toLocaleTimeString();}
- else if(notify)document.getElementById("syncMsg").textContent="ℹ️ Cloud par abhi data nahi hai — pehle Save & Push karein.";
+ else{if(notify)document.getElementById("syncMsg").textContent="ℹ️ Cloud abhi khali hai — aap ka data upload ho raha hai.";if(!d)setTimeout(()=>pushCloud(false),200);}
+ }else if((r.status===401||r.status===403)&&CA.mode==="anon"&&(CA.deny=(CA.deny||0)+1)>=2){
+ cloudLogoutLocal();alert("⛔ Is device ka cloud access Owner ne band kar diya hai (ya code expire ho gaya). Naya invite code maangein.");setTimeout(()=>{try{cloudLoginModal();}catch(e){}},300);
  }else if(notify){
  const m=document.getElementById("syncMsg");
  m.textContent=(r.status===401||r.status===403)?"❌ Pull failed ("+r.status+"): Firebase Rules ne rok diya — Rules ki muddat khatam ho gayi ho sakti hai ya secret ghalat hai.":"❌ Pull failed (HTTP "+r.status+"). Firebase URL check karein.";
@@ -1158,10 +1172,10 @@ async function decryptBackup(env,pass){
 
 /* ---------- cloud history (recovery) ---------- */
 const HIST_MAX=100;
-function histBase(){return S.settings.fbUrl.replace(/\/+$/,"")+"/history";}
+function histBase(){return S.settings.fbUrl.replace(/\/+$/,"")+"/"+CLOUD.hist;}
 function histKey(){const d=new Date();const p=n=>String(n).padStart(2,"0");
  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
-function histUrl(key){const u=histBase()+"/"+(key?key+".json":".json")+"?shallow=true";return S.settings.fbSecret?u+"&auth="+encodeURIComponent(S.settings.fbSecret):u;}
+function histUrl(key){const u=histBase()+"/"+(key?key+".json":".json")+"?shallow=true";const a=fbAuth();return a?u+"&auth="+encodeURIComponent(a):u;}
 async function histSave(force,notify){
  const before=Number(S.settings.lastHist||0);
  try{await histSave0(force,notify);}catch(e){return false;}
@@ -1169,11 +1183,13 @@ async function histSave(force,notify){
 }
 async function histSave0(force,notify){
  if(!S.settings.fbUrl)return;
+ if(!cloudReady()||!CA.pulled)return;
+ await ensureToken();
  const last=Number(S.settings.lastHist||0);
  if(!force&&Date.now()-last<10*60*1000)return;
  try{
  const key=histKey();
- const u=histBase()+"/"+key+".json"+(S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):"");
+ const u=histBase()+"/"+key+".json"+fbQ("?");
  const r=await fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({at:new Date().toISOString(),by:role,data:S})});
  if(!r.ok){if(notify)alert("❌ Snapshot nahi bana ("+r.status+").");return;}
  S.settings.lastHist=Date.now();localStorage.setItem(KEY,JSON.stringify(S));
@@ -1183,7 +1199,7 @@ async function histSave0(force,notify){
  const o=await lr.json()||{};
  const keys=Object.keys(o).sort();
  if(keys.length>HIST_MAX){
- await Promise.all(keys.slice(0,keys.length-HIST_MAX).map(k=>fetch(histBase()+"/"+k+".json"+(S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):""),{method:"DELETE"})));
+ await Promise.all(keys.slice(0,keys.length-HIST_MAX).map(k=>fetch(histBase()+"/"+k+".json"+fbQ("?"),{method:"DELETE"})));
  }
  }
  }catch(e){if(notify)alert("❌ Snapshot fail: "+e.message);}
@@ -1191,8 +1207,9 @@ async function histSave0(force,notify){
 async function openHistory(){
  const box=document.getElementById("histBox");
  if(!S.settings.fbUrl){box.style.display="block";box.innerHTML="<b>Pehle Firebase URL save karein.</b>";return;}
- box.style.display="block";box.innerHTML="⏳ History load ho rahi hai…";
+box.style.display="block";box.innerHTML="⏳ History load ho rahi hai…";
  try{
+ await ensureToken();
  const r=await fetch(histUrl());
  if(!r.ok){box.innerHTML="❌ History nahi mili ("+r.status+"). Rules check karein.";return;}
  const o=await r.json()||{};
@@ -1208,7 +1225,8 @@ async function histRestore(key){
  if(!(await ownerPinOK("Purana cloud snapshot restore karne ke liye Owner PIN")))return;
  if(!confirm("Snapshot "+key+" restore karein?\nMojooda data replace ho jayega."))return;
  try{
- const u=histBase()+"/"+key+".json"+(S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):"");
+ await ensureToken();
+ const u=histBase()+"/"+key+".json"+fbQ("?");
  const r=await fetch(u);
  if(!r.ok){alert("❌ Snapshot nahi khula ("+r.status+").");return;}
  const o=await r.json();
@@ -1371,8 +1389,8 @@ function mergeAudit(a,b){
 }
 async function mergeRemoteApprovals(){
  try{
- const base=S.settings.fbUrl.replace(/\/+$/,"")+"/clinic_data/";
- const q=S.settings.fbSecret?"?auth="+encodeURIComponent(S.settings.fbSecret):"";
+ const base=S.settings.fbUrl.replace(/\/+$/,"")+"/"+CLOUD.node+"/";
+ const q=fbQ("?");
  const ra=await fetch(base+"approvals.json"+q);
  if(ra.ok){const v=await ra.json();S.approvals=mergeApprovals(S.approvals,v);}
  const rb=await fetch(base+"audit.json"+q);
@@ -1789,7 +1807,7 @@ function showOwnerRecovery(){
  '<input id="rcPinC" type="password" placeholder="Naya PIN" style="margin-bottom:6px;"><input id="rcPinD" type="password" placeholder="Naya PIN dobara" style="margin-bottom:6px;">'+
  '<button class="btn btn-s btn-sm" onclick="recVerifyEmail()">✅ Verify karke PIN reset</button></div>'+
  '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px;"><b>3️⃣ Aakhri rasta — Firebase Console</b>'+
- '<p style="font-size:.78rem;color:#475569;margin:6px 0 0;">Apne Google account se console.firebase.google.com → Realtime Database → Data → clinic_data → settings → <b>adminPinHash</b> ko delete karein. 30 second baad app reload karein, Owner chunein aur Unlock dabayein — naya PIN set karne ka option aayega. (Yeh sirf project ka Google owner kar sakta hai.)</p></div>'+
+ '<p style="font-size:.78rem;color:#475569;margin:6px 0 0;">Apne Google account se console.firebase.google.com → Realtime Database → Data → clinic_live → settings → <b>adminPinHash</b> ko delete karein. 30 second baad app reload karein, Owner chunein aur Unlock dabayein — naya PIN set karne ka option aayega. (Yeh sirf project ka Google owner kar sakta hai.)</p></div>'+
  '<button class="btn btn-o btn-sm" onclick="closeRec()">Band karein</button>');
 }
 async function finishOwnerReset(a,b,via){
@@ -2595,6 +2613,7 @@ function crest(size){
 
 /* ---------- lock ---------- */
 function lockSystem(login){
+ if(boundRole())return;
  if(!S.settings.adminPinHash&&!S.settings.managerPinHash&&!S.settings.staffPinHash){
  if(login)return;
  alert("Pehle Sync & Security tab mein PIN set karein.");return;
@@ -2668,6 +2687,7 @@ function closeLock(){
  document.getElementById("hdrRole").textContent=role;
  applyRole();
  audit("Logged in as "+role);save();
+ setTimeout(maybeCloudPrompt,400);
  if(isOwner()&&pendingApprovals().length&&S.settings.apprSoundOn)scheduleApprRepeat();
 }
 function applyRole(){
@@ -3777,8 +3797,9 @@ async function testSync(){
  if(!S.settings.fbUrl){box.textContent="Pehle Firebase URL daalein.";return;}
  box.textContent="Testing…";
  try{
- const base=S.settings.fbUrl.replace(/\/+$/,"")+"/clinic_data.json";
- const u=S.settings.fbSecret?base+"?auth="+encodeURIComponent(S.settings.fbSecret)+"&shallow=true":base+"?shallow=true";
+ await ensureToken();
+ const base=S.settings.fbUrl.replace(/\/+$/,"")+"/"+CLOUD.node+".json";
+ const _a=fbAuth();const u=_a?base+"?auth="+encodeURIComponent(_a)+"&shallow=true":base+"?shallow=true";
  const r=await fetch(u);
  if(r.ok){
  const txt=await r.text();
@@ -3803,7 +3824,7 @@ function saveSync(){
  S.settings.fbSecret=document.getElementById("cFbSecret").value.trim();
  save(true);
  if(S.settings.fbUrl){
- if(!S.settings.fbSecret&&!confirm("Secret khali hai. Agar Firebase rules public hain to patient data koi bhi parh sakta hai. Continue?")){return;}
+ if(!S.settings.fbSecret&&!CA.idToken&&!CA.refreshToken&&!confirm("Secret khali hai. Agar Firebase rules public hain to patient data koi bhi parh sakta hai. Continue?")){return;}
  await histSave(true);
  pushCloud(true);
  }
@@ -3859,7 +3880,7 @@ function resetData(){openResetCenter();}
 const RESET_MODES={
  light:{label:"🧹 Test data saaf",phrase:"DELETE TEST DATA",desc:"Patients, parche, bills, khata, expenses, tokens aur DRAP register delete hoga. Dawaiyan/stock aur settings/PIN mehfooz rahenge."},
  all:{label:"🗑️ Clear All Data",phrase:"DELETE ALL DATA",desc:"Upar wala sab + saari dawaiyan/stock, approvals aur audit trail delete hoga. Clinic profile, PIN, permissions aur Firebase link mehfooz rahenge."},
- factory:{label:"☢️ Full Factory Reset",phrase:"FACTORY RESET",desc:"Bilkul sab kuch — data, settings, PIN, recovery codes, permissions aur Firebase link bhi. Software bilkul nayi install jaisa ho jayega."}
+ factory:{label:"☢️ Full Factory Reset",phrase:"FACTORY RESET",desc:"Bilkul sab kuch — data, settings, PIN, recovery codes, permissions aur cloud login bhi. Software bilkul nayi install jaisa ho jayega."}
 };
 function openResetCenter(){
  if(!isOwner()){alert("⛔ Data reset sirf Owner ke apne login se ho sakta hai.");return;}
@@ -3916,7 +3937,7 @@ async function rsGo(modeOverride){
  await rsExecute(mode);
 }
 async function rsExecute(mode){
- const fb=S.settings.fbUrl,sec=S.settings.fbSecret;
+ const fb=S.settings.fbUrl;
  const cloudDel=!!(document.getElementById("rsCloud")||{}).checked,histDel=!!(document.getElementById("rsHist")||{}).checked;
  const who=role;
  if(mode==="light"||mode==="all"){
@@ -3928,9 +3949,10 @@ async function rsExecute(mode){
  alert("✅ "+(mode==="all"?"Saara data":"Test data")+" saaf ho gaya.");
  return;
  }
- const q=sec?"?auth="+encodeURIComponent(sec):"";
- if(fb&&cloudDel){try{await fetch(fb.replace(/\/+$/,"")+"/clinic_data.json"+q,{method:"DELETE"});}catch(e){}}
- if(fb&&histDel){try{await fetch(fb.replace(/\/+$/,"")+"/history.json"+q,{method:"DELETE"});}catch(e){}}
+ await ensureToken();const q=fbQ("?");
+ if(fb&&cloudDel){try{await fetch(fb.replace(/\/+$/,"")+"/"+CLOUD.node+".json"+q,{method:"DELETE"});}catch(e){}}
+ if(fb&&histDel){try{await fetch(fb.replace(/\/+$/,"")+"/"+CLOUD.hist+".json"+q,{method:"DELETE"});}catch(e){}}
+ try{localStorage.removeItem("gm_cloud_auth");}catch(e){}
  clearTimeout(pushTimer);pushPending=false;
  try{localStorage.removeItem(KEY);["Owner / Head Doctor","Manager / Supervisor","Counter Staff","rec","reset"].forEach(k=>localStorage.removeItem("gm_fail_"+k));Object.keys(localStorage).forEach(k=>{if(k===KEY||k.indexOf("gm_fail_")===0)localStorage.removeItem(k);});sessionStorage.clear();}catch(e){}
  S=blank();rxItems=[];cart=[];
@@ -4134,7 +4156,7 @@ function refreshAll(){
  document.getElementById("hdrUrdu").textContent=s.clinicUrdu;
  document.getElementById("hdrGeo").innerHTML="📍 "+esc(s.town)+", "+esc(s.tehsil)+", "+esc(s.district)+", "+esc(s.province)+", "+esc(s.country)+
  (s.coords?` • <a href="https://maps.google.com/?q=${encodeURIComponent(s.coords)}" target="_blank" style="color:#fde68a;">🛰️ GPS</a>`:"");
- document.getElementById("hdrSync").textContent=s.fbUrl?"🟢 Cloud":"🟢 Local";
+ updateCloudUI();
 
  document.getElementById("tokenStrip").innerHTML=S.tokens.map((t,i)=>`
  <div class="tchip ${t.status==="serving"?"serving":""}" onclick="setServing(${i})">
@@ -4833,6 +4855,267 @@ function ivImport(){
  alert("✅ "+rows.length+" products ("+units+" units) stock mein shamil ho gaye.");
 }
 
+/* ---------- Cloud login, live stream, one-time data epoch ---------- */
+function cloudReady(){return !!(S.settings.fbUrl&&(CA.idToken||CA.refreshToken||S.settings.fbSecret));}
+function persistCA(){try{localStorage.setItem("gm_cloud_auth",JSON.stringify({refreshToken:CA.refreshToken,email:CA.email,uid:CA.uid,mode:CA.mode,role:CA.role}));}catch(e){}}
+async function ensureToken(){
+ if(CA.idToken&&CA.exp>Date.now()+90000)return CA.idToken;
+ if(!CA.refreshToken)return CA.idToken||"";
+ try{
+ const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(S.settings.fbApiKey),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(CA.refreshToken)});
+ const j=await r.json();
+ if(r.ok&&j&&j.id_token){CA.idToken=j.id_token;CA.exp=Date.now()+(Number(j.expires_in)||3600)*1000;if(j.refresh_token){CA.refreshToken=j.refresh_token;persistCA();}return CA.idToken;}
+ if(j&&j.error&&/(TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN)/.test(String(j.error.message||"")))cloudLogoutLocal();
+ }catch(e){}
+ return CA.idToken||"";
+}
+function cloudLogoutLocal(){
+ CA.idToken="";CA.exp=0;CA.refreshToken="";CA.pulled=false;CA.uid="";CA.mode="";CA.role="";CA.deny=0;
+ try{localStorage.removeItem("gm_cloud_auth");}catch(e){}
+ stopStream();try{updateCloudUI();}catch(e){}
+}
+async function cloudLogin(email,pw){
+ const r=await idt("accounts:signInWithPassword",{email:email,password:pw,returnSecureToken:true});
+ if(!r.ok)return {ok:false,msg:idtMsg(r.msg)};
+ CA.idToken=r.j.idToken;CA.exp=Date.now()+(Number(r.j.expiresIn)||3600)*1000;CA.refreshToken=r.j.refreshToken;CA.email=r.j.email||email;CA.uid=r.j.localId||"";CA.mode="email";CA.role="";CA.pulled=false;CA.deny=0;
+ persistCA();
+ return {ok:true};
+}
+function cloudLabel(){
+ if(!S.settings.fbUrl)return "🟢 Local";
+ if(!cloudReady())return "🟠 Cloud login karein";
+ return CA.pulled?"🟢 Cloud Live":"🟡 Connecting…";
+}
+function updateCloudUI(){
+ const h=document.getElementById("hdrSync");if(h)h.textContent=cloudLabel();
+ const b=document.getElementById("cloudBadge"),s=document.getElementById("cloudStatus");
+ const on=cloudReady();
+ if(b){b.textContent=!S.settings.fbUrl?"Local":on?(CA.pulled?"Live":"Connecting"):"Login nahi";b.className="badge "+(on&&CA.pulled?"bg-green":"bg-amber");}
+ if(s)s.innerHTML=!S.settings.fbUrl?"Cloud band hai — data sirf is device par hai.":on?((CA.mode==="anon"?"Invite code se juda hua — role: <b>"+esc(CA.role)+"</b>":"Login: <b>"+esc(CA.email||"(secret)")+"</b>")+" — data sab devices par live sync hota hai."):"Login nahi hua — data abhi sirf is device par hai. 🔐 Login dabayein.";
+}
+function stopStream(){clearTimeout(CA.esTimer);if(CA.es){try{CA.es.close();}catch(e){}CA.es=null;}}
+async function startStream(){
+ stopStream();
+ if(!cloudReady()||typeof EventSource==="undefined")return;
+ await ensureToken();
+ try{
+ const es=new EventSource(S.settings.fbUrl.replace(/\/+$/,"")+"/"+CLOUD.node+".json"+fbQ("?"));
+ CA.es=es;
+ const kick=()=>{clearTimeout(CA.pullT);CA.pullT=setTimeout(()=>pullCloud(false),350);};
+ es.addEventListener("put",kick);es.addEventListener("patch",kick);
+ es.addEventListener("auth_revoked",()=>{stopStream();CA.idToken="";CA.esTimer=setTimeout(startStream,1500);});
+ es.onerror=()=>{stopStream();CA.esTimer=setTimeout(startStream,6000);};
+ }catch(e){CA.esTimer=setTimeout(startStream,10000);}
+}
+function cloudLoginModal(){
+ recModal('<h3 style="margin:0 0 6px;">☁️ Cloud mein shamil hon</h3>'+
+ '<p style="font-size:.8rem;color:#475569;margin:0 0 8px;">Owner ne jo <b>invite code</b> diya hai wo likhein. Is ke baad aap ka sara kaam Owner ko live dikhega.</p>'+
+ '<input id="clCode" placeholder="Invite code, e.g. S-XXXX-XXXXXXX" autocapitalize="characters" style="margin-bottom:8px;text-transform:uppercase;" onkeyup="if(event.key===\'Enter\')cloudJoinGo()">'+
+ '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-s" onclick="cloudJoinGo()">🔑 Shamil hon</button><button class="btn btn-o" onclick="cloudSkip()">Abhi nahi (sirf local)</button></div>'+
+ '<details style="margin-top:12px;"><summary style="cursor:pointer;font-size:.8rem;color:#475569;">Owner login (email / password)</summary>'+
+ '<input id="clEmail" type="email" placeholder="Email" value="'+esc(CA.mode==="email"?(CA.email||""):"")+'" style="margin:8px 0 6px;"><input id="clPw" type="password" placeholder="Password" style="margin-bottom:8px;" onkeyup="if(event.key===\'Enter\')cloudLoginGo()"><button class="btn btn-i btn-sm" onclick="cloudLoginGo()">🔐 Email se login</button></details>'+
+ '<div id="clMsg" style="font-size:.8rem;margin-top:8px;color:#b91c1c;"></div>');
+}
+async function cloudLoginGo(){
+ const em=String((document.getElementById("clEmail")||{}).value||"").trim().toLowerCase(),pw=String((document.getElementById("clPw")||{}).value||"");
+ const msg=t=>{const m=document.getElementById("clMsg");if(m)m.textContent=t;};
+ if(!em||!pw){msg("Email aur password dono likhein.");return;}
+ msg("⏳ Login ho raha hai…");
+ const r=await cloudLogin(em,pw);
+ if(!r.ok){msg(r.msg);return;}
+ closeRec();audit("Cloud login: "+em);updateCloudUI();
+ await pullCloud(true);startStream();
+}
+function cloudSkip(){try{sessionStorage.setItem("gm_cloud_skip","1");}catch(e){}closeRec();}
+function cloudLogout(){cloudLogoutLocal();audit("Cloud logout");save(true);alert("Cloud se logout ho gaye. Data ab sirf is device par hai.");}
+function maybeCloudPrompt(){
+ if(!S.settings.fbUrl||cloudReady()||CA.auto)return;
+ try{if(sessionStorage.getItem("gm_cloud_skip")==="1")return;}catch(e){}
+ const lo=document.getElementById("lockOverlay");if(lo&&lo.classList.contains("active"))return;
+ cloudLoginModal();
+}
+function hasLocalData(){return ["patients","sales","medicines","khata","expenses","prescriptions","tokens"].some(k=>toArr(S[k]).length>0);}
+function migrateEpoch(){
+ if(S.epoch===DATA_EPOCH)return;
+ if(!hasLocalData()){S.epoch=DATA_EPOCH;if(!S.settings.fbUrl)S.settings.fbUrl=CLOUD.url;S.settings.fbSecret="";localStorage.setItem(KEY,JSON.stringify(S));return;}
+ setTimeout(()=>{
+ const wipe=confirm("⚠️ Is device par purane version ka data (test data) mojood hai.\n\nNaye cloud mein purana data mix na ho, is liye behtar hai ke pehle iski backup file download ho aur phir device saaf ho jaye.\n\nOK = Backup download karke saaf karein (tajweez)\nCancel = Purana data rakhein (cloud sync is device par band rahegi)");
+ if(wipe){
+ try{
+ const c=JSON.parse(JSON.stringify(S));if(c.settings)c.settings.fbSecret="";
+ const b=new Blob([JSON.stringify(c,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="clinic_old_data_"+iso()+".json";a.click();
+ }catch(e){}
+ setTimeout(()=>{try{localStorage.removeItem(KEY);localStorage.removeItem("gm_cloud_auth");sessionStorage.clear();}catch(e){}try{location.reload();}catch(e){}},900);
+ }else{
+ S.epoch=DATA_EPOCH;S.settings.fbUrl="";S.settings.fbSecret="";localStorage.setItem(KEY,JSON.stringify(S));
+ alert("Theek hai. Purana data is device par rahega, cloud sync yahan band hai. Cloud istemal karna ho to Data Reset Center se device saaf karein.");
+ try{refreshAll();}catch(e){}
+ }
+ },700);
+}
+
+/* ---------- Invite codes: any number of devices, Owner controls access ---------- */
+const ROLE_CODE={O:"owner",M:"manager",S:"staff"};
+const ROLE_NAME={owner:"Owner / Head Doctor",manager:"Manager / Supervisor",staff:"Counter Staff"};
+function normInvite(c){return String(c||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();}
+function fmtInvite(c){c=normInvite(c);return c.slice(0,1)+"-"+c.slice(1,5)+"-"+c.slice(5);}
+function genInviteCode(roleKey){
+ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(10));
+ return (roleKey==="owner"?"O":roleKey==="manager"?"M":"S")+[...r].map(x=>a[x%a.length]).join("");
+}
+function boundRole(){return CA.mode==="anon"&&CA.role?ROLE_NAME[CA.role]:"";}
+function applyBoundRole(){
+ const br=boundRole();if(!br)return;
+ role=br;chosenRole=br;authed=true;
+ try{sessionStorage.setItem("clinic_session","1");sessionStorage.setItem("clinic_role",br);}catch(e){}
+ const h=document.getElementById("hdrRole");if(h)h.textContent=br;
+ try{applyRole();}catch(e){}
+ try{refreshAll();}catch(e){}
+}
+async function joinWithCode(raw){
+ const code=normInvite(raw),rk=ROLE_CODE[code[0]];
+ if(code.length<8||!rk)return {ok:false,msg:"❌ Code sahi nahi. Owner se dobara poochein."};
+ const r=await idt("accounts:signUp",{returnSecureToken:true});
+ if(!r.ok)return {ok:false,msg:/OPERATION_NOT_ALLOWED/.test(r.msg)?"❌ Firebase mein Anonymous sign-in on nahi hai (Owner ko Authentication → Sign-in method mein enable karna hai).":idtMsg(r.msg)};
+ CA.idToken=r.j.idToken;CA.exp=Date.now()+(Number(r.j.expiresIn)||3600)*1000;CA.refreshToken=r.j.refreshToken;CA.uid=r.j.localId;CA.email="";CA.mode="anon";CA.role="";CA.pulled=false;CA.deny=0;
+ let ua="";try{ua=String(navigator.userAgent||"").replace(/\s+/g," ").slice(0,90);}catch(e){}
+ let ok=false;
+ try{
+ const u=S.settings.fbUrl.replace(/\/+$/,"")+"/members/"+CA.uid+".json?auth="+encodeURIComponent(CA.idToken);
+ const w=await fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,role:rk,ua:ua,ts:Date.now()})});
+ ok=w.ok;
+ }catch(e){}
+ if(!ok){CA.idToken="";CA.refreshToken="";CA.uid="";CA.mode="";return {ok:false,msg:"❌ Code ghalat hai, expire ho gaya hai, ya internet nahi."};}
+ CA.role=rk;persistCA();
+ return {ok:true,role:rk};
+}
+async function afterJoin(){
+ closeRec();audit("Joined cloud with invite code ("+CA.role+")");
+ updateCloudUI();applyBoundRole();
+ await pullCloud(true);startStream();
+}
+async function cloudJoinGo(){
+ const msg=t=>{const m=document.getElementById("clMsg");if(m)m.textContent=t;};
+ const code=(document.getElementById("clCode")||{}).value||"";
+ if(!code.trim()){msg("Invite code likhein.");return;}
+ msg("⏳ Check ho raha hai…");
+ const r=await joinWithCode(code);
+ if(!r.ok){msg(r.msg);return;}
+ await afterJoin();
+}
+/* ---- Owner side ---- */
+async function dbPath(p,q){await ensureToken();return S.settings.fbUrl.replace(/\/+$/,"")+"/"+p+".json"+fbQ("?")+(q||"");}
+function invShareText(code,oneClick){
+ const base=location.origin+location.pathname;
+ return "Assalam o Alaikum, clinic software ka link: "+(oneClick?base+"#inv="+code:base)+"\n"+(oneClick?"(Is link par sirf click karein, khud login ho jayega.)":"Login ke liye aap ka code: "+fmtInvite(code))+"\nPehle 📲 Install dabayein (optional).";
+}
+async function openInvites(){
+ if(!isOwner()){alert("Sirf Owner.");return;}
+ if(CA.mode!=="email"){alert("Invite codes banane ke liye pehle Owner ke Firebase email/password se Cloud Login karein.");return;}
+ recModal('<h3 style="margin:0 0 6px;">🎟️ Invite codes — devices ka access</h3><p style="font-size:.78rem;color:#475569;margin:0 0 8px;">Har shakhs ke liye aik code banayein. Wo code likh kar (ya 1-click link se) cloud mein shamil ho jata hai aur uska sara kaam aap ko live dikhta hai. Code delete karte hi us ke saare devices ka access band.</p>'+
+ '<div class="row" style="grid-template-columns:1fr 1fr;"><input id="ivLabel" placeholder="Naam (e.g. Dr. Murtaza)"><select id="ivRole"><option value="staff">Counter Staff</option><option value="manager">Manager</option><option value="owner">Owner (poora access)</option></select></div>'+
+ '<button class="btn btn-s btn-sm" onclick="invCreate()">🎟️ Naya code banayein</button><div id="invNew" style="margin-top:8px;"></div><div id="invList" style="margin-top:10px;font-size:.8rem;">⏳…</div><button class="btn btn-o btn-sm" style="margin-top:8px;" onclick="closeRec()">Band</button>');
+ invRefresh();
+}
+async function invCreate(){
+ const label=String((document.getElementById("ivLabel")||{}).value||"").trim().slice(0,40)||"Device";
+ const rk=(document.getElementById("ivRole")||{}).value||"staff";
+ const code=genInviteCode(rk);
+ try{
+ const r=await fetch(await dbPath("invites/"+code),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:rk,label:label,created:Date.now()})});
+ if(!r.ok){alert("❌ Code nahi bana ("+r.status+"). Firebase Rules aur Owner email check karein.");return;}
+ }catch(e){alert("❌ Internet check karein.");return;}
+ audit("Invite code created for "+label+" ("+rk+")");save(true);
+ window._invNew=code;
+ const n=document.getElementById("invNew");
+ if(n)n.innerHTML='<div style="background:#ecfdf5;border:1px solid #10b981;border-radius:10px;padding:10px;color:#065f46;"><div style="font-size:.76rem;">Naya code ('+esc(label)+'):</div><div style="font-size:1.4rem;font-weight:900;letter-spacing:2px;">'+esc(fmtInvite(code))+'</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button class="btn btn-p btn-sm" onclick="invWa(false)">💬 WhatsApp (code ke saath)</button><button class="btn btn-i btn-sm" onclick="invWa(true)">💬 1-click link</button><button class="btn btn-o btn-sm" onclick="invCopy()">📋 Code copy</button></div></div>';
+ invRefresh();
+}
+function invWa(one){const c=window._invNew;if(!c)return;window.open("https://wa.me/?text="+encodeURIComponent(invShareText(c,one)),"_blank");}
+function invCopy(){const c=window._invNew;if(!c)return;try{navigator.clipboard.writeText(fmtInvite(c));alert("✅ Copy ho gaya: "+fmtInvite(c));}catch(e){alert(fmtInvite(c));}}
+async function invRefresh(){
+ const box=document.getElementById("invList");if(!box)return;
+ try{
+ const [ri,rm]=await Promise.all([fetch(await dbPath("invites")),fetch(await dbPath("members"))]);
+ if(!ri.ok){box.textContent="❌ List nahi mili ("+ri.status+"). Rules check karein.";return;}
+ const inv=(await ri.json())||{},mem=rm.ok?((await rm.json())||{}):{};
+ const codes=Object.keys(inv);
+ let h='<b>Codes ('+codes.length+')</b>'+(codes.length?'':'<div style="color:#64748b;">Abhi koi code nahi.</div>');
+ codes.forEach(c=>{
+ const devs=Object.keys(mem).filter(u=>mem[u]&&mem[u].code===c);
+ h+='<div style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;margin:4px 0;"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap;"><span><b>'+esc(inv[c].label||"")+'</b> • '+esc(inv[c].role||"")+' • <code>'+esc(fmtInvite(c))+'</code> • '+devs.length+' device(s)</span><button class="btn btn-d btn-sm" onclick="invRevoke(\''+c+'\')">🗑️ Access band</button></div>'+
+ devs.map(u=>'<div style="font-size:.72rem;color:#475569;margin-top:2px;">📱 '+esc((mem[u].ua||"device").slice(0,60))+' — '+esc(new Date(mem[u].ts||0).toLocaleString("en-PK"))+' <a href="#" onclick="invKick(\''+u+'\');return false;">❌ hatayein</a></div>').join("")+'</div>';
+ });
+ box.innerHTML=h;
+ }catch(e){box.textContent="❌ "+(e&&e.message||e);}
+}
+async function invRevoke(code){
+ if(!confirm("Is code ke saare devices ka access band karein?"))return;
+ const r=await fetch(await dbPath("invites/"+code),{method:"DELETE"});
+ if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
+ audit("Invite code revoked: "+code);save(true);invRefresh();
+}
+async function invKick(uid){
+ if(!confirm("Is aik device ko hataein?"))return;
+ const r=await fetch(await dbPath("members/"+uid),{method:"DELETE"});
+ if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
+ audit("Device removed from cloud");save(true);invRefresh();
+}
+
+/* ---------- 1-click login link (for non-technical users) ---------- */
+function b64u(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function unb64u(t){t=String(t).replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return decodeURIComponent(escape(atob(t)));}
+function magicLinkFor(email,pw){return location.origin+location.pathname+"#cl="+b64u(email+"\n"+pw);}
+function openMagicLink(){
+ if(!isOwner()){alert("Sirf Owner yeh link bana sakta hai.");return;}
+ recModal('<h3 style="margin:0 0 6px;">🔗 1-click login link</h3><p style="font-size:.8rem;color:#475569;margin:0 0 8px;">Jis shakhs ko link bhejna hai (Firebase mein bana hua) uska email aur password likhein. Link kholte hi wo khud login ho jayega, kuch likhna nahi padega.</p>'+
+ '<input id="mlEmail" type="email" placeholder="Email (Firebase mein bana hua)" style="margin-bottom:6px;"><input id="mlPw" type="text" placeholder="Password" style="margin-bottom:8px;">'+
+ '<button class="btn btn-s btn-sm" onclick="magicGen()">🔗 Link banayein</button>'+
+ '<textarea id="mlOut" rows="3" readonly style="margin-top:8px;font-size:.72rem;"></textarea>'+
+ '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><button class="btn btn-i btn-sm" onclick="magicCopy()">📋 Copy</button><button class="btn btn-p btn-sm" onclick="magicWa()">💬 WhatsApp</button><button class="btn btn-o btn-sm" onclick="closeRec()">Band</button></div>'+
+ '<p style="font-size:.74rem;color:#b45309;margin:8px 0 0;">⚠️ Is link mein password chhupa hai. Sirf usi shakhs ko bhejein. Trial ke baad us user ka password Firebase mein badal dein.</p>');
+}
+function magicGen(){
+ const em=String((document.getElementById("mlEmail")||{}).value||"").trim().toLowerCase(),pw=String((document.getElementById("mlPw")||{}).value||"");
+ if(!em||!pw){alert("Email aur password dono likhein.");return;}
+ const o=document.getElementById("mlOut");if(o)o.value=magicLinkFor(em,pw);
+ audit("1-click login link generated for "+em);save(true);
+}
+function magicCopy(){
+ const o=document.getElementById("mlOut");if(!o||!o.value){alert("Pehle link banayein.");return;}
+ try{navigator.clipboard.writeText(o.value).then(()=>alert("✅ Copy ho gaya."),()=>{o.select();document.execCommand("copy");});}catch(e){try{o.select();document.execCommand("copy");}catch(e2){}}
+}
+function magicWa(){
+ const o=document.getElementById("mlOut");if(!o||!o.value){alert("Pehle link banayein.");return;}
+ window.open("https://wa.me/?text="+encodeURIComponent("Assalam o Alaikum Dr. sahab, clinic software ka link (is par sirf click karein, khud login ho jayega):\n"+o.value),"_blank");
+}
+async function autoLoginFromHash(){
+ const h=String(location.hash||"");
+ if(h.indexOf("#inv=")===0){
+ const code=h.slice(5);
+ try{history.replaceState(null,"",location.pathname+(location.search||""));}catch(e){}
+ CA.auto=true;
+ try{
+ const r=await joinWithCode(code);
+ if(r.ok)await afterJoin();
+ else{cloudLoginModal();setTimeout(()=>{const m=document.getElementById("clMsg");if(m)m.textContent=r.msg;},50);}
+ }finally{CA.auto=false;}
+ return;
+ }
+ if(h.indexOf("#cl=")!==0)return;
+ let em="",pw="";
+ try{const t=unb64u(h.slice(4));const i=t.indexOf("\n");em=t.slice(0,i);pw=t.slice(i+1);}catch(e){}
+ try{history.replaceState(null,"",location.pathname+(location.search||""));}catch(e){}
+ if(!em||!pw)return;
+ CA.auto=true;
+ try{
+ const r=await cloudLogin(em,pw);
+ if(r.ok){audit("Cloud auto-login: "+em);updateCloudUI();await pullCloud(true);startStream();}
+ else{cloudLoginModal();setTimeout(()=>{const m=document.getElementById("clMsg");if(m)m.textContent=r.msg;},50);}
+ }finally{CA.auto=false;}
+}
+
 /* ---------- init ---------- */
 document.addEventListener("DOMContentLoaded",()=>{
  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
@@ -4840,6 +5123,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  try{if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches){const ib=document.getElementById("installBtn");if(ib)ib.style.display="none";}}catch(e){}
  load();
+ try{migrateEpoch();}catch(e){console.error("epoch",e);}
  document.body.classList.remove("theme-navy","theme-dark");
  if(S.settings.theme==="navy")document.body.classList.add("theme-navy");
  if(S.settings.theme==="dark")document.body.classList.add("theme-dark");
@@ -4860,7 +5144,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  setInterval(loadWeather,900000);
  setInterval(clock,1000);
  setInterval(()=>{try{updateResetUI()}catch(e){}},4000);
- if(S.settings.fbUrl){pullCloud(false);setInterval(()=>pullCloud(false),10000);}
+ autoLoginFromHash();
+ pullCloud(false);setInterval(()=>pullCloud(false),12000);
+ startStream();
+ setTimeout(maybeCloudPrompt,1200);
  ["mStrips","mTabs","mBoxes","mCostBox","mMrpBox"].forEach(id=>{
  const el=document.getElementById(id);
  if(el)el.addEventListener("input",stockPreview);
@@ -4892,6 +5179,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(ss==="1"&&sr){role=sr;authed=true;document.getElementById("hdrRole").textContent=role;applyRole();if(isOwner()&&pendingApprovals().length&&S.settings.apprSoundOn)scheduleApprRepeat();}
  else if(S.settings.adminPinHash||S.settings.managerPinHash||S.settings.staffPinHash){lockSystem(true);}
  }catch(e){}
+ try{applyBoundRole();}catch(e){}
 });
 </script>
 </body>
