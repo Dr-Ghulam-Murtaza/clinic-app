@@ -117,6 +117,12 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
 @media(prefers-reduced-motion:reduce){.appr-top.appr-blink{animation:none;background:#dc2626}}
 /* approval bar ko neeche kar do taake upar wala blinking button dhaka na rahe */
 #apprBar{top:auto!important;bottom:0!important}
+.gbtn{flex:1;border:2px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-weight:700;font-size:.78rem}
+.gbtn span{font-size:1.6rem;line-height:1}
+.gbtn.sel{border-color:var(--primary);background:var(--primary);color:#fff}
+#apprBar.appr-pending-blink{animation:apprPulse 1.1s ease-in-out infinite}
+#myReqBar{display:none;background:#fffbeb;border-bottom:2px solid #f59e0b;color:#78350f;padding:7px 12px;font-size:.84rem;font-weight:700}
+#myReqBar div{padding:2px 0}
 #printArea{display:none}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:10px}}
 </style>
@@ -130,8 +136,9 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
 <div id="apprModal" style="display:none;position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.7);padding:14px;overflow:auto;">
  <div id="apprModalInner" style="max-width:580px;margin:20px auto;background:#fff;color:#0f172a;border-radius:14px;padding:16px;">
  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
- <h3 style="margin:0;font-size:1.05rem;">🔔 Approvals &amp; Permissions</h3>
+ <h3 style="margin:0;font-size:1.05rem;" id="apprModalTitle">🔔 Approvals &amp; Permissions</h3>
  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+ <button class="btn btn-i btn-sm" onclick="document.getElementById('apprModal').style.display='none';jumpToTab('tab-set')">🛡️ Role Permissions</button>
  <button class="btn btn-w btn-sm" onclick="testApprovalAlarm()">🚨 Test Alarm</button>
  <button class="btn btn-o btn-sm" onclick="snoozeApprAlarm(10)">🔕 Snooze</button>
  <button class="btn btn-o btn-sm" onclick="document.getElementById('apprModal').style.display='none'">✖ Close</button>
@@ -143,8 +150,8 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  </div>
  <div id="apprList"></div>
  <div style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;">
- <div style="font-weight:800;font-size:.86rem;margin-bottom:6px;">⏱️ Temporary Owner Permissions</div>
- <div style="font-size:.78rem;color:#64748b;margin-bottom:8px;">Owner khud kam az kam waqt ke liye ijazat de sakta hai. Waqt khatam hote hi permission khud band ho jati hai.</div>
+ <div style="font-weight:800;font-size:.86rem;margin-bottom:6px;">⏱️ Owner ki apni time-wali ijazat (optional)</div>
+ <div style="font-size:.78rem;color:#64748b;margin-bottom:8px;">Yeh sirf tab istemal karein jab aap khud kuch waqt ke liye khula chhodna chahein. Staff/Manager ki aam approval sirf ek kaam ke liye hoti hai.</div>
  <div id="grantBox"></div>
  </div>
  </div>
@@ -243,6 +250,7 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
 </header>
 
 <nav class="nav"><div class="nav-inner" id="navBar"></div></nav>
+<div id="myReqBar"></div>
 
 <main class="wrap">
  <section id="tab-opd" class="tab active">
@@ -270,8 +278,14 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <input type="hidden" id="ptId">
  <div class="row">
  <div><label>Full Name *</label><input id="ptName" placeholder="Muhammad Aslam"></div>
- <div><label>Age / Sex *</label>
- <div style="display:flex;gap:6px;"><input type="number" id="ptAge" placeholder="Age"><select id="ptGender"><option>Male</option><option>Female</option><option>Child</option></select></div>
+ <div><label>Age *</label><input type="number" id="ptAge" placeholder="Age"></div>
+ </div>
+ <div style="margin-bottom:10px;"><label>Gender *</label>
+ <input type="hidden" id="ptGender" value="Male">
+ <div id="genderBtns" style="display:flex;gap:8px;">
+ <button type="button" class="gbtn sel" data-g="Male" onclick="setGender('Male')"><span>♂</span>Male</button>
+ <button type="button" class="gbtn" data-g="Female" onclick="setGender('Female')"><span>♀</span>Female</button>
+ <button type="button" class="gbtn" data-g="Other" onclick="setGender('Other')"><span>⚧</span>Trans / Other</button>
  </div>
  </div>
  <div class="row">
@@ -755,6 +769,10 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  </section>
 
  <section id="tab-set" class="tab">
+ <div class="card" id="permCard" style="display:none;border-color:#dc2626;">
+ <div class="ch"><h3 style="color:#dc2626;">🛡️ Role Permissions — Manager &amp; Staff (Sirf Owner)</h3><span class="badge bg-red">Owner Control</span></div>
+ <div id="permBox"></div>
+ </div>
  <div class="card">
  <div class="ch"><h3>📤 Export Center</h3><span class="badge bg-blue">CSV / JSON</span></div>
  <p style="font-size:.82rem;color:var(--muted);margin:0 0 8px;">Har record export karein — date range ke saath. Staff/Manager ko export ke liye Owner approval chahiye.</p>
@@ -861,11 +879,11 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  <p style="font-size:.8rem;color:var(--muted);margin:0 0 8px;">Sirf Owner. Manager ya Staff PIN bhool jayein to yahan se naya PIN lagayein, ya unhein 30 minute ke liye khud set karne ki ijazat dein.</p>
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;"><b style="min-width:70px;">Manager</b>
  <button class="btn btn-o btn-sm" onclick="ownerSetUserPin('m')">✏️ Naya PIN</button>
- <button class="btn btn-s btn-sm" onclick="ownerAllowReset('m',true)">✅ Khud set karne dein</button>
+ <button class="btn btn-s btn-sm" onclick="ownerAllowReset('m',true)">✅ Khud set karne dein (10 min)</button>
  <button class="btn btn-d btn-sm" onclick="ownerAllowReset('m',false)">🚫</button></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"><b style="min-width:70px;">Staff</b>
  <button class="btn btn-o btn-sm" onclick="ownerSetUserPin('s')">✏️ Naya PIN</button>
- <button class="btn btn-s btn-sm" onclick="ownerAllowReset('s',true)">✅ Khud set karne dein</button>
+ <button class="btn btn-s btn-sm" onclick="ownerAllowReset('s',true)">✅ Khud set karne dein (10 min)</button>
  <button class="btn btn-d btn-sm" onclick="ownerAllowReset('s',false)">🚫</button></div>
  <div class="ch"><h3>🛟 Owner Recovery</h3></div>
  <div id="recStatus" style="font-size:.82rem;margin-bottom:8px;"></div>
@@ -950,7 +968,7 @@ const DEF={
  theme:"emerald",fontScale:"1",crest:2,
  fbUrl:"",fbSecret:"",
  adminPinHash:"",managerPinHash:"",staffPinHash:"",idleMins:"0",
- lastBackup:"",lastHist:0,fbApiKey:"AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",recoveryEmail:"",recoveryHashes:[],resetOk_m:0,resetOk_s:0,lang:"en",chartRange:"7D",approvalsOn:true,
+ lastBackup:"",lastHist:0,fbApiKey:"AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",recoveryEmail:"",recoveryHashes:[],resetOk_m:0,resetOk_s:0,lang:"en",chartRange:"7D",approvalsOn:true,approvalValidMins:5,
  grantControlled:0,grantUdhaar:0,grantDelete:0,grantExport:0,graceMins:10,
  tvStatus:"🟢 OPD OPEN — Doctor Available",
  tvTicker:"★ Welcome to Dr. Ghulam Murtaza Clinic & Medical Store, Jallah Arain — مستند ادویات اور بہترین طبی مشورہ ★",
@@ -1016,6 +1034,8 @@ function normalizeState(){
  S.patients.forEach(p=>{p.conditions=toArr(p.conditions);if(p.photos!==undefined)p.photos=toArr(p.photos);if(p.vitalsHistory!==undefined)p.vitalsHistory=toArr(p.vitalsHistory);});
  S.settings=Object.assign({...DEF},S.settings||{});
  S.settings.recoveryHashes=toArr(S.settings.recoveryHashes);
+ if(!S.settings.perms||typeof S.settings.perms!=="object")S.settings.perms={};
+ ["manager","staff"].forEach(k=>{if(!S.settings.perms[k]||typeof S.settings.perms[k]!=="object")S.settings.perms[k]={};});
  S.settings.tvSlides=toArr(S.settings.tvSlides);
  if(!S.settings.tvSlides.length)S.settings.tvSlides=[...DEF.tvSlides];
 }
@@ -1024,10 +1044,11 @@ function load(){
  if(raw){const p=JSON.parse(raw);S=Object.assign(blank(),p);S.settings=Object.assign({...DEF},p.settings||{});normalizeState();}
  }catch(e){console.warn(e);}
 }
-let pushTimer=null;
+let pushTimer=null,pushPending=false;
 function save(skipCloud){
  localStorage.setItem(KEY,JSON.stringify(S));
  if(!skipCloud&&S.settings.fbUrl){
+ pushPending=true;
  clearTimeout(pushTimer);
  pushTimer=setTimeout(()=>pushCloud(false),1500);
  }
@@ -1056,9 +1077,11 @@ async function pushCloud(notify){
  if(notify)document.getElementById("syncMsg").textContent=r.ok?"✅ Pushed at "+new Date().toLocaleTimeString()+" — "+r.status:"❌ Push failed ("+r.status+"). Firebase rules ya secret check karein.";
  if(r.ok)histSave(false);
  }catch(e){if(notify)document.getElementById("syncMsg").textContent="❌ Offline — will retry next save";}
+ finally{pushPending=false;}
 }
 async function pullCloud(notify){
  if(!S.settings.fbUrl)return;
+ if(!notify&&pushPending)return;
  try{
  const r=await fetch(fbEndpoint());
  if(r.ok){const d=await r.json();
@@ -1196,9 +1219,9 @@ function setGrant(k,mins){
  save();renderApprovals();
  alert(mins>0?"✅ Permission di gayi: "+mins+" minute":"⛔ Permission band kar di gayi.");
 }
-function askOwner(type,title,detail,payload){
+function askOwner(type,title,detail,payload,key){
  if(!S.approvals)S.approvals=[];
- const item={id:uid("AP"),time:nowStr(),iso:iso(),role:role,type,title,detail:detail||"",payload:payload||{},status:"pending"};
+ const item={id:uid("AP"),time:nowStr(),iso:iso(),role:role,type,title,detail:detail||"",payload:payload||{},key:(key!==undefined?aprKey(type,key):""),status:"pending"};
  S.approvals.unshift(item);
  if(S.approvals.length>300)S.approvals.length=300;
  audit("Approval requested: "+title);
@@ -1208,6 +1231,8 @@ function askOwner(type,title,detail,payload){
 function pendingApprovals(){return (S.approvals||[]).filter(a=>a.status==="pending");}
 function renderApprovals(){
  try{updateApprTopBtn();}catch(e){}
+ try{renderMyReq();}catch(e){}
+ try{renderPerms();}catch(e){}
  const bar=document.getElementById("apprBar");
  const barTxt=document.getElementById("apprBarTxt");
  const n=pendingApprovals().length;
@@ -1232,6 +1257,7 @@ function renderApprovals(){
  const list=document.getElementById("apprList");
  if(list){
  const ps=pendingApprovals();
+ {const tt=document.getElementById("apprModalTitle");if(tt){const nr=ps.filter(x=>x.type!=="info").length;tt.textContent="🔔 Approvals ("+nr+" pending"+(ps.length-nr?" + "+(ps.length-nr)+" alerts":"")+")";}}
  list.innerHTML=ps.length?ps.map(a=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:9px;margin-bottom:8px;">
  <div style="font-weight:800;font-size:.86rem;">${esc(a.title)}</div>
  <div style="font-size:.76rem;color:#64748b;">${esc(a.time)} • ${esc(a.role)}</div>
@@ -1244,7 +1270,7 @@ function renderApprovals(){
  const decided=(S.approvals||[]).filter(a=>a.status!=="pending").slice(0,8);
  if(decided.length){
  list.innerHTML+="<div style='margin-top:12px;font-weight:800;font-size:.8rem;'>Recent decisions</div>"+
- decided.map(a=>`<div style="font-size:.76rem;color:#475569;padding:3px 0;border-bottom:1px dashed #e2e8f0;">${esc(a.time)} — ${esc(a.title)} — <b>${a.status==="approved"?"Approved":a.status==="seen"?"Seen":"Rejected"}</b></div>`).join("");
+ decided.map(a=>`<div style="font-size:.76rem;color:#475569;padding:3px 0;border-bottom:1px dashed #e2e8f0;">${esc(a.time)} — ${esc(a.title)} — <b>${a.status==="approved"?"Approved":a.status==="seen"?"Seen":"Rejected"}</b>${a.remark?" • "+esc(a.remark):""}</div>`).join("");
  }
  const g=document.getElementById("grantBox");
  if(g&&isOwner()){
@@ -1269,38 +1295,45 @@ async function decideApproval(id,ok){
  if(!isOwner()){alert("Sirf Owner approve ya reject kar sakta hai.");return;}
  const a=(S.approvals||[]).find(x=>x.id===id);if(!a)return;
  if(!(await ownerPinOK((ok?"Approve":"Reject")+": "+a.title)))return;
+ let remark=prompt("Remarks (optional — khali chhor dein). Yeh "+a.role+" ko nazar aayenge:","");
+ if(remark===null||remark===undefined)remark="";
  a.status=ok?"approved":"rejected";
+ a.remark=String(remark).trim().slice(0,200);
  a.decided=nowStr();a.decidedBy=role;a.decidedAt=Date.now();
  if(ok)applyApproval(a);
- audit((ok?"Approved":"Rejected")+": "+a.title);
+ audit((ok?"Approved":"Rejected")+": "+a.title+(a.remark?" — "+a.remark:""));
  if(!pendingApprovals().length)stopApprAlarm();
  save();renderApprovals();refreshAll();
- alert(ok?"✅ Approval di gayi.":"⛔ Reject kar diya gaya.");
+ alert(ok?"✅ Approval di gayi"+(a.type==="delete"||a.type==="editExpense"||a.type==="pinreset"?".":" — sirf ek kaam ke liye, "+Math.round(aprValidMs()/60000)+" minute ke andar."):"⛔ Reject kar diya gaya.");
 }
 function applyApproval(a){
  try{
+ if(a.used)return;
  const p=a.payload||{},base=Number(a.decidedAt)||Date.now();
  if(a.type==="delete"&&p.table)S[p.table]=(S[p.table]||[]).filter(x=>x.id!==p.id);
- if(a.type==="editExpense"){const x=(S.expenses||[]).find(z=>z.id===p.id);if(x){x.title=p.title;x.amt=p.amt;}}
- if(a.type==="controlled")S.settings.grantControlled=Math.max(grantMs("grantControlled"),base+30*60000);
- if(a.type==="udhaar")S.settings.grantUdhaar=Math.max(grantMs("grantUdhaar"),base+30*60000);
- if(a.type==="export")S.settings.grantExport=Math.max(grantMs("grantExport"),base+30*60000);
- if(a.type==="pinreset"){const k=resetKey(p.role);if(k)S.settings[k]=Math.max(Number(S.settings[k]||0),base+30*60000);}
+ if(a.type==="editExpense"){
+ const x=(S.expenses||[]).find(z=>z.id===p.id);
+ if(x&&(p.oldTitle===undefined||(x.title===p.oldTitle&&x.amt===p.oldAmt))){x.title=p.title;x.amt=p.amt;}
+ }
+ if(a.type==="pinreset"){const k=resetKey(p.role);if(k)S.settings[k]=Math.max(Number(S.settings[k]||0),base+Math.max(aprValidMs(),10*60000));}
  }catch(e){}
 }
 function reapplyApproved(){
  const lim=Date.now()-10*60000;
- (S.approvals||[]).forEach(a=>{if(a.status==="approved"&&Number(a.decidedAt||0)>lim)applyApproval(a);});
+ (S.approvals||[]).forEach(a=>{if(a.status==="approved"&&!a.used&&Number(a.decidedAt||0)>lim)applyApproval(a);});
 }
 function mergeApprovals(a,b){
  const m={};
  [].concat(b&&typeof b==="object"?Object.values(b):[],a||[]).forEach(x=>{
  if(!x||!x.id)return;
  const o=m[x.id];
- if(!o){m[x.id]=x;return;}
+ if(!o){m[x.id]=Object.assign({},x);return;}
  const od=o.status!=="pending",xd=x.status!=="pending";
- if(xd&&!od)m[x.id]=x;
- else if(xd&&od&&Number(x.decidedAt||0)>Number(o.decidedAt||0))m[x.id]=x;
+ let pick=o;
+ if(xd&&!od)pick=x;
+ else if(xd&&od&&Number(x.decidedAt||0)>Number(o.decidedAt||0))pick=x;
+ const used=!!(o.used||x.used);
+ m[x.id]=Object.assign({},pick,used?{used:true,usedAt:Math.max(Number(o.usedAt||0),Number(x.usedAt||0))}:{});
  });
  return Object.values(m).sort((p,q)=>{const A=String(p.id),B=String(q.id);return A.length!==B.length?B.length-A.length:(A<B?1:-1);}).slice(0,300);
 }
@@ -1333,16 +1366,64 @@ function ackInfo(id){
  a.status="seen";a.decided=nowStr();a.decidedAt=Date.now();if(!pendingApprovals().length)stopApprAlarm();save();renderApprovals();
 }
 
-/* ---------- protected actions ---------- */
+/* ---------- permissions & one-time approvals ---------- */
+const PERM_TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-ai","🤖 AI Assistant"],["tab-manual","📖 Manual"]];
+const PERM_ACTIONS=[["controlled","💊 Controlled / Schedule dawa (parcha + bikri)"],["udhaar","📒 Naye customer ko udhaar"],["delete","🗑️ Purana record delete / edit"],["export","📤 Export / Backup download"],["invEdit","📦 Inventory edit / delete"]];
+const PERM_DEF={
+ manager:{tab_opd:"allow",tab_pos:"allow",tab_inv:"allow",tab_fin:"allow",tab_tv:"allow",tab_set:"allow",tab_sync:"block",tab_ai:"allow",tab_manual:"allow",controlled:"approval",udhaar:"approval",delete:"approval",export:"approval",invEdit:"allow"},
+ staff:{tab_opd:"block",tab_pos:"allow",tab_inv:"allow",tab_fin:"allow",tab_tv:"allow",tab_set:"block",tab_sync:"block",tab_ai:"block",tab_manual:"allow",controlled:"approval",udhaar:"approval",delete:"approval",export:"approval",invEdit:"allow"}
+};
+const GRANT_MAP={controlled:"grantControlled",udhaar:"grantUdhaar",delete:"grantDelete",export:"grantExport"};
+let _exAll=false;
+function roleKey(r){return r==="Manager / Supervisor"?"manager":r==="Counter Staff"?"staff":"owner";}
+function permOf(key,r){
+ const rk=roleKey(r||role);
+ if(rk==="owner")return "allow";
+ const p=S.settings.perms&&S.settings.perms[rk]&&S.settings.perms[rk][key];
+ return p||(PERM_DEF[rk]&&PERM_DEF[rk][key])||"approval";
+}
+function tabAllowed(id){return isOwner()||permOf(String(id).replace("tab-","tab_"))!=="block";}
+function aprKey(type,key){return type+"|"+String(key===undefined?"":key).toLowerCase().trim();}
+function aprValidMs(){return Math.min(60,Math.max(1,Number(S.settings.approvalValidMins||5)))*60000;}
+function findApproved(type,key,r){
+ const k=aprKey(type,key),lim=Date.now()-aprValidMs(),rr=r||role;
+ return (S.approvals||[]).find(a=>a.status==="approved"&&!a.used&&a.type===type&&a.key===k&&a.role===rr&&Number(a.decidedAt||0)>lim);
+}
+function consumeApproval(type,key){
+ const a=findApproved(type,key);if(!a)return;
+ a.used=true;a.usedAt=Date.now();audit("Approval used (one-time): "+a.title);save();
+}
+function gate(cap,type,key,title,detail,consume){
+ if(isOwner())return true;
+ const gk=GRANT_MAP[cap];
+ if(gk&&grantActive(gk)){audit("Allowed by owner time-grant: "+title);return true;}
+ const m=permOf(cap);
+ if(m==="allow")return true;
+ if(m==="block"){audit("Blocked by owner policy: "+title);alert("⛔ Owner ne is kaam ki ijazat band rakhi hai:\n"+title);return false;}
+ const ap=findApproved(type,key);
+ if(ap){
+ if(consume){ap.used=true;ap.usedAt=Date.now();audit("Approval used (one-time): "+ap.title);save();}
+ return true;
+ }
+ const k=aprKey(type,key);
+ if((S.approvals||[]).some(a=>a.status==="pending"&&a.type===type&&a.key===k&&a.role===role)){alert("⏳ Is kaam ki request pehle se Owner ke paas hai. Jawab ka intezar karein.");return false;}
+ askOwner(type,title,detail,{key:k},key);
+ alert("⛔ Is kaam ke liye Owner ki approval chahiye.\n\nRequest Owner ko bhej di gayi hai. Approve hone par yeh kaam sirf EK dafa ("+Math.round(aprValidMs()/60000)+" minute ke andar) kar sakenge, phir dobara pabandi lag jayegi.");
+ return false;
+}
 function guardDelete(table,id,label){
  if(isOwner())return true;
  if(grantActive("grantDelete")){audit("Staff delete allowed by owner grant: "+label);return true;}
+ const m=permOf("delete");
+ if(m==="allow")return true;
+ if(m==="block"){audit("Blocked by owner policy: delete "+label);alert("⛔ Owner ne delete ki ijazat band rakhi hai.");return false;}
  const rec=(S[table]||[]).find(x=>x.id===id);
  const grace=Number(S.settings.graceMins||10)*60000;
  const t0=rec&&rec.ts?Number(rec.ts):0;
  if(t0&&Date.now()-t0<grace){audit("Staff deleted new record within grace: "+label);return true;}
- askOwner("delete","Delete request: "+label,(role+" ne delete ki darkhwast bheji hai. Approve karne par record delete ho jayega."),{table,id});
- alert("⛔ Owner approval ke baghair purana record delete nahi ho sakta.\n\nRequest Owner ko bhej di gayi hai. Owner approve karega to record delete ho jayega.");
+ if((S.approvals||[]).some(a=>a.status==="pending"&&a.type==="delete"&&a.payload&&a.payload.id===id&&a.role===role)){alert("⏳ Is record ki delete request pehle se Owner ke paas hai.");return false;}
+ askOwner("delete","Delete request: "+label,(role+" ne delete ki darkhwast bheji hai. Approve karne par sirf yehi ek record delete hoga."),{table,id});
+ alert("⛔ Owner approval ke baghair purana record delete nahi ho sakta.\n\nRequest Owner ko bhej di gayi hai. Owner approve karega to sirf yehi record delete hoga.");
  return false;
 }
 const CONTROLLED=["tramadol","morphine","codeine","diazepam","alprazolam","lorazepam","clonazepam","phenobarb","pregabalin","gabapentin","ketamine","buprenorphine","nalbuphine","fentanyl","pethidine","midazolam","zolpidem","amphetamine","methylphenidate","testosterone","nandrolone","sildenafil","tadalafil"];
@@ -1353,28 +1434,91 @@ function isControlled(m){
  const sch=String(m.schedule||"").toUpperCase();
  return sch==="H"||sch==="X"||sch==="H1"||sch==="CONTROLLED";
 }
-function controlledOK(label){
- if(isOwner())return true;
- if(grantActive("grantControlled")){audit("Controlled medicine allowed by grant: "+label);return true;}
- askOwner("controlled","Controlled medicine: "+label,(role+" controlled/Schedule-H dawa istemal karna chahta hai. Approve karne par 30 minute ki ijazat milegi."),{});
- alert("⛔ Yeh controlled / Schedule-H dawa hai. Owner approval ke baghair nahi di ja sakti.\n\nRequest Owner ko bhej di gayi hai.");
- return false;
+function controlledOK(label,peek){
+ return gate("controlled","controlled",label,"Controlled medicine: "+label,role+" yeh controlled/Schedule dawa dena chahta hai. Approve karne par sirf isi ek dawa ke liye ek dafa ijazat milegi.",!peek);
 }
-function udhaarOK(cust){
+function udhaarOK(cust,peek){
  if(isOwner())return true;
  const known=(S.khata||[]).some(k=>k.name.toLowerCase()===String(cust).toLowerCase());
  if(known)return true;
- if(grantActive("grantUdhaar")){audit("New udhaar customer allowed by grant: "+cust);return true;}
- askOwner("udhaar","Naya udhaar customer: "+cust,(role+" naye customer ko udhaar dena chahta hai."),{});
- alert("⛔ Naye customer ka udhaar Owner approval ke baghair nahi chalega.\n\nRequest bhej di gayi hai.");
- return false;
+ return gate("udhaar","udhaar",cust,"Naya udhaar customer: "+cust,role+" naye customer ko udhaar dena chahta hai. Approve karne par sirf isi customer ke ek bill ke liye ijazat hogi.",!peek);
 }
 function exportOK(what){
- if(isOwner())return true;
- if(grantActive("grantExport")){audit("Export allowed by grant: "+what);return true;}
- askOwner("export","Export request: "+what,(role+" data export karna chahta hai."),{});
- alert("⛔ Export ke liye Owner approval zaroori hai.\n\nRequest bhej di gayi hai. Approve hone par 30 minute tak export chalega.");
- return false;
+ if(_exAll)return true;
+ return gate("export","export",what,"Export request: "+what,role+" data export karna chahta hai. Approve karne par sirf ek export hoga.",true);
+}
+function invGate(action,id,label){
+ return gate("invEdit","invEdit",action+":"+id,"Inventory: "+label,role+" inventory mein tabdeeli/delete karna chahta hai. Approve karne par sirf ek dafa.",true);
+}
+function setGender(g){const el=document.getElementById("ptGender");if(el)el.value=g;syncGenderUI();}
+function syncGenderUI(){
+ const v=(document.getElementById("ptGender")||{}).value;
+ document.querySelectorAll("#genderBtns .gbtn").forEach(b=>b.classList.toggle("sel",b.dataset.g===v));
+}
+/* owner: role permission panel */
+let _permHtml="";
+function permSel(rk,key,val,opts){
+ return '<select onchange="setPerm(\''+rk+'\',\''+key+'\',this.value)" style="padding:4px;font-size:.78rem;min-width:128px;">'+opts.map(o=>'<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+}
+function renderPerms(){
+ const card=document.getElementById("permCard"),box=document.getElementById("permBox");
+ if(!card||!box)return;
+ if(!isOwner()){card.style.display="none";return;}
+ card.style.display="block";
+ const TO=[["allow","✅ Allow"],["block","⛔ Block"]];
+ const AO=[["allow","✅ Allow (seedha)"],["approval","🔔 Har dafa approval"],["block","⛔ Block"]];
+ const M="Manager / Supervisor",ST="Counter Staff";
+ const row=(label,key,opts)=>'<tr><td>'+label+'</td><td>'+permSel("manager",key,permOf(key,M),opts)+'</td><td>'+permSel("staff",key,permOf(key,ST),opts)+'</td></tr>';
+ let h='<p style="font-size:.8rem;color:var(--muted);margin:0 0 8px;">Yahan se aap tay karte hain ke Manager aur Staff kya dekh sakte hain aur kya kar sakte hain. Tabdeeli foran save hoti hai. <b>Har dafa approval</b> ka matlab: Owner ne ek kaam manzoor kiya to sirf wohi ek kaam hoga, phir pabandi dobara lag jati hai.</p>';
+ h+='<div class="tw"><table><thead><tr><th>Cheez</th><th>📋 Manager</th><th>💊 Staff</th></tr></thead><tbody>';
+ h+='<tr><td colspan="3" style="background:var(--bg);"><b>Screens (tabs) dekhna</b></td></tr>';
+ PERM_TABS.forEach(([id,l])=>{h+=row(l,id.replace("tab-","tab_"),TO);});
+ h+='<tr><td colspan="3" style="background:var(--bg);"><b>Khaas kaam</b></td></tr>';
+ PERM_ACTIONS.forEach(([k,l])=>{h+=row(l,k,AO);});
+ h+='</tbody></table></div>';
+ h+='<div class="row" style="margin-top:10px;"><div><label>Approval kitne minute tak valid rahe (ek kaam ke liye)</label><input type="number" min="1" max="60" value="'+Math.round(aprValidMs()/60000)+'" onchange="setApprValid(this.value)"></div><div style="display:flex;align-items:flex-end;"><button class="btn btn-o btn-sm" onclick="resetPerms()">↺ Default par wapas</button></div></div>';
+ h+='<div id="permMsg" style="font-size:.78rem;color:var(--primary);font-weight:700;margin-top:6px;"></div>';
+ if(h!==_permHtml){box.innerHTML=h;_permHtml=h;}
+}
+function setPerm(rk,key,val){
+ if(!isOwner()){alert("Sirf Owner.");return;}
+ if(rk!=="manager"&&rk!=="staff")return;
+ S.settings.perms=S.settings.perms||{};S.settings.perms[rk]=S.settings.perms[rk]||{};
+ S.settings.perms[rk][key]=val;
+ audit("Permission: "+rk+" / "+key+" = "+val);save();
+ const m=document.getElementById("permMsg");if(m)m.textContent="✅ Save ho gaya: "+rk+" → "+key+" = "+val;
+}
+function setApprValid(v){
+ if(!isOwner())return;
+ S.settings.approvalValidMins=Math.min(60,Math.max(1,parseInt(v)||5));
+ audit("Approval validity = "+S.settings.approvalValidMins+" min");save();
+ const m=document.getElementById("permMsg");if(m)m.textContent="✅ Approval ab "+S.settings.approvalValidMins+" minute valid rahegi.";
+}
+function resetPerms(){
+ if(!isOwner())return;
+ if(!confirm("Manager aur Staff ki saari ijazatein default par wapas karein?"))return;
+ S.settings.perms={manager:{},staff:{}};S.settings.approvalValidMins=5;
+ audit("Permissions reset to default");save();_permHtml="";renderPerms();
+}
+/* staff / manager: apni requests ka haal */
+function renderMyReq(){
+ const el=document.getElementById("myReqBar");if(!el)return;
+ if(isOwner()){el.style.display="none";return;}
+ const now=Date.now(),mine=(S.approvals||[]).filter(a=>a.role===role&&a.type!=="info");
+ const rows=[];
+ mine.filter(a=>a.status==="pending").forEach(a=>rows.push("⏳ "+esc(a.title)+" — Owner ke jawab ka intezar"));
+ mine.filter(a=>a.status==="approved"&&Number(a.decidedAt||0)>now-10*60000).forEach(a=>{
+ if(a.type==="delete"||a.type==="editExpense")rows.push("✅ "+esc(a.title)+" — Owner ne manzoor kiya, kaam ho gaya"+(a.remark?" • "+esc(a.remark):""));
+ else if(a.type==="pinreset"){if(!a.used)rows.push("✅ PIN reset manzoor — lock screen par naya PIN set karein"+(a.remark?" • "+esc(a.remark):""));}
+ else if(!a.used){
+ const left=Math.ceil((Number(a.decidedAt||0)+aprValidMs()-now)/60000);
+ if(left>0)rows.push("✅ "+esc(a.title)+" — Manzoor"+(a.remark?" • "+esc(a.remark):"")+" — ab yeh kaam EK dafa kar lein ("+left+" min baqi)");
+ }
+ });
+ mine.filter(a=>a.status==="rejected"&&Number(a.decidedAt||0)>now-10*60000).forEach(a=>rows.push("⛔ "+esc(a.title)+" — Reject"+(a.remark?" • "+esc(a.remark):"")));
+ const h=rows.map(r=>"<div>"+r+"</div>").join("");
+ if(el.innerHTML!==h)el.innerHTML=h;
+ el.style.display=rows.length?"block":"none";
 }
 
 /* ---------- export engine (Phase 4) ---------- */
@@ -1458,23 +1602,28 @@ function exportFullJson(){
 }
 function exportAllCsv(){
  if(!exGuard("Export all"))return;
- exportPatientsCsv();exportSalesCsv();exportExpensesCsv();exportKhataCsv();exportMedicinesCsv();exportPrescriptionsCsv();exportAuditCsv();
+ _exAll=true;
+ try{exportPatientsCsv();exportSalesCsv();exportExpensesCsv();exportKhataCsv();exportMedicinesCsv();exportPrescriptionsCsv();exportAuditCsv();}
+ finally{_exAll=false;}
 }
 
 /* ---------- expense edit ---------- */
 async function editExpense(i){
  const e=S.expenses[i];if(!e)return;
  if(!e.id)e.id=uid("EXP");
+ const mode=isOwner()||grantActive("grantDelete")?"allow":permOf("delete");
+ if(mode==="block"){audit("Blocked by owner policy: expense edit");alert("⛔ Owner ne edit ki ijazat band rakhi hai.");return;}
  const t2=prompt("Expense ka title:",e.title);if(t2===null)return;
  const a=parseFloat(prompt("Amount:",e.amt));if(!a||a<=0)return;
  const oldTxt=e.title+" "+rs(e.amt),newTxt=t2.trim()+" "+rs(a);
- if(isOwner()||grantActive("grantDelete")){
+ if(mode==="allow"){
  if(isOwner()&&S.settings.adminPinHash&&!(await ownerPinOK("Expense edit confirm")))return;
  e.title=t2.trim();e.amt=a;
  audit("Edited expense (was: "+oldTxt+" → now: "+newTxt+")");save();renderFinance();return;
  }
- askOwner("editExpense","Expense edit: "+oldTxt+" → "+newTxt,role+" expense badalna chahta hai. Approve karne par badlaav lag jayega.",{id:e.id,title:t2.trim(),amt:a});
- alert("📨 Owner ko request bhej di gayi. Approve hone par expense khud badal jayega.");
+ if((S.approvals||[]).some(x=>x.status==="pending"&&x.type==="editExpense"&&x.payload&&x.payload.id===e.id&&x.role===role)){alert("⏳ Is expense ki edit request pehle se Owner ke paas hai.");return;}
+ askOwner("editExpense","Expense edit: "+oldTxt+" → "+newTxt,role+" expense badalna chahta hai. Approve karne par sirf yehi ek badlaav lagega.",{id:e.id,title:t2.trim(),amt:a,oldTitle:e.title,oldAmt:e.amt});
+ alert("📨 Owner ko request bhej di gayi. Approve hone par sirf yehi badlaav lagega.");
 }
 
 /* ---------- PIN reset & owner recovery (Phase 6) ---------- */
@@ -1494,7 +1643,7 @@ function forgotPin(){
  if(!S.settings.fbUrl){alert("Cloud sync on nahi hai. Owner se kahein ke apne login se aap ka PIN reset kare.");return;}
  S.approvals=S.approvals||[];
  const req={id:uid("AP"),time:nowStr(),iso:iso(),role:chosenRole,type:"pinreset",title:"PIN reset request: "+chosenRole,
- detail:chosenRole+" apna PIN bhool gaya hai. Approve karne par woh 30 minute ke andar naya PIN khud set kar sakega.",payload:{role:chosenRole},status:"pending"};
+ detail:chosenRole+" apna PIN bhool gaya hai. Approve karne par woh kuch minute ke andar, sirf ek dafa, naya PIN set kar sakega.",payload:{role:chosenRole},status:"pending"};
  S.approvals.unshift(req);
  audit("PIN reset requested by "+chosenRole);save();updateResetUI();
  try{triggerOwnerApprovalAlert([req]);}catch(e){}
@@ -1507,6 +1656,7 @@ async function setNewPinFromReset(){
  const h=await sha(p);
  if(chosenRole==="Manager / Supervisor")S.settings.managerPinHash=h;else S.settings.staffPinHash=h;
  S.settings[k]=0;lockOk(chosenRole);
+ {const ap=(S.approvals||[]).find(x=>x.type==="pinreset"&&x.status==="approved"&&!x.used&&x.payload&&x.payload.role===chosenRole);if(ap){ap.used=true;ap.usedAt=Date.now();}}
  audit("PIN reset completed by "+chosenRole);pushInfo("Naya PIN set hua: "+chosenRole);
  save();updateResetUI();
  document.getElementById("lockErr").textContent="✅ Naya PIN set ho gaya. Ab login karein.";
@@ -1525,9 +1675,9 @@ async function ownerAllowReset(which,on){
  if(!isOwner()){alert("Sirf Owner.");return;}
  if(!(await ownerPinOK("Reset ijazat dene ke liye Owner PIN")))return;
  const k=which==="m"?"resetOk_m":"resetOk_s";
- S.settings[k]=on?Date.now()+30*60000:0;
+ S.settings[k]=on?Date.now()+10*60000:0;
  audit((on?"Allowed ":"Blocked ")+(which==="m"?"Manager":"Staff")+" PIN self-reset");save();
- alert(on?"✅ 30 minute ke liye lock screen par '🆕 Naya PIN set karein' button khul gaya.":"🚫 Ijazat band.");
+ alert(on?"✅ 10 minute ke liye lock screen par '🆕 Naya PIN set karein' button khul gaya.":"🚫 Ijazat band.");
 }
 function genCode(){
  const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(12));
@@ -2367,6 +2517,7 @@ function renderFaq(){
 /* ---------- nav / theme ---------- */
 const TABS=[["tab-opd","🩺 OPD & EMR"],["tab-pos","💊 Store POS"],["tab-inv","📦 Inventory"],["tab-fin","📒 Khata & Finance"],["tab-tv","📺 LED TV"],["tab-set","⚙️ Settings"],["tab-sync","🔐 Sync & Security"],["tab-ai","🤖 AI Assistant"],["tab-manual","📖 Manual"]];
 function switchTab(id,btn){
+ if(!tabAllowed(id)){alert("⛔ Owner ne is screen ki ijazat band rakhi hai.");return;}
  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
  document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));
  const t=document.getElementById(id);if(t)t.classList.add("active");
@@ -2483,22 +2634,15 @@ function closeLock(){
  if(isOwner()&&pendingApprovals().length&&S.settings.apprSoundOn)scheduleApprRepeat();
 }
 function applyRole(){
- const isStaff=role==="Counter Staff";
- const isManager=role==="Manager / Supervisor";
- document.querySelectorAll(".navbtn").forEach(b=>{
- const txt=b.textContent;
- let hide=false;
- if(isStaff&&(txt.includes("Sync")||txt.includes("Settings")||txt.includes("OPD")||txt.includes("AI")))hide=true;
- if(isManager&&txt.includes("Sync"))hide=true;
- b.style.display=hide?"none":"";
- });
- if(isStaff){
+ document.querySelectorAll(".navbtn").forEach(b=>{b.style.display=tabAllowed(b.dataset.tab)?"":"none";});
  const act=document.querySelector(".tab.active");
- if(act&&act.id==="tab-opd"){
- const btn=[...document.querySelectorAll(".navbtn")].find(b=>b.textContent.includes("POS"));
- if(btn)switchTab("tab-pos",btn);
+ if(act&&!tabAllowed(act.id)){
+ const b=[...document.querySelectorAll(".navbtn")].find(x=>tabAllowed(x.dataset.tab));
+ if(b)switchTab(b.dataset.tab,b);
  }
- }
+ try{renderPerms();}catch(e){}
+ try{renderMyReq();}catch(e){}
+ try{updateApprTopBtn();}catch(e){}
 }
 function logout(){
  stopApprAlarm();
@@ -2538,6 +2682,7 @@ function callNext(){
 function clearPatient(){
  ["ptId","ptName","ptAge","ptPhone","ptFamily","ptCnic","ptAllergies"].forEach(id=>document.getElementById(id).value="");
  document.getElementById("ptGender").value="Male";
+ syncGenderUI();
  document.getElementById("ptCategory").value="General";
  document.querySelectorAll("#ptConditions input").forEach(c=>c.checked=false);
  document.getElementById("mrBadge").textContent="MR-"+(1001+S.patients.length);
@@ -2547,6 +2692,7 @@ function clearPatient(){
 function savePatient(){
  const name=document.getElementById("ptName").value.trim();
  if(!name){alert("Patient ka naam zaroori hai.");return;}
+ if(!document.getElementById("ptGender").value){alert("Gender chunein (Male / Female / Trans-Other).");return;}
  let id=document.getElementById("ptId").value;
  const conditions=[...document.querySelectorAll("#ptConditions input:checked")].map(c=>c.value);
  if(!id)id="MR-"+(1001+S.patients.length);
@@ -2648,7 +2794,8 @@ function selectPatient(id){
  document.getElementById("mrBadge").textContent=p.id;
  document.getElementById("ptName").value=p.name;
  document.getElementById("ptAge").value=p.age;
- document.getElementById("ptGender").value=p.gender;
+ document.getElementById("ptGender").value=(p.gender==="Child"?"":(p.gender||""));
+ syncGenderUI();
  document.getElementById("ptPhone").value=p.phone||"";
  document.getElementById("ptFamily").value=p.family||"";
  document.getElementById("ptCnic").value=p.cnic||"";
@@ -3091,11 +3238,12 @@ function completeSale(doPrint,doWa){
  const cust=document.getElementById("posCust").value.trim()||"Walk-In Customer";
  const phone=document.getElementById("posPhone").value.trim();
  const cost=cart.reduce((a,c)=>a+c.costUnit*c.qty,0);
+ const _needConsume=[];
  for(const it of cart){
  const mm=S.medicines.find(x=>x.id===it.medId);
- if(isControlled(mm)&&!controlledOK(it.name))return;
+ if(isControlled(mm)){if(!controlledOK(it.name,true))return;_needConsume.push(["controlled",it.name]);}
  }
- if(mode==="Udhaar"&&!udhaarOK(cust))return;
+ if(mode==="Udhaar"){if(!udhaarOK(cust,true))return;_needConsume.push(["udhaar",cust]);}
  cart.forEach(it=>{
  const m=S.medicines.find(x=>x.id===it.medId);if(!m)return;
  let q=it.qty;
@@ -3115,6 +3263,7 @@ function completeSale(doPrint,doWa){
  mode:mode,items:JSON.parse(JSON.stringify(cart)),sub:Math.round(t.sub),disc:Math.round(t.disc),net:t.net,
  profit:Math.round(t.net-cost)};
  S.sales.unshift(sale);
+ _needConsume.forEach(x=>consumeApproval(x[0],x[1]));
  audit("Sale "+sale.billNo+": Rs."+sale.net+" ("+mode+")");
  save();
  if(S.settings.speakPos){
@@ -3242,6 +3391,7 @@ function renderInv(){
 }
 function editBatch(id,bi){
  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+ if(!invGate("editBatch",id+(typeof bi!=="undefined"?"-"+bi:""),m.name+" batch edit"))return;
  const b=m.batches[bi];
  const batch=prompt("Batch number:",b.batch);if(batch===null)return;
  const exp=prompt("Expiry (YYYY-MM-DD):",b.expiry);if(exp===null)return;
@@ -3258,6 +3408,7 @@ function editBatch(id,bi){
 }
 function delBatch(id,bi){
  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+ if(!invGate("delBatch",id+(typeof bi!=="undefined"?"-"+bi:""),m.name+" batch delete"))return;
  if(!confirm("Batch "+m.batches[bi].batch+" delete karein?"))return;
  m.batches.splice(bi,1);
  if(!m.batches.length){if(!confirm("Yeh aakhri batch tha. Brand bhi delete kar dein?")){save();refreshAll();return;}S.medicines=S.medicines.filter(x=>x.id!==id);}
@@ -3265,12 +3416,14 @@ function delBatch(id,bi){
 }
 function delBrand(id){
  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+ if(!invGate("delBrand",id,m.name+" brand delete"))return;
  if(!confirm(m.name+" aur uske tamam batches delete karein?"))return;
  S.medicines=S.medicines.filter(x=>x.id!==id);
  audit("Deleted brand "+m.name);save();refreshAll();
 }
 function editBrand(id){
  const m=S.medicines.find(x=>x.id===id);if(!m)return;
+ if(!invGate("editBrand",id,m.name+" brand edit"))return;
  const name=prompt("Brand name:",m.name);if(name===null)return;
  const salt=prompt("Salt:",m.salt);if(salt===null)return;
  const sched=prompt("Schedule (OTC / Schedule B/D / Controlled):",m.schedule);if(sched===null)return;
@@ -3564,6 +3717,7 @@ function saveProfile(){
  alert("✅ Settings save ho gayin.");
 }
 async function savePins(){
+ if(!isOwner()){alert("⛔ PIN / security sirf Owner badal sakta hai.");return;}
  const a=document.getElementById("cAdminPin").value.trim();
  const m=document.getElementById("cManagerPin").value.trim();
  const st=document.getElementById("cStaffPin").value.trim();
@@ -3660,6 +3814,7 @@ function restoreBackup(ev){
  ev.target.value="";
 }
 function resetData(){
+ if(!isOwner()){alert("⛔ Yeh kaam sirf Owner kar sakta hai.");return;}
  if(!confirm("Tamam test patients, prescriptions, sales, khata aur expenses delete ho jayenge. Medicines aur settings mehfooz rahenge. Continue?"))return;
  ["patients","prescriptions","incoming","tokens","sales","khata","expenses","drap"].forEach(k=>S[k]=[]);
  S.audit=[{time:nowStr(),role:role,action:"Clean reset performed"}];
@@ -3878,7 +4033,8 @@ function refreshAll(){
  </div>`).join("")||`<div style="font-size:.82rem;color:var(--muted);padding:6px;">Queue khali hai — naya token issue karein.</div>`;
 
  renderPatientList();renderRx();renderPosCatalog();renderCart();renderInv();renderFinance();
- fillSettings();renderPastVisits(document.getElementById("ptId").value);
+ {const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.closest&&ae.closest("#tab-set,#tab-sync,#tab-tv");if(!typing)fillSettings();}
+ renderPastVisits(document.getElementById("ptId").value);
 
  document.getElementById("incCount").textContent=S.incoming.length+" Pending";
  document.getElementById("incList").innerHTML=S.incoming.map((rx,i)=>`
@@ -3905,6 +4061,8 @@ function updateApprTopBtn(){
   const real=list.filter(a=>a.type!=="info").length,info=list.length-real;
   b.classList.toggle("appr-blink",real>0);
   b.classList.toggle("appr-info",real===0&&info>0);
+  const bar=document.getElementById("apprBar");if(bar)bar.classList.toggle("appr-pending-blink",real>0);
+  try{document.title=(real>0?"("+real+") ":"")+"Dr. Ghulam Murtaza Clinic & Medical Store";}catch(e){}
   const tx=document.getElementById("apprTopTxt");
   if(tx)tx.textContent=real>0?("Approval ("+real+")"):info>0?("Alerts ("+info+")"):"Approvals";
 }
@@ -3932,7 +4090,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const zr=document.getElementById("zoomRange");if(zr)zr.value=S.settings.zoom||100;
 
  document.getElementById("navBar").innerHTML=TABS.map(([id,label],i)=>
- `<button class="navbtn${i===0?" active":""}" onclick="switchTab('${id}',this)">${label}</button>`).join("");
+ `<button class="navbtn${i===0?" active":""}" data-tab="${id}" onclick="switchTab('${id}',this)">${label}</button>`).join("");
 
  try{clearPatient();}catch(e){console.error("init clearPatient",e);}
  try{refreshAll();}catch(e){console.error("init refreshAll",e);}
@@ -3943,7 +4101,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  setInterval(loadWeather,900000);
  setInterval(clock,1000);
  setInterval(()=>{try{updateResetUI()}catch(e){}},4000);
- if(S.settings.fbUrl){pullCloud(false);setInterval(()=>pullCloud(false),30000);}
+ if(S.settings.fbUrl){pullCloud(false);setInterval(()=>pullCloud(false),10000);}
  ["mStrips","mTabs","mBoxes","mCostBox","mMrpBox"].forEach(id=>{
  const el=document.getElementById(id);
  if(el)el.addEventListener("input",stockPreview);
