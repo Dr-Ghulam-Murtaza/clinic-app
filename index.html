@@ -106,6 +106,17 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  .kpi .v{font-size:1.15rem}
  h1{font-size:1.1rem}
 }
+/* Top approval button + switch user (patch) */
+@keyframes apprBlink{0%,100%{background:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.9),0 0 16px 4px rgba(239,68,68,.95)}50%{background:#7f1d1d;box-shadow:0 0 0 7px rgba(220,38,38,0),0 0 4px 0 rgba(239,68,68,.25)}}
+.appr-top{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;gap:7px}
+.appr-top .dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;display:inline-block;flex:0 0 auto}
+.appr-top.appr-blink{border-color:#fecaca;color:#fff;font-weight:900;animation:apprBlink .9s ease-in-out infinite}
+.appr-top.appr-blink .dot{background:#fff}
+.appr-top.appr-info{background:#d97706;border-color:#fde68a;color:#fff}
+.appr-top.appr-info .dot{background:#fff}
+@media(prefers-reduced-motion:reduce){.appr-top.appr-blink{animation:none;background:#dc2626}}
+/* approval bar ko neeche kar do taake upar wala blinking button dhaka na rahe */
+#apprBar{top:auto!important;bottom:0!important}
 #printArea{display:none}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;padding:10px}}
 </style>
@@ -221,6 +232,8 @@ body.theme-dark #apprModalInner{background:#1e293b!important;color:#f8fafc!impor
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;">
  <button class="btn btn-w btn-sm" onclick="toggleTV(true)">📺 LED TV</button>
+ <button class="btn btn-sm appr-top" id="apprTopBtn" onclick="openApprovals()" style="display:none;" title="Owner approvals"><span class="dot"></span><span id="apprTopTxt">Approvals</span></button>
+ <button class="btn btn-g btn-sm" id="switchUserBtn" onclick="switchUser()" title="User badlein">🔄 Switch User</button>
  <button class="btn btn-g btn-sm" onclick="cycleTheme()">🎨 Theme</button>
  <button class="btn btn-g btn-sm" onclick="cycleFont()">🔤 Font</button>
  <button class="btn btn-g btn-sm" onclick="lockSystem()">🔒 Lock</button>
@@ -1194,6 +1207,7 @@ function askOwner(type,title,detail,payload){
 }
 function pendingApprovals(){return (S.approvals||[]).filter(a=>a.status==="pending");}
 function renderApprovals(){
+ try{updateApprTopBtn();}catch(e){}
  const bar=document.getElementById("apprBar");
  const barTxt=document.getElementById("apprBarTxt");
  const n=pendingApprovals().length;
@@ -3880,6 +3894,30 @@ function refreshAll(){
  updateTV();
 }
 
+
+/* ---------- top approval button + switch user (patch) ---------- */
+function updateApprTopBtn(){
+  const b=document.getElementById("apprTopBtn");if(!b)return;
+  const owner=(role==="Owner / Head Doctor");
+  b.style.display=owner?"inline-flex":"none";
+  if(!owner)return;
+  const list=(S.approvals||[]).filter(a=>a.status==="pending");
+  const real=list.filter(a=>a.type!=="info").length,info=list.length-real;
+  b.classList.toggle("appr-blink",real>0);
+  b.classList.toggle("appr-info",real===0&&info>0);
+  const tx=document.getElementById("apprTopTxt");
+  if(tx)tx.textContent=real>0?("Approval ("+real+")"):info>0?("Alerts ("+info+")"):"Approvals";
+}
+function switchUser(){
+  if(!(S.settings.adminPinHash||S.settings.managerPinHash||S.settings.staffPinHash)){alert("Pehle Sync & Security mein PIN set karein, tab user switch kaam karega.");return;}
+  try{audit("Switch user (from "+role+")");save(true);}catch(e){}
+  try{if(typeof stopApprAlarm==="function")stopApprAlarm();}catch(e){}
+  authed=false;
+  try{sessionStorage.removeItem("clinic_session");sessionStorage.removeItem("clinic_role");}catch(e){}
+  const p=document.getElementById("unlockPin");if(p)p.value="";
+  lockSystem(true);
+}
+setInterval(updateApprTopBtn,1000);
 /* ---------- init ---------- */
 document.addEventListener("DOMContentLoaded",()=>{
  if("serviceWorker" in navigator){
