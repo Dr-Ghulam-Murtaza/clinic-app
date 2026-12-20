@@ -2265,7 +2265,7 @@ function langCodeFor(l){
 function splitSpeechChunks(text,maxLen){
  const s=cleanSpeechText(text);
  if(s.length<=maxLen)return s?[s]:[];
- const parts=s.split(/(?<=[.۔!?,،])\s+/);
+ const parts=s.replace(/([.۔!?,،])\s+/g,"$1\u0001").split("\u0001");
  const chunks=[];let cur="";
  for(const p of parts){
   if((cur+" "+p).trim().length<=maxLen){cur=(cur+" "+p).trim();}
@@ -4960,6 +4960,7 @@ async function startStream(){
 function cloudLoginModal(){
  recModal('<h3 style="margin:0 0 6px;">☁️ Cloud mein shamil hon</h3>'+
  '<p style="font-size:.8rem;color:var(--muted);margin:0 0 8px;">Owner ne jo <b>invite code</b> diya hai wo likhein. Is ke baad aap ka sara kaam Owner ko live dikhega.</p>'+
+ '<input id="clDev" maxlength="40" placeholder="Is device ka naam (e.g. Dr sahab - Ghar ka phone)" style="margin-bottom:6px;">'+
  '<input id="clCode" placeholder="Invite code, e.g. S-XXXX-XXXXXXX" autocapitalize="characters" style="margin-bottom:8px;text-transform:uppercase;" onkeyup="if(event.key===\'Enter\')cloudJoinGo()">'+
  '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-s" onclick="cloudJoinGo()">🔑 Shamil hon</button><button class="btn btn-o" onclick="cloudSkip()">Abhi nahi (sirf local)</button></div>'+
  '<details style="margin-top:12px;"><summary style="cursor:pointer;font-size:.8rem;color:var(--muted);">Owner login (email / password)</summary>'+
@@ -5023,6 +5024,15 @@ function applyBoundRole(){
  try{applyRole();}catch(e){}
  try{refreshAll();}catch(e){}
 }
+function devInfoText(){
+ const u=String(navigator.userAgent||"");
+ let os=/Android\s([\d.]+)/.test(u)?"Android "+RegExp.$1:/iPhone|iPad/.test(u)?"iOS":/Windows NT ([\d.]+)/.test(u)?"Windows":/Mac OS X/.test(u)?"Mac":/Linux/.test(u)?"Linux":"OS?";
+ let br=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"Browser?";
+ let sc="";try{sc=screen.width+"x"+screen.height;}catch(e){}
+ let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+ let pwa="";try{pwa=(matchMedia("(display-mode: standalone)").matches?"Installed app":"Browser");}catch(e){}
+ return [os,br,pwa,sc,tz].filter(Boolean).join(" • ").slice(0,120);
+}
 async function joinWithCode(raw){
  const code=normInvite(raw),rk=ROLE_CODE[code[0]];
  if(code.length<8||!rk)return {ok:false,msg:"❌ Code sahi nahi. Owner se dobara poochein."};
@@ -5030,10 +5040,14 @@ async function joinWithCode(raw){
  if(!r.ok)return {ok:false,msg:/OPERATION_NOT_ALLOWED/.test(r.msg)?"❌ Firebase mein Anonymous sign-in on nahi hai (Owner ko Authentication → Sign-in method mein enable karna hai).":idtMsg(r.msg)};
  CA.idToken=r.j.idToken;CA.exp=Date.now()+(Number(r.j.expiresIn)||3600)*1000;CA.refreshToken=r.j.refreshToken;CA.uid=r.j.localId;CA.email="";CA.mode="anon";CA.role="";CA.pulled=false;CA.deny=0;
  let ua="";try{ua=String(navigator.userAgent||"").replace(/\s+/g," ").slice(0,90);}catch(e){}
+ let dn=String((document.getElementById("clDev")||{}).value||"").trim();
+ if(!dn){try{dn=String(prompt("Is device ka naam likhein (e.g. Dr sahab - Ghar ka phone):")||"").trim();}catch(e){}}
+ dn=dn.slice(0,40)||"Naam nahi diya";
+ let di="";try{di=devInfoText();}catch(e){}
  let ok=false;
  try{
  const u=S.settings.fbUrl.replace(/\/+$/,"")+"/members/"+CA.uid+".json?auth="+encodeURIComponent(CA.idToken);
- const w=await fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,role:rk,ua:ua,ts:Date.now()})});
+ const w=await fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,role:rk,ua:ua,ts:Date.now(),name:dn,info:di})});
  ok=w.ok;
  }catch(e){}
  if(!ok){CA.idToken="";CA.refreshToken="";CA.uid="";CA.mode="";return {ok:false,msg:"❌ Code ghalat hai, expire ho gaya hai, ya internet nahi."};}
@@ -5049,6 +5063,7 @@ async function cloudJoinGo(){
  const msg=t=>{const m=document.getElementById("clMsg");if(m)m.textContent=t;};
  const code=(document.getElementById("clCode")||{}).value||"";
  if(!code.trim()){msg("Invite code likhein.");return;}
+ if(!String((document.getElementById("clDev")||{}).value||"").trim()){msg("Pehle is device ka naam likhein (e.g. Dr sahab - Ghar ka phone).");return;}
  msg("⏳ Check ho raha hai…");
  const r=await joinWithCode(code);
  if(!r.ok){msg(r.msg);return;}
@@ -5095,7 +5110,7 @@ async function invRefresh(){
  codes.forEach(c=>{
  const devs=Object.keys(mem).filter(u=>mem[u]&&mem[u].code===c);
  h+='<div style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;margin:4px 0;"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap;"><span><b>'+esc(inv[c].label||"")+'</b> • '+esc(inv[c].role||"")+' • <code>'+esc(fmtInvite(c))+'</code> • '+devs.length+' device(s)</span><button class="btn btn-d btn-sm" onclick="invRevoke(\''+c+'\')">🗑️ Access band</button></div>'+
- devs.map(u=>'<div style="font-size:.72rem;color:var(--muted);margin-top:2px;">📱 '+esc((mem[u].ua||"device").slice(0,60))+' — '+esc(new Date(mem[u].ts||0).toLocaleString("en-PK"))+' <a href="#" onclick="invKick(\''+u+'\');return false;">❌ hatayein</a></div>').join("")+'</div>';
+ devs.sort((x,y)=>(mem[y].ts||0)-(mem[x].ts||0)).map(u=>'<div style="font-size:.76rem;margin-top:4px;padding:4px 6px;background:#f8fafc;border-radius:6px;"><b>📱 '+esc(mem[u].name||"(naam nahi)")+'</b>'+(u===CA.uid?' <span style="color:#059669;">← yeh device</span>':'')+'<br><span style="color:var(--muted);">'+esc(mem[u].info||(mem[u].ua||"device").slice(0,60))+'<br>Joined: '+esc(new Date(mem[u].ts||0).toLocaleString("en-PK"))+' • ID: '+esc(u.slice(0,6))+'</span><br><a href="#" onclick="invRename(\''+u+'\');return false;">✏️ naam</a> &nbsp; <a href="#" onclick="invKick(\''+u+'\');return false;">❌ hatayein</a></div>').join("")+'</div>';
  });
  box.innerHTML=h;
  }catch(e){box.textContent="❌ "+(e&&e.message||e);}
@@ -5106,8 +5121,14 @@ async function invRevoke(code){
  if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
  audit("Invite code revoked: "+code);save(true);invRefresh();
 }
+async function invRename(uid){
+ const n=prompt("Device ka naya naam:");if(n===null)return;
+ const r=await fetch(await dbPath("members/"+uid),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n.trim().slice(0,40)})});
+ if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
+ invRefresh();
+}
 async function invKick(uid){
- if(!confirm("Is aik device ko hataein?"))return;
+ if(!confirm("Is device ko hataein? Wo logout ho jayega aur dobara code se juray ga."))return;
  const r=await fetch(await dbPath("members/"+uid),{method:"DELETE"});
  if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
  audit("Device removed from cloud");save(true);invRefresh();
