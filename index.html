@@ -1090,6 +1090,7 @@ function normalizeState(){
  ["manager","staff"].forEach(k=>{if(!S.settings.perms[k]||typeof S.settings.perms[k]!=="object")S.settings.perms[k]={};});
  S.settings.tvSlides=toArr(S.settings.tvSlides);
  if(!S.settings.tvSlides.length)S.settings.tvSlides=[...DEF.tvSlides];
+ if(!S.settings.fbUrl)S.settings.fbUrl=CLOUD.url;
 }
 function load(){
  try{const raw=localStorage.getItem(KEY);
