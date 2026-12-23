@@ -1252,7 +1252,7 @@ box.style.display="block";box.innerHTML="⏳ History load ho rahi hai…";
  if(!keys.length){box.innerHTML="<b>Abhi koi snapshot nahi.</b><br>Har 10 minute mein khud banta hai, ya '📌 Snapshot Now' dabayein.";return;}
  box.innerHTML="<div style='font-weight:800;margin-bottom:6px;'>🕒 Cloud snapshots ("+keys.length+") — purana data wapas lane ke liye</div>"+
  keys.map(k=>'<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #e2e8f0;"><span style="font-size:.8rem;">'+k.replace("_"," ")+'</span><button class="btn btn-s btn-sm" style="margin:0;" onclick="histRestore(\''+k+'\')">Restore</button></div>').join("");
- const lb=S.settings.lastBackup;
+ const lb=lastBackupISO();
  box.innerHTML+="<div style='margin-top:8px;font-size:.78rem;color:#64748b;'>Last backup file: "+(lb||"kabhi nahi")+"</div>";
  }catch(e){box.innerHTML="❌ Network error: "+e.message;}
 }
@@ -1275,9 +1275,10 @@ async function histRestore(key){
 }
 
 /* ---------- backup reminder ---------- */
+function lastBackupISO(){let v=S.settings.lastBackup||"";try{const l=localStorage.getItem("gm_lastbackup_local")||"";if(l&&(!v||l>v))v=l;}catch(e){}return v;}
 function backupReminder(){
  const el=document.getElementById("syncMsg");if(!el||!S.settings.fbUrl)return;
- const lb=S.settings.lastBackup;const days=lb?(Date.now()-new Date(lb).getTime())/86400000:999;
+ const lb=lastBackupISO();const days=lb?(Date.now()-new Date(lb).getTime())/86400000:999;
  if(days>7&&!el.textContent)el.textContent="⚠️ 7 din se backup nahi bana. 💾 Download Backup dabayein.";
 }
 
@@ -3913,7 +3914,7 @@ function downloadBackup(){
  const b=new Blob([JSON.stringify(env,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(b);
  a.download="clinic_backup_locked_"+iso()+"_"+new Date().toTimeString().slice(0,5).replace(":","")+".json";a.click();
- S.settings.lastBackup=new Date().toISOString();audit("Encrypted backup downloaded");save();
+ S.settings.lastBackup=new Date().toISOString();try{localStorage.setItem("gm_lastbackup_local",S.settings.lastBackup);}catch(e){}audit("Encrypted backup downloaded");save();
  const box=document.getElementById("syncMsg");
  if(box)box.textContent="✅ Backup file bani (password protected). Ise Google Drive ya WhatsApp par bhej dein.";
  }catch(e){alert("❌ Backup banane mein masla: "+e.message);}
@@ -3996,7 +3997,7 @@ async function rsGo(modeOverride){
  safe=await histSave(true,false);if(safe)how="cloud snapshot";
  if(b){b.disabled=false;b.textContent="☢️ Reset karein";}}
  if(!safe){
- const lb=S.settings.lastBackup?new Date(S.settings.lastBackup).getTime():0;
+ const lb=lastBackupISO()?new Date(lastBackupISO()).getTime():0;
  if(Date.now()-lb<30*60000){safe=true;how="backup file";}
  }
  if(!safe){alert("⛔ Safety copy ke baghair reset nahi hoga.\n\nPehle Sync & Security mein 💾 Download Backup karein, phir 30 minute ke andar dobara koshish karein.");return;}
