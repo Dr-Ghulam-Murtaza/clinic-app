@@ -890,6 +890,17 @@ body.theme-x-obsidian .topbar{background:linear-gradient(135deg,#070b14,#131c2e 
  <button class="btn btn-o" onclick="setCrest(3)">☪️ Crescent</button>
  <button class="btn btn-o" onclick="setCrest(4)">💊 Rx</button>
  </div>
+ <div id="logoStyleBox" style="margin-top:12px;padding:10px;border:1px dashed var(--primary);border-radius:10px;">
+ <label>Logo ka text (max 4 huroof)</label>
+ <input id="lgText" maxlength="4" oninput="logoDirty=true;previewLogo()">
+ <div class="row" style="margin-top:6px;">
+ <div><label>Logo background rang</label><input type="color" id="lgBg" oninput="logoDirty=true;previewLogo()"></div>
+ <div><label>Text ka rang</label><input type="color" id="lgFg" oninput="logoDirty=true;previewLogo()"></div>
+ </div>
+ <div id="lgPrev" style="margin:8px 0;"></div>
+ <button class="btn btn-s btn-sm" onclick="saveLogoStyle()">💾 Logo Save</button>
+ <button class="btn btn-o btn-sm" onclick="resetLogoStyle()">↺ Default logo (pehle wala)</button>
+ </div>
  <label style="margin-top:10px;">Apna Logo / Monogram upload karein</label>
  <input type="file" id="logoFile" accept="image/*" onchange="uploadLogo(this)">
  <button class="btn btn-o btn-sm" style="margin-top:6px;" onclick="clearLogo()">🗑️ Upload kiya logo hatayein</button>
@@ -1017,7 +1028,7 @@ const DEF={
  fee:300,town:"Jallah Arain",tehsil:"Tehsil Dunyapur",district:"District Lodhran",
  province:"Multan Division, Punjab",country:"Pakistan",
  coords:"29.7431623,71.6014117",houseCoords:"29.7427781,71.6011881",zoom:100,
- theme:"emerald",fontScale:"1",crest:2,logo:"",
+ theme:"emerald",fontScale:"1",crest:2,logo:"",logoText:"GM",logoBg:"#064e3b",logoFg:"#fde68a",
  fbUrl:CLOUD.url,fbSecret:"",
  adminPinHash:"",managerPinHash:"",staffPinHash:"",idleMins:"0",
  lastBackup:"",lastHist:0,fbApiKey:"AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",recoveryEmail:"",recoveryHashes:[],resetOk_m:0,resetOk_s:0,lang:"en",chartRange:"7D",approvalsOn:true,approvalValidMins:5,hdrFont:120,
@@ -2659,7 +2670,7 @@ function crest(size){
  if(S.settings.crest===1)return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 4L54 12V30C54 45 44 55 32 60C20 55 10 45 10 30V12L32 4Z" fill="#10b981" stroke="#fde68a" stroke-width="3"/><rect x="28" y="18" width="8" height="24" rx="2" fill="#fff"/><rect x="20" y="26" width="24" height="8" rx="2" fill="#fff"/></svg>`;
  if(S.settings.crest===3)return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="16" fill="#047857" stroke="#fde68a" stroke-width="3"/><path d="M38 16A16 16 0 1 0 46 44A13 13 0 1 1 38 16Z" fill="#fde68a"/></svg>`;
  if(S.settings.crest===4)return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1e3a8a" stroke="#93c5fd" stroke-width="3"/><text x="32" y="40" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">Rx</text></svg>`;
- return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#064e3b" stroke="#fde68a" stroke-width="3"/><path d="M32 10V54" stroke="#fde68a" stroke-width="3.5"/><path d="M22 22C26 18 38 18 42 22C38 28 26 28 22 34C26 40 38 40 42 44" stroke="#34d399" stroke-width="3" fill="none"/><text x="32" y="52" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="bold">GM</text></svg>`;
+ const LT=(S.settings.logoText||"GM").slice(0,4),LTS=LT.length<=2?9:LT.length==3?7.5:6;return `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${esc(S.settings.logoBg||'#064e3b')}" stroke="#fde68a" stroke-width="3"/><path d="M32 10V54" stroke="#fde68a" stroke-width="3.5"/><path d="M22 22C26 18 38 18 42 22C38 28 26 28 22 34C26 40 38 40 42 44" stroke="#34d399" stroke-width="3" fill="none"/><text x="32" y="52" text-anchor="middle" fill="${esc(S.settings.logoFg||'#fde68a')}" font-size="${LTS}" font-weight="bold">${esc(LT)}</text></svg>`;
 }
 
 /* ---------- lock ---------- */
@@ -5251,6 +5262,91 @@ document.addEventListener("DOMContentLoaded",()=>{
  }catch(e){}
  try{applyBoundRole();}catch(e){}
 });
+</script>
+
+<script>
+/* ===== Logo style, print logo, drafts, save ===== */
+var logoDirty=false;
+function previewLogo(){
+ const o=Object.assign({},S.settings,{logo:"",crest:2,logoText:(document.getElementById("lgText").value||"GM"),logoBg:document.getElementById("lgBg").value,logoFg:document.getElementById("lgFg").value});
+ const keep=S.settings;S.settings=o;let svg="";try{svg=crest(64)}finally{S.settings=keep}
+ document.getElementById("lgPrev").innerHTML=svg;
+}
+function fillLogoFields(){
+ if(logoDirty)return;const a=document.activeElement;if(a&&/^lg(Text|Bg|Fg)$/.test(a.id))return;
+ const t=document.getElementById("lgText");if(!t)return;const s=S.settings;
+ t.value=s.logoText||"GM";document.getElementById("lgBg").value=s.logoBg||"#064e3b";document.getElementById("lgFg").value=s.logoFg||"#fde68a";
+ try{previewLogo()}catch(e){}
+}
+function saveLogoStyle(){
+ const s=S.settings;s.logoText=(document.getElementById("lgText").value.trim()||"GM").slice(0,4);
+ s.logoBg=document.getElementById("lgBg").value||"#064e3b";s.logoFg=document.getElementById("lgFg").value||"#fde68a";
+ s.crest=2;s.logo="";logoDirty=false;audit("Logo style updated");save();refreshAll();alert("✅ Logo save ho gaya.");
+}
+function resetLogoStyle(){
+ const s=S.settings;s.logoText="GM";s.logoBg="#064e3b";s.logoFg="#fde68a";s.crest=2;s.logo="";logoDirty=false;
+ audit("Logo reset to default");save();refreshAll();alert("✅ Default logo wapas laga diya.");
+}
+(function(){
+ const _ra=refreshAll;
+ refreshAll=function(){const r=_ra.apply(this,arguments);try{fillLogoFields()}catch(e){}return r;};
+ const _p=window.print.bind(window);
+ window.print=function(){
+  const pa=document.getElementById("printArea");
+  if(pa&&pa.innerHTML.trim()&&!pa.querySelector("[data-plogo]")){
+   const d=document.createElement("div");d.setAttribute("data-plogo","1");
+   d.style.cssText="text-align:center;margin:0 0 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact;";
+   d.innerHTML=crest(52);pa.insertBefore(d,pa.firstChild);
+  }
+  return _p();
+ };
+ window.addEventListener("afterprint",()=>{const x=document.querySelector("#printArea [data-plogo]");if(x)x.remove();});
+
+ /* ---- drafts ---- */
+ const DK="gmclinic_drafts_v1",MAXAGE=3*86400000;
+ const OK=/^(pt(Name|Age|Gender|Phone|Family|Cnic|Category|Allergies|CondCustom)|v(Bp|Sugar|Temp|Pulse|Weight|Spo2)|rx(Diag|DiagManual|Notes|Med|Dose|Days|Qty)|pedDrug|posCust|posPhone|bulkCsv|m(Name|Salt|Company|Barcode|Batch|Expiry|Invoice|Strips|Tabs|Boxes|CostBox|MrpBox)|expTitle|expAmt|bx(Name|Batch|Exp|Mrp)|iv(Supplier|No|Date|Text))$/;
+ let D={};try{D=JSON.parse(localStorage.getItem(DK)||"{}")}catch(e){}
+ const seen={};let tm=null;
+ function wr(){try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}}
+ function chip(msg){let c=document.getElementById("draftChip");if(!c)return;c.textContent=msg;c.style.opacity=1;clearTimeout(chip.t);chip.t=setTimeout(()=>c.style.opacity=.0,1800);}
+ function fields(){return Array.from(document.querySelectorAll("input,textarea")).filter(e=>e.id&&OK.test(e.id));}
+ function onIn(e){const el=e.target;if(!el.id||!OK.test(el.id))return;
+  if(el.value)D[el.id]={v:el.value,t:Date.now()};else delete D[el.id];
+  seen[el.id]=el.value;clearTimeout(tm);tm=setTimeout(()=>{wr();chip("📝 Draft auto-save ✓")},500);}
+ document.addEventListener("input",onIn,true);
+ function restore(){let n=0;fields().forEach(el=>{const d=D[el.id];
+  if(d&&!el.value&&Date.now()-d.t<MAXAGE){el.value=d.v;seen[el.id]=d.v;n++;}});
+  try{const r=JSON.parse(D.__rx||"null");if(r&&r.t&&Date.now()-r.t<MAXAGE&&r.v.length&&typeof rxItems!=="undefined"&&!rxItems.length){r.v.forEach(x=>rxItems.push(x));renderRx();n++;}}catch(e){}
+  if(n)chip("📝 "+n+" adhoori entry wapas aayi");}
+ setInterval(()=>{let ch=false;
+  fields().forEach(el=>{const was=seen[el.id];
+   if(was&&!el.value&&D[el.id]){delete D[el.id];ch=true;}
+   seen[el.id]=el.value;});
+  try{if(typeof rxItems!=="undefined"){
+   if(rxItems.length){const j=JSON.stringify(rxItems);if(!D.__rx||JSON.parse(D.__rx).j!==j){D.__rx=JSON.stringify({v:rxItems,j:j,t:Date.now()});ch=true;}}
+   else if(D.__rx){delete D.__rx;ch=true;}}}catch(e){}
+  if(ch)wr();},2000);
+ setTimeout(restore,900);setTimeout(restore,4000);
+
+ /* ---- profile autosave ---- */
+ let pt=null;
+ document.addEventListener("input",e=>{
+  if(!e.target.id||!/^c(Name|Urdu|Doctor|Reg|Phone|Fee|Town|Tehsil|District|Province|Country|Coords|House)$/.test(e.target.id))return;
+  clearTimeout(pt);pt=setTimeout(()=>{const a=window.alert;window.alert=function(){};try{saveProfile()}catch(x){}finally{window.alert=a}chip("💾 Settings auto-save ✓");},3000);
+ },true);
+
+ /* ---- floating save ---- */
+ const b=document.createElement("div");
+ b.innerHTML='<div id="draftChip" style="position:fixed;right:14px;bottom:70px;background:#064e3b;color:#fff;padding:6px 12px;border-radius:14px;font-size:.8rem;opacity:0;transition:opacity .3s;z-index:99998;pointer-events:none"></div><button id="saveAllBtn" class="btn btn-s" style="position:fixed;right:14px;bottom:18px;z-index:99998;box-shadow:0 2px 10px rgba(0,0,0,.35);border-radius:24px;padding:10px 16px;">💾 Save</button>';
+ document.body.appendChild(b);
+ document.getElementById("saveAllBtn").onclick=function(){
+  wr();
+  const set=document.getElementById("tab-set");
+  if(set&&set.classList.contains("active")){const a=window.alert;window.alert=function(){};try{saveProfile()}catch(x){}finally{window.alert=a}}
+  else{try{save()}catch(x){}}
+  chip("✅ Save ho gaya");
+ };
+})();
 </script>
 </body>
 </html>
