@@ -3437,6 +3437,11 @@ Payment: ${sale.mode}
 Shukriya! Allah sehat ata farmaye.`;
  waSend(sale.phone,msg);
 }
+function dismissIncoming(i){
+ const rx=S.incoming[i];if(!rx)return;
+ if(!confirm("Is parche ko pending se hata dein?\n"+(rx.ptName||"")))return;
+ S.incoming.splice(i,1);audit("Incoming Rx dismissed: "+(rx.ptName||""));save();refreshAll();
+}
 function loadIncoming(i){
  const rx=S.incoming[i];if(!rx)return;
  const old=cart;cart=[];const skipped=[];
@@ -3450,7 +3455,7 @@ function loadIncoming(i){
  unitPrice:+(nb.mrpTab*mult).toFixed(2),costUnit:+(nb.costTab*mult).toFixed(2)});
  }else skipped.push(it.name||"?");
  });
- if(!cart.length){cart=old;alert("❌ Is parche ki koi dawa bill mein load nahi hui"+(skipped.length?" (stock mein nahi ya inventory mein nahi mili: "+skipped.join(", ")+")":"")+".\nParcha pending hi rahega.");return;}
+ if(!cart.length){cart=old;if(confirm("Is parche ki koi dawa bill mein load nahi hui"+(skipped.length?" (inventory/stock mein nahi: "+skipped.join(", ")+")":" (parche mein koi dawa ya fee nahi)")+".\n\nKya is parche ko pending se hata dein?")){S.incoming.splice(i,1);audit("Incoming Rx dismissed (nothing to bill): "+(rx.ptName||""));save();refreshAll();}return;}
  document.getElementById("posCust").value=rx.ptName||"";
  document.getElementById("posPhone").value=rx.ptPhone||"";
  S.incoming.splice(i,1);audit("Incoming Rx loaded to bill: "+(rx.ptName||""));save();refreshAll();
@@ -4243,6 +4248,7 @@ function refreshAll(){
  <b>${esc(rx.ptName)}</b> <small>(${esc(rx.ptId)})</small>
  <div style="font-size:.76rem;color:var(--muted);">${toArr(rx.items).length} medicines • Fee ${rs(rx.fee)}</div>
  <button class="btn btn-p btn-sm" style="margin-top:6px;width:100%;" onclick="loadIncoming(${i})">📥 Load to Bill</button>
+ <button class="btn btn-o btn-sm" style="margin-top:4px;width:100%;" onclick="dismissIncoming(${i})">🗑️ Pending se hatayein</button>
  </div>`).join("")||`<span style="font-size:.82rem;color:var(--muted);">Koi pending prescription nahi.</span>`;
 
  document.getElementById("auditBody").innerHTML=S.audit.slice(0,40).map(a=>`
