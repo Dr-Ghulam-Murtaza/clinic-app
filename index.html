@@ -1102,6 +1102,7 @@ function normalizeState(){
  S.settings.tvSlides=toArr(S.settings.tvSlides);
  if(!S.settings.tvSlides.length)S.settings.tvSlides=[...DEF.tvSlides];
  if(!S.settings.fbUrl)S.settings.fbUrl=CLOUD.url;
+ S.epoch=DATA_EPOCH;
 }
 function load(){
  try{const raw=localStorage.getItem(KEY);
@@ -5346,6 +5347,43 @@ function resetLogoStyle(){
   else{try{save()}catch(x){}}
   chip("✅ Save ho gaya");
  };
+})();
+</script>
+
+<script>
+/* ===== data-loss guard: unsent local changes are never overwritten by cloud pull ===== */
+(function(){
+ const DK="gm_dirty_ts";
+ const _save=save;
+ save=function(skip){
+  try{if(!skip&&S.settings.fbUrl&&CA.pulled)localStorage.setItem(DK,String(Date.now()));}catch(e){}
+  return _save.apply(this,arguments);
+ };
+ const _fetch=window.fetch.bind(window);
+ window.fetch=function(u,o){
+  const isPut=o&&o.method==="PUT"&&String(u).indexOf("/"+CLOUD.node+".json")>-1;
+  const t0=isPut?localStorage.getItem(DK):null;
+  const p=_fetch(u,o);
+  if(isPut&&t0)p.then(r=>{if(r&&r.ok&&localStorage.getItem(DK)===t0)localStorage.removeItem(DK);}).catch(()=>{});
+  return p;
+ };
+ const _pull=pullCloud;
+ pullCloud=async function(notify){
+  let d=null;try{d=localStorage.getItem(DK);}catch(e){}
+  if(d&&S.settings.fbUrl&&cloudReady()){
+   CA.pulled=true;
+   try{await pushCloud(false);}catch(e){}
+   if(localStorage.getItem(DK))return;
+  }
+  return _pull.apply(this,arguments);
+ };
+ window.addEventListener("pagehide",()=>{
+  try{
+   if(localStorage.getItem(DK)&&S.settings.fbUrl&&cloudReady()&&CA.pulled){
+    fetch(fbEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S),keepalive:true}).catch(()=>{});
+   }
+  }catch(e){}
+ });
 })();
 </script>
 </body>
