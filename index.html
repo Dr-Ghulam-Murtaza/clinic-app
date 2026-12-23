@@ -3913,7 +3913,7 @@ function downloadBackup(){
  const b=new Blob([JSON.stringify(env,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(b);
  a.download="clinic_backup_locked_"+iso()+"_"+new Date().toTimeString().slice(0,5).replace(":","")+".json";a.click();
- S.settings.lastBackup=new Date().toISOString();audit("Encrypted backup downloaded");save(true);
+ S.settings.lastBackup=new Date().toISOString();audit("Encrypted backup downloaded");save();
  const box=document.getElementById("syncMsg");
  if(box)box.textContent="✅ Backup file bani (password protected). Ise Google Drive ya WhatsApp par bhej dein.";
  }catch(e){alert("❌ Backup banane mein masla: "+e.message);}
@@ -5536,5 +5536,8 @@ function mergeStates(L,R){
 document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{try{stamp(S);_save(true);}catch(e){}},50));
 })();
 </script>
-</body>
+<script>
+(function(){const f=window.cloudJoinGo;if(typeof f!=="function")return;let busy=false;
+window.cloudJoinGo=async function(){if(busy)return;busy=true;try{return await f.apply(this,arguments);}finally{setTimeout(()=>{busy=false;},4000);}};})();
+</script></body>
 </html>
