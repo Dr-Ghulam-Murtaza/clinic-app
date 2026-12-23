@@ -5357,12 +5357,86 @@ function resetLogoStyle(){
 </script>
 
 <script>
-/* ===== data-loss guard: unsent local changes are never overwritten by cloud pull ===== */
+/* ===== Multi-device merge sync (record-level, latest edit wins, deletions tracked) ===== */
 (function(){
+
+const MC=["medicines","patients","prescriptions","incoming","tokens","sales","khata","expenses","drap","invLog"];
+function hsh(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+"."+s.length;}
+function rkey(c,r){
+ if(!r||typeof r!=="object")return null;let k;
+ if(c==="prescriptions"||c==="incoming")k=r.rxId;
+ else if(c==="sales")k=r.billNo;
+ else if(c==="tokens")k=(r.num!=null)?r.num+"|"+(r.name||"")+"|"+(r.mr||""):null;
+ else if(c==="drap")k=null;
+ else k=r.id;
+ return c+"|"+((k!=null&&k!=="")?k:"h"+hsh(JSON.stringify(r)));
+}
+function setHash(st){
+ const s=Object.assign({},st.settings||{});["fbUrl","fbSecret","lastHist","fbApiKey"].forEach(k=>delete s[k]);
+ return hsh(JSON.stringify(s));
+}
+function stamp(st,now){
+ now=now||Date.now();
+ const init=!st._m;st._m=st._m||{};const M=st._m;const seen={};
+ MC.forEach(c=>toArr(st[c]).forEach(r=>{
+  const k=rkey(c,r);if(!k)return;seen[k]=1;
+  const h=hsh(JSON.stringify(r));const m=M[k];
+  if(!m)M[k]={u:init?0:now,h:h};
+  else if(m.d||m.h!==h)M[k]={u:now,h:h};
+ }));
+ Object.keys(M).forEach(k=>{
+  if(k==="settings")return;
+  if(!seen[k]&&!M[k].d)M[k]={u:now,d:1};
+  else if(M[k].d&&now-M[k].u>90*86400000&&!seen[k])delete M[k];
+ });
+ const sh=setHash(st);
+ if(!M.settings)M.settings={u:init?0:now,h:sh};
+ else if(M.settings.h!==sh)M.settings={u:now,h:sh};
+ st._mi=1;
+}
+function mergeStates(L,R){
+ const LM=L._m||{},RM=R._m||{};
+ const out=Object.assign({},R);out._m={};
+ MC.forEach(c=>{
+  const la=toArr(L[c]),ra=toArr(R[c]);const lmap={},rmap={},lk=[],rk=[];
+  la.forEach(r=>{const k=rkey(c,r);if(k&&!(k in lmap)){lmap[k]=r;lk.push(k);}});
+  ra.forEach(r=>{const k=rkey(c,r);if(k&&!(k in rmap)){rmap[k]=r;rk.push(k);}});
+  const order=[];const seen={};
+  lk.filter(k=>!(k in rmap)).concat(rk,lk).forEach(k=>{if(!seen[k]){seen[k]=1;order.push(k);}});
+  const res=[];
+  order.forEach(k=>{
+   const lr=lmap[k],rr=rmap[k],lm=LM[k],rm=RM[k];
+   const lu=lr?((lm&&!lm.d)?lm.u:0):((lm&&lm.d)?lm.u:-1);
+   const ru=rr?((rm&&!rm.d)?rm.u:0):((rm&&rm.d)?rm.u:-1);
+   let pick=null,meta=null;
+   if(lr&&rr){if(lu>ru){pick=lr;meta=lm||{u:0};}else{pick=rr;meta=rm||{u:0};}}
+   else if(lr){if(ru>=0&&ru>=lu){pick=null;meta={u:ru,d:1};}else{pick=lr;meta=lm||{u:0};}}
+   else if(rr){if(lu>=0&&lu>ru){pick=null;meta={u:lu,d:1};}else{pick=rr;meta=rm||{u:0};}}
+   else{const mm=(lu>ru?lm:rm);if(mm&&mm.d)meta=mm;}
+   if(pick)res.push(pick);
+   if(meta)out._m[k]=meta;
+  });
+  if(c==="tokens")res.sort((a,b)=>(a.num||0)-(b.num||0));
+  out[c]=res;
+ });
+ const ls=LM.settings&&LM.settings.u||0,rs=RM.settings&&RM.settings.u||0;
+ const pickL=ls>rs;
+ const base=pickL?L.settings:R.settings;
+ out.settings=Object.assign({...DEF},base||{});
+ ["fbUrl","fbSecret","lastHist"].forEach(k=>{if(L.settings&&L.settings[k]!==undefined)out.settings[k]=L.settings[k];});
+ out._m.settings=pickL?(LM.settings||{u:0}):(RM.settings||{u:0});
+ out.approvals=mergeApprovals(L.approvals,R.approvals);
+ out.audit=mergeAudit(L.audit,R.audit);
+ out._mi=1;
+ return out;
+}
+
  const DK="gm_dirty_ts";
+ let OW=0;
  const _save=save;
  save=function(skip){
-  try{if(!skip&&S.settings.fbUrl&&CA.pulled)localStorage.setItem(DK,String(Date.now()));}catch(e){}
+  if(!skip){try{stamp(S);}catch(e){console.warn("stamp",e);}
+   try{if(S.settings.fbUrl)localStorage.setItem(DK,String(Date.now()));}catch(e){}}
   return _save.apply(this,arguments);
  };
  const _fetch=window.fetch.bind(window);
@@ -5373,23 +5447,56 @@ function resetLogoStyle(){
   if(isPut&&t0)p.then(r=>{if(r&&r.ok&&localStorage.getItem(DK)===t0)localStorage.removeItem(DK);}).catch(()=>{});
   return p;
  };
+ let merging=null;
+ function mergeSync(notify){
+  if(merging)return merging;
+  merging=(async()=>{
+   const say=t=>{if(notify){const m=document.getElementById("syncMsg");if(m)m.textContent=t;}};
+   try{
+    if(!S.settings.fbUrl||!cloudReady())return false;
+    await ensureToken();
+    const ep=fbEndpoint();
+    const ts=localStorage.getItem(DK);
+    stamp(S);
+    const r=await _fetch(ep);
+    if(!r.ok){say("❌ Sync: cloud se data nahi aaya (HTTP "+r.status+")");return false;}
+    const d=await r.json();
+    CA.pulled=true;CA.deny=0;
+    if(d&&d.settings){
+     S=mergeStates(S,d);
+     normalizeState();try{reapplyApproved();}catch(e){}
+     _save(true);
+    }
+    const pr=await _fetch(ep,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
+    if(!pr.ok){say("❌ Push failed ("+pr.status+")");return false;}
+    if(localStorage.getItem(DK)===ts)localStorage.removeItem(DK);
+    try{histSave(false);}catch(e){}
+    try{refreshAll();}catch(e){}
+    say("✅ Merged & synced at "+new Date().toLocaleTimeString());
+    return true;
+   }catch(e){say("❌ Offline — internet aate hi khud sync ho jayega");return false;}
+   finally{merging=null;pushPending=false;}
+  })();
+  return merging;
+ }
+ const _push=pushCloud;
+ pushCloud=async function(notify){
+  if(OW&&Date.now()-OW<120000){OW=0;CA.pulled=true;try{localStorage.removeItem(DK);}catch(e){}return _push.apply(this,arguments);}
+  if(!S.settings.fbUrl||!cloudReady())return _push.apply(this,arguments);
+  await mergeSync(notify);
+ };
  const _pull=pullCloud;
  pullCloud=async function(notify){
+  if(OW&&Date.now()-OW<120000)return pushCloud(!!notify);
   let d=null;try{d=localStorage.getItem(DK);}catch(e){}
-  if(d&&S.settings.fbUrl&&cloudReady()){
-   CA.pulled=true;
-   try{await pushCloud(false);}catch(e){}
-   if(localStorage.getItem(DK))return;
-  }
+  if(d&&S.settings.fbUrl&&cloudReady()){await mergeSync(!!notify);return;}
   return _pull.apply(this,arguments);
  };
- window.addEventListener("pagehide",()=>{
-  try{
-   if(localStorage.getItem(DK)&&S.settings.fbUrl&&cloudReady()&&CA.pulled){
-    fetch(fbEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S),keepalive:true}).catch(()=>{});
-   }
-  }catch(e){}
- });
+ const _rb=restoreBackup;restoreBackup=function(){OW=Date.now();return _rb.apply(this,arguments);};
+ const _hr=histRestore;histRestore=async function(){OW=Date.now();try{return await _hr.apply(this,arguments);}finally{setTimeout(()=>{OW=0;},120000);}};
+ window.addEventListener("online",()=>{setTimeout(()=>{try{mergeSync(false);}catch(e){}},800);});
+ setInterval(()=>{try{if(localStorage.getItem(DK)&&navigator.onLine!==false)mergeSync(false);}catch(e){}},15000);
+document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{try{stamp(S);_save(true);}catch(e){}},50));
 })();
 </script>
 </body>
