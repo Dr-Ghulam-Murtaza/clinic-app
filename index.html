@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="GM Clinic">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Dr. Ghulam Murtaza Clinic &amp; Medical Store</title>
+<title>Khawaja Clinic Jallah Arain</title>
 <style>
 :root{--primary:#065f46;--primary-light:#10b981;--primary-soft:#ecfdf5;--accent:#d97706;--danger:#dc2626;--danger-soft:#fef2f2;--warn-soft:#fffbeb;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--shadow:0 4px 16px rgba(15,23,42,.08);--radius:14px;--font-scale:1}
 body.theme-navy{--primary:#1e3a8a;--primary-light:#3b82f6;--primary-soft:#eff6ff}
@@ -182,7 +182,7 @@ body.theme-x-obsidian .topbar{background:linear-gradient(135deg,#070b14,#131c2e 
 <div id="lockOverlay">
  <div class="lockbox">
  <h2 style="margin:0 0 6px;" id="lockTitle">🔒 System Locked</h2>
- <p style="color:#94a3b8;font-size:.86rem;margin:0 0 10px;">Dr. Ghulam Murtaza Clinic &amp; Medical Store</p>
+ <p style="color:#94a3b8;font-size:.86rem;margin:0 0 10px;">Khawaja Clinic Jallah Arain</p>
  <div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap;">
  <button class="btn btn-sm" id="roleOwner" onclick="pickRole('Owner / Head Doctor')" style="background:#065f46;color:#fff;">👨‍⚕️ Owner</button>
  <button class="btn btn-sm" id="roleManager" onclick="pickRole('Manager / Supervisor')" style="background:#334155;color:#fff;">📋 Manager</button>
@@ -1009,8 +1009,8 @@ const CA={idToken:"",exp:0,refreshToken:"",email:"",uid:"",mode:"",role:"",deny:
 try{const _sv=JSON.parse(localStorage.getItem("gm_cloud_auth")||"{}");if(_sv.refreshToken){CA.refreshToken=_sv.refreshToken;CA.email=_sv.email||"";CA.uid=_sv.uid||"";CA.mode=_sv.mode||"email";CA.role=_sv.role||"";}}catch(e){}
 const KEY="gmclinic_v4";
 const DEF={
- clinicName:"Dr. Ghulam Murtaza Clinic & Medical Store",
- clinicUrdu:"ڈاکٹر غلام مرتضیٰ کلینک اینڈ میڈیکل سٹور — جلہ آرائیں",
+ clinicName:"Khawaja Clinic Jallah Arain",
+ clinicUrdu:"خواجہ کلینک جلہ ارئن",
  doctorName:"Dr. Ghulam Murtaza (Retd. Pakistan Army)",
  regNo:"PMC/PMDC Reg • DRAP Form-10 Licensed",
  phone:"0300-0000000",email:"",
@@ -1023,7 +1023,7 @@ const DEF={
  lastBackup:"",lastHist:0,fbApiKey:"AIzaSyBnLK1fRBtqU4dYHws5v67ieqGfuD1zz_8",recoveryEmail:"",recoveryHashes:[],resetOk_m:0,resetOk_s:0,lang:"en",chartRange:"7D",approvalsOn:true,approvalValidMins:5,hdrFont:120,
  grantControlled:0,grantUdhaar:0,grantDelete:0,grantExport:0,graceMins:10,
  tvStatus:"🟢 OPD OPEN — Doctor Available",
- tvTicker:"★ Welcome to Dr. Ghulam Murtaza Clinic & Medical Store, Jallah Arain — مستند ادویات اور بہترین طبی مشورہ ★",
+ tvTicker:"★ Welcome to Khawaja Clinic Jallah Arain — مستند ادویات اور بہترین طبی مشورہ ★",
  tvVoice:true,
  /* --- Upgraded Natural Voice, Token Bell & Owner Approval Alarm Defaults --- */
  voiceLangAnn:"bilingual_ur_en",
@@ -1776,7 +1776,7 @@ async function genRecoveryCodes(){
 }
 function saveRecCodes(){
  const c=window._recCodes||[];
- const txt="Dr. Ghulam Murtaza Clinic — Owner Recovery Codes\nBanaye gaye: "+nowStr()+"\nHar code sirf ek dafa chalta hai.\n\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n";
+ const txt="Khawaja Clinic Jallah Arain — Owner Recovery Codes\nBanaye gaye: "+nowStr()+"\nHar code sirf ek dafa chalta hai.\n\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n";
  const b=new Blob([txt],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recovery_codes_"+iso()+".txt";a.click();
 }
 function idtMsg(m){
@@ -2101,7 +2101,7 @@ function triggerOwnerApprovalAlert(newItems){
  try{
   if(S.settings.apprNotify&&"Notification" in window&&Notification.permission==="granted"){
    const first=list[0];
-   new Notification("Dr. Murtaza Clinic — Approval Needed",{body:(list.length>1?list.length+" requests: ":"")+(first.title||"Open app to review")});
+   new Notification((S.settings.clinicName||"Khawaja Clinic Jallah Arain")+" — Approval Needed",{body:(list.length>1?list.length+" requests: ":"")+(first.title||"Open app to review")});
   }
  }catch(e){}
 }
@@ -4250,7 +4250,7 @@ function updateApprTopBtn(){
   b.classList.toggle("appr-blink",real>0);
   b.classList.toggle("appr-info",real===0&&info>0);
   const bar=document.getElementById("apprBar");if(bar)bar.classList.toggle("appr-pending-blink",real>0);
-  try{document.title=(real>0?"("+real+") ":"")+"Dr. Ghulam Murtaza Clinic & Medical Store";}catch(e){}
+  try{document.title=(real>0?"("+real+") ":"")+(S.settings.clinicName||"Khawaja Clinic Jallah Arain");}catch(e){}
   const tx=document.getElementById("apprTopTxt");
   if(tx)tx.textContent=real>0?("Approval ("+real+")"):info>0?("Alerts ("+info+")"):"Approvals";
 }
