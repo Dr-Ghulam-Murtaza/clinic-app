@@ -1253,7 +1253,9 @@ box.style.display="block";box.innerHTML="⏳ History load ho rahi hai…";
  box.innerHTML="<div style='font-weight:800;margin-bottom:6px;'>🕒 Cloud snapshots ("+keys.length+") — purana data wapas lane ke liye</div>"+
  keys.map(k=>'<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #e2e8f0;"><span style="font-size:.8rem;">'+k.replace("_"," ")+'</span><button class="btn btn-s btn-sm" style="margin:0;" onclick="histRestore(\''+k+'\')">Restore</button></div>').join("");
  const lb=lastBackupISO();
- box.innerHTML+="<div style='margin-top:8px;font-size:.78rem;color:#64748b;'>Last backup file: "+(lb||"kabhi nahi")+"</div>";
+ let lbTxt="kabhi nahi";
+ if(lb){const dt=new Date(lb);if(!isNaN(dt.getTime())){const days=Math.max(0,Math.floor((Date.now()-dt.getTime())/86400000));lbTxt=dt.toLocaleString("en-PK",{dateStyle:"medium",timeStyle:"short"})+" ("+days+" din pehle)";}}
+ box.innerHTML+="<div style='margin-top:8px;font-size:.78rem;color:#64748b;'>Last backup file: "+esc(lbTxt)+"</div>";
  }catch(e){box.innerHTML="❌ Network error: "+e.message;}
 }
 async function histRestore(key){
@@ -5100,7 +5102,7 @@ async function openInvites(){
  if(CA.mode!=="email"){alert("Invite codes banane ke liye pehle Owner ke Firebase email/password se Cloud Login karein.");return;}
  recModal('<h3 style="margin:0 0 6px;">🎟️ Invite codes — devices ka access</h3><p style="font-size:.78rem;color:var(--muted);margin:0 0 8px;">Har shakhs ke liye aik code banayein. Wo code likh kar (ya 1-click link se) cloud mein shamil ho jata hai aur uska sara kaam aap ko live dikhta hai. Code delete karte hi us ke saare devices ka access band.</p>'+
  '<div class="row" style="grid-template-columns:1fr 1fr;"><input id="ivLabel" placeholder="Naam (e.g. Dr. Murtaza)"><select id="ivRole"><option value="staff">Counter Staff</option><option value="manager">Manager</option><option value="owner">Owner (poora access)</option></select></div>'+
- '<button class="btn btn-s btn-sm" onclick="invCreate()">🎟️ Naya code banayein</button><div id="invNew" style="margin-top:8px;"></div><div id="invList" style="margin-top:10px;font-size:.8rem;">⏳…</div><button class="btn btn-o btn-sm" style="margin-top:8px;" onclick="closeRec()">Band</button>');
+ '<button class="btn btn-s btn-sm" onclick="invCreate()">🎟️ Naya code banayein</button><button class="btn btn-o btn-sm" style="margin-left:6px;" onclick="invDedupe()">🧹 Duplicate hatayein</button><div id="invNew" style="margin-top:8px;"></div><div id="invList" style="margin-top:10px;font-size:.8rem;">⏳…</div><button class="btn btn-o btn-sm" style="margin-top:8px;" onclick="closeRec()">Band</button>');
  invRefresh();
 }
 async function invCreate(){
@@ -5137,6 +5139,13 @@ async function invRefresh(){
 }
 async function invRevoke(code){
  if(!confirm("Is code ke saare devices ka access band karein?"))return;
+ try{
+  const rm=await fetch(await dbPath("members"));
+  const mem=rm.ok?((await rm.json())||{}):{};
+  for(const u of Object.keys(mem)){
+   if(mem[u]&&mem[u].code===code&&u!==CA.uid){await fetch(await dbPath("members/"+u),{method:"DELETE"});}
+  }
+ }catch(e){}
  const r=await fetch(await dbPath("invites/"+code),{method:"DELETE"});
  if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
  audit("Invite code revoked: "+code);save(true);invRefresh();
@@ -5146,6 +5155,30 @@ async function invRename(uid){
  const r=await fetch(await dbPath("members/"+uid),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n.trim().slice(0,40)})});
  if(!r.ok){alert("❌ Nahi hua ("+r.status+").");return;}
  invRefresh();
+}
+async function invDedupe(){
+ if(!isOwner()){alert("⛔ Sirf Owner.");return;}
+ if(!confirm("Same code, naam aur device info wali purani entries hata dein? Sab se nayi rahegi aur yeh device kabhi nahi hatega."))return;
+ try{
+  const rm=await fetch(await dbPath("members"));
+  if(!rm.ok){alert("❌ Members load nahi huay ("+rm.status+").");return;}
+  const mem=(await rm.json())||{};
+  const g={};
+  Object.keys(mem).forEach(u=>{const m=mem[u]||{};const k=String(m.code||"")+"|"+String(m.name||"").trim().toLowerCase()+"|"+String(m.info||m.ua||"");(g[k]=g[k]||[]).push(u);});
+  let n=0;
+  for(const k of Object.keys(g)){
+   const a=g[k].slice().sort((x,y)=>((mem[y]||{}).ts||0)-((mem[x]||{}).ts||0));
+   if(a.length<2)continue;
+   const keep=a.find(u=>u===CA.uid)||a[0];
+   for(const u of a){
+    if(u===keep||u===CA.uid)continue;
+    const r=await fetch(await dbPath("members/"+u),{method:"DELETE"});
+    if(r.ok)n++;
+   }
+  }
+  audit("Duplicate devices removed: "+n);save(true);invRefresh();
+  alert("✅ "+n+" duplicate entry hata di gayi.");
+ }catch(e){alert("❌ "+(e&&e.message||e));}
 }
 async function invKick(uid){
  if(!confirm("Is device ko hataein? Wo logout ho jayega aur dobara code se juray ga."))return;
@@ -5159,6 +5192,7 @@ function b64u(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-")
 function unb64u(t){t=String(t).replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return decodeURIComponent(escape(atob(t)));}
 function magicLinkFor(email,pw){return location.origin+location.pathname+"#cl="+b64u(email+"\n"+pw);}
 function openMagicLink(){
+ alert("Yeh password wala link band hai. Invite code ya 1-click invite link istemal karein.");return;
  if(!isOwner()){alert("Sirf Owner yeh link bana sakta hai.");return;}
  recModal('<h3 style="margin:0 0 6px;">🔗 1-click login link</h3><p style="font-size:.8rem;color:var(--muted);margin:0 0 8px;">Jis shakhs ko link bhejna hai (Firebase mein bana hua) uska email aur password likhein. Link kholte hi wo khud login ho jayega, kuch likhna nahi padega.</p>'+
  '<input id="mlEmail" type="email" placeholder="Email (Firebase mein bana hua)" style="margin-bottom:6px;"><input id="mlPw" type="text" placeholder="Password" style="margin-bottom:8px;">'+
