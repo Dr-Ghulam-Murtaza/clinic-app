@@ -1277,7 +1277,24 @@ async function histRestore(key){
 }
 
 /* ---------- backup reminder ---------- */
-function lastBackupISO(){let v=S.settings.lastBackup||"";try{const l=localStorage.getItem("gm_lastbackup_local")||"";if(l&&(!v||l>v))v=l;}catch(e){}return v;}
+function lastBackupISO(){
+ let v=S.settings.lastBackup||"";
+ try{const l=localStorage.getItem("gm_lastbackup_local")||"";if(l&&(!v||l>v))v=l;}catch(e){}
+ try{
+  const MO={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  let best=0;
+  (S.audit||[]).forEach(a=>{
+   if(!a||String(a.action||"").indexOf("Encrypted backup downloaded")!==0)return;
+   const m=String(a.time||"").match(/(\d{1,2})-([A-Za-z]{3})[a-z]*-(\d{4}),?\s*(\d{1,2}):(\d{2})\s*([ap])/i);
+   if(!m)return;
+   let h=+m[4]%12;if(m[6].toLowerCase()==="p")h+=12;
+   const t=new Date(+m[3],MO[m[2].toLowerCase()],+m[1],h,+m[5]).getTime();
+   if(t>best)best=t;
+  });
+  if(best&&(!v||best>new Date(v).getTime()))v=new Date(best).toISOString();
+ }catch(e){}
+ return v;
+}
 function backupReminder(){
  const el=document.getElementById("syncMsg");if(!el||!S.settings.fbUrl)return;
  const lb=lastBackupISO();const days=lb?(Date.now()-new Date(lb).getTime())/86400000:999;
